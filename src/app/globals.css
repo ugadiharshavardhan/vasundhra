@@ -1,26 +1,332 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ══════════════════════════════════════════════════════════════════════
+   Theme: the Meng To Sketchbook palette, applied site-wide.
+
+   Every value is lifted from the :root block of the canonical document at
+   public/landing-pages/meng-to-sketchbook.html (SHA-256 e0330548b1ac…), so
+   the marketing pages and the Gallery sit in one continuous colour world
+   rather than two that merely resemble each other.
+   ══════════════════════════════════════════════════════════════════════ */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: #ece7dc; /* --paper, the page ground */
+  --color-leaf: #fdf7e9; /* raised panels */
+  --color-tan: #e6d7b4; /* tinted panels */
+  --color-ink: #2b2721; /* --ink, and the component's primaryColor prop */
+  --color-earth: #9a6a3e; /* --earth, the accent */
+  --color-bark: #6d4c2b;
+  --color-brass: #a9884e;
+
+  --font-display: var(--font-baskerville);
+  /* The brand guidelines specify Futura Medium. Futura is a licensed face that
+     cannot be embedded here, so it is requested first and renders for visitors
+     whose system carries it; Jost is the fallback, metrically matched. */
+  --font-script: "Futura Medium", "Futura", var(--font-jost), "Century Gothic", sans-serif;
+
+  /* Perfect fourth (1.333) off a 17px body, fluid where it must scale. */
+  --text-micro: 0.72rem;
+  --text-body: 1.0625rem;
+  --text-lede: clamp(1.15rem, 1.6vw, 1.3rem);
+  --text-title: clamp(1.45rem, 2.4vw, 1.95rem);
+  --text-section: clamp(2rem, 4.4vw, 3.1rem);
+  --text-display: clamp(2.9rem, 9vw, 6.6rem);
 }
 
-@media (prefers-color-scheme: dark) {
+:root {
+  /* One source of truth for the fixed header, so page content can clear it
+     without any page guessing the number. */
+  --header-h: 4.25rem;
+}
+
+@media (min-width: 640px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --header-h: 5rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    /* in-page anchors must not land underneath the fixed header */
+    scroll-padding-top: var(--header-h);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-display), Georgia, "Times New Roman", serif;
+    font-size: var(--text-body);
+    line-height: 1.75; /* serif body wants the extra leading */
+
+    /* The house crest as the pointer, in its inert state. */
+    cursor: url("/brand/cursor.svg") 3 2, auto;
+  }
+
+  /* Anything that actually responds gets the gold crest, a size larger. The
+     two states are what makes the pointer informative: previously every
+     element carried the same image, so it signalled nothing. */
+  a[href],
+  button:not(:disabled),
+  summary,
+  label[for],
+  select,
+  [role="button"]:not([aria-disabled="true"]),
+  [role="link"] {
+    cursor: url("/brand/cursor-link.svg") 4 2, pointer;
+  }
+
+  /* Inert on purpose: a control that cannot be used says so. */
+  button:disabled,
+  [aria-disabled="true"],
+  [role="button"][aria-disabled="true"] {
+    cursor: url("/brand/cursor.svg") 3 2, not-allowed;
+  }
+
+  /* Text entry keeps the caret, which no decorative cursor should replace. */
+  input,
+  textarea {
+    cursor: text;
+  }
+
+  ::selection {
+    background: var(--color-earth);
+    color: var(--color-leaf);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-earth);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
+
+@layer components {
+  /* Small structural type — the Futura role. Navigation and captions only,
+     never as a label stacked above every heading. */
+  .script {
+    font-family: var(--font-script);
+    font-size: var(--text-micro);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  /* ── the house line under the wordmark ───────────────────────────────
+     Set inside the lockup's own SVG, so its size is given there in viewBox
+     units by the font-size attribute and scales with the mark; only the face
+     belongs here. letter-spacing is deliberately absent — textLength on the
+     element is what spaces the line, and setting both leaves two engines to
+     disagree about the result. */
+  .lockup-line {
+    font-family: var(--font-script);
+    font-weight: 400;
+  }
+
+  /* ── falling diamonds ────────────────────────────────────────────────
+     A fixed field sitting under the header (z-40 against the header's z-50),
+     so stones emerge from behind the masthead rather than out of nothing. It
+     covers the whole viewport, so nothing in it may ever take a pointer. */
+  .diamond-field {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* Three nested elements carry three unrelated durations. Nested, the fall,
+     the sway and the tumble multiply; applied to one element they would
+     overwrite each other on a single `transform`. The delays are negative so
+     the field opens mid-fall — six stones queued at the ceiling would
+     announce the effect the moment the page loads. */
+  .diamond-drop {
+    position: absolute;
+    top: 0;
+    animation: diamond-fall var(--fall) linear var(--delay) infinite;
+    will-change: transform;
+  }
+
+  .diamond-sway {
+    display: block;
+    animation: diamond-sway var(--sway) ease-in-out infinite alternate;
+  }
+
+  /* The stone turns about its vertical axis, not in the plane of the screen:
+     an in-plane spin would hang it upside down for half of every cycle,
+     whereas this foreshortens it to a bright sliver and opens it out again,
+     which is what a real stone does under a light.
+
+     perspective() is applied per-element on purpose — a `perspective`
+     property on an ancestor does not establish the 3D context this needs. */
+  .diamond-stone {
+    display: block;
+    height: auto;
+    animation: diamond-turn var(--spin) linear infinite;
+  }
+
+  @keyframes diamond-fall {
+    from {
+      transform: translate3d(0, -15vh, 0);
+    }
+    to {
+      transform: translate3d(0, 115vh, 0);
+    }
+  }
+
+  @keyframes diamond-sway {
+    from {
+      transform: translateX(calc(var(--drift) * -1));
+    }
+    to {
+      transform: translateX(var(--drift));
+    }
+  }
+
+  @keyframes diamond-turn {
+    from {
+      transform: perspective(140px) rotateY(0deg);
+    }
+    to {
+      transform: perspective(140px) rotateY(360deg);
+    }
+  }
+
+  /* Stones frozen in mid-air read as specks of dirt on the page, so the field
+     is removed rather than merely stilled. */
+  @media (prefers-reduced-motion: reduce) {
+    .diamond-field {
+      display: none;
+    }
+  }
+
+  /* ── store marquee ───────────────────────────────────────────────────
+     The track holds two identical runs and shifts by exactly half its width.
+     That only lands seamlessly if every card occupies the same width
+     INCLUDING its spacing, so the gap is a margin on the card rather than a
+     `gap` on the track — with `gap`, half the track width falls half a gap
+     short of one run and the loop visibly jumps. */
+  .branch-viewport {
+    overflow: hidden;
+  }
+
+  .branch-track {
+    display: flex;
+    width: max-content;
+    animation: branch-marquee 60s linear infinite;
+  }
+
+  /* A link that is still moving cannot be clicked. */
+  .branch-viewport:hover .branch-track,
+  .branch-viewport:focus-within .branch-track {
+    animation-play-state: paused;
+  }
+
+  .branch-card {
+    flex: 0 0 auto;
+    width: min(80vw, 21rem);
+    margin-right: 2rem;
+  }
+
+  @keyframes branch-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* No drifting content: the row becomes an ordinary swipeable rail, and the
+     duplicate run is dropped so nothing appears twice. */
+  @media (prefers-reduced-motion: reduce) {
+    .branch-track {
+      animation: none !important;
+      transform: none !important;
+    }
+
+    .branch-viewport {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-inline: 1.5rem;
+    }
+
+    .branch-card {
+      scroll-snap-align: center;
+    }
+
+    .branch-card[data-echo] {
+      display: none;
+    }
+  }
+
+  /* ── hero backdrop ─────────────────────────────────────────────────── */
+  .hero-fixed {
+    background-image: var(--hero-image);
+    background-size: cover;
+    background-position: center;
+  }
+
+  /* ── navbar logo diamond animations ───────────────────────────────── */
+  .animate-diamond-sparkle {
+    animation: diamond-sparkle 3s ease-in-out infinite;
+  }
+
+  @keyframes diamond-sparkle {
+    0%, 100% {
+      opacity: 0;
+      transform: scale(0.2) rotate(0deg);
+    }
+    45%, 55% {
+      opacity: 0.95;
+      transform: scale(1.15) rotate(90deg);
+      filter: drop-shadow(0 0 4px rgba(230, 215, 180, 0.9));
+    }
+    75% {
+      opacity: 0.2;
+      transform: scale(0.7) rotate(135deg);
+    }
+  }
+
+  /* ── hero timer progress bar ───────────────────────────────────────── */
+  .animate-timer-bar {
+    animation: timer-progress linear forwards;
+  }
+
+  @keyframes timer-progress {
+    from {
+      width: 0%;
+    }
+    to {
+      width: 100%;
+    }
+  }
+
+  /* ── fade in animation for modals ─────────────────────────────────── */
+  .animate-fadeIn {
+    animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: scale(0.97) translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+}
+
