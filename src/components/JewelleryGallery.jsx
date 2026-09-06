@@ -5,6 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { GALLERY_PHOTOS } from "@/data/galleryPhotos";
 
+/* The full salon archive as a filterable grid — the Gallery route.
+
+   Every card is a web derivative, not one of the 28MB masters the page used
+   to hand the browser: the grid loads the 760px copy and the lightbox the
+   1600px one. See scripts/build-photo-derivatives.js. */
+
 const CATEGORIES = [
   "All",
   "Necklaces",
@@ -32,24 +38,19 @@ export function JewelleryGallery() {
   }, [selectedPhoto, filteredPhotos]);
 
   const handlePrev = useCallback(() => {
-    if (currentIndex > 0) {
-      setSelectedPhoto(filteredPhotos[currentIndex - 1]);
-    } else {
-      setSelectedPhoto(filteredPhotos[filteredPhotos.length - 1]);
-    }
+    if (currentIndex < 0) return;
+    const next = currentIndex > 0 ? currentIndex - 1 : filteredPhotos.length - 1;
+    setSelectedPhoto(filteredPhotos[next]);
   }, [currentIndex, filteredPhotos]);
 
   const handleNext = useCallback(() => {
-    if (currentIndex < filteredPhotos.length - 1) {
-      setSelectedPhoto(filteredPhotos[currentIndex + 1]);
-    } else {
-      setSelectedPhoto(filteredPhotos[0]);
-    }
+    if (currentIndex < 0) return;
+    const next = currentIndex < filteredPhotos.length - 1 ? currentIndex + 1 : 0;
+    setSelectedPhoto(filteredPhotos[next]);
   }, [currentIndex, filteredPhotos]);
 
-  // Keyboard navigation for Lightbox
   useEffect(() => {
-    if (!selectedPhoto) return;
+    if (!selectedPhoto) return undefined;
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") setSelectedPhoto(null);
@@ -62,26 +63,17 @@ export function JewelleryGallery() {
   }, [selectedPhoto, handlePrev, handleNext]);
 
   return (
-    <section className="bg-paper py-16 sm:py-24">
-      <div className="mx-auto max-w-[82rem] px-6 sm:px-10">
-        
-        {/* Gallery Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <p className="script text-earth tracking-[0.25em] text-xs uppercase mb-3">
-            Maison Vasundhara Archives
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-ink leading-[1.12]">
-            High Jewellery Gallery
-          </h1>
-          <p className="mt-5 text-sm sm:text-base text-ink/75 leading-relaxed font-serif">
-            Each creation is an exploration of royal heritage — uncut polki diamonds, 
-            handcrafted kundan settings, step-cut court stones, and architectural gold work 
-            passed down through generations.
+    <section className="bg-paper">
+      <div className="mx-auto max-w-[84rem] px-6 py-20 sm:px-10 lg:py-28">
+        <div className="max-w-[46rem]">
+          <h1 className="text-display leading-[1.04]">The salon archive</h1>
+          <p className="prose-line mt-6 max-w-[56ch] text-soft">
+            Uncut polki, kundan settings, step-cut court stones and gold worked
+            by hand — photographed as the pieces left the workshop.
           </p>
         </div>
 
-        {/* Category Filters */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-12">
+        <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 border-y border-hairline py-4">
           {CATEGORIES.map((category) => {
             const isActive = activeCategory === category;
             const count =
@@ -96,173 +88,135 @@ export function JewelleryGallery() {
                 key={category}
                 type="button"
                 onClick={() => setActiveCategory(category)}
-                className={`script px-4 py-2 text-xs uppercase tracking-widest transition-all duration-200 border rounded-none ${
+                aria-pressed={isActive}
+                className={`script border-b pb-0.5 transition-colors ${
                   isActive
-                    ? "bg-ink text-leaf border-ink shadow-sm"
-                    : "bg-leaf/80 text-ink/70 border-ink/15 hover:border-earth hover:text-bark"
+                    ? "border-earth text-ink"
+                    : "border-transparent text-soft hover:text-ink"
                 }`}
               >
-                <span>{category}</span>
-                <span className="ml-1.5 opacity-60 text-[0.65rem]">({count})</span>
+                {category}{" "}
+                <span className="figures text-faint">{count}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Gallery Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+        <ul className="mt-14 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {filteredPhotos.map((photo, idx) => (
-            <article
-              key={photo.id}
-              onClick={() => setSelectedPhoto(photo)}
-              className="group cursor-pointer bg-leaf rounded-sm border border-earth/20 overflow-hidden shadow-sm hover:shadow-xl hover:border-earth/60 transition-all duration-300 flex flex-col"
-            >
-              {/* Photo Frame */}
-              <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan/40">
-                <Image
-                  src={photo.src}
-                  alt={photo.title}
-                  fill
-                  unoptimized
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                  priority={idx < 6}
-                />
-                
-                {/* Subtle Hover Gradient & Loupe Indicator */}
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-5 text-leaf">
-                  <span className="script text-xs uppercase tracking-widest text-tan">
-                    Inspect Piece ✦
-                  </span>
-                  <span className="script text-xs text-leaf/80">
-                    Plate #{photo.id}
-                  </span>
+            <li key={photo.id}>
+              <button
+                type="button"
+                onClick={() => setSelectedPhoto(photo)}
+                className="group block w-full text-left"
+              >
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan">
+                  <Image
+                    src={photo.thumb}
+                    alt={photo.title}
+                    fill
+                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
+                    className="object-cover object-center"
+                    priority={idx < 3}
+                  />
                 </div>
-              </div>
 
-              {/* Caption */}
-              <div className="p-5 flex items-baseline justify-between border-t border-earth/15 bg-leaf">
-                <div>
-                  <span className="script text-[0.65rem] text-earth uppercase tracking-widest block mb-1">
+                <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-hairline pt-3">
+                  <span className="script text-ink transition-colors group-hover:text-bark">
+                    {photo.title}
+                  </span>
+                  <span className="script figures shrink-0 text-faint">
                     {photo.category}
                   </span>
-                  <h2 className="font-display text-base sm:text-lg text-ink group-hover:text-bark transition-colors">
-                    {photo.title}
-                  </h2>
                 </div>
-                <span className="font-mono text-xs text-ink/35">
-                  #{photo.id.padStart(2, "0")}
-                </span>
-              </div>
-            </article>
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        {/* Private Viewing CTA Footer */}
-        <div className="mt-20 border-t border-ink/10 pt-12 text-center">
-          <p className="script text-earth uppercase tracking-widest text-xs mb-3">
-            Bespoke Consultation
+        <div className="mt-20 border-t border-hairline pt-12">
+          <h2 className="max-w-[22ch] text-title leading-tight">
+            Any of these can be seen in person
+          </h2>
+          <p className="prose-line mt-4 max-w-[52ch] text-soft">
+            At the salons in Hyderabad, Vijayawada or Visakhapatnam, under
+            daylight rather than a display lamp.
           </p>
-          <h3 className="font-display text-2xl sm:text-3xl text-ink">
-            Experience these masterworks in person
-          </h3>
-          <p className="mt-3 max-w-lg mx-auto text-sm text-ink/70 leading-relaxed">
-            Every piece in the gallery can be viewed at our salons in Hyderabad, Vijayawada, or Visakhapatnam.
-          </p>
-          <div className="mt-6">
-            <Link
-              href="/private-viewing"
-              className="inline-flex items-center gap-2 bg-ink px-7 py-3.5 text-leaf text-xs font-medium tracking-widest uppercase hover:bg-bark transition-colors shadow-sm"
-            >
-              <span>✦ Request A Private Viewing</span>
-              <span aria-hidden="true">⟶</span>
-            </Link>
-          </div>
+          <Link href="/private-viewing" className="rule-link script mt-8">
+            Book a private viewing
+          </Link>
         </div>
-
       </div>
 
-      {/* Full-Screen Lightbox Modal */}
       {selectedPhoto && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md p-4 sm:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedPhoto.title}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4 sm:p-8"
           onClick={() => setSelectedPhoto(null)}
         >
           <div
-            className="relative max-w-5xl w-full max-h-[92vh] flex flex-col bg-paper rounded-sm overflow-hidden border border-earth/40 shadow-2xl"
+            className="animate-fadeIn relative flex max-h-[92vh] w-full max-w-5xl flex-col bg-paper"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Top Bar */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-ink/10 bg-leaf">
+            <div className="flex items-baseline justify-between gap-6 border-b border-hairline px-6 py-4">
               <div>
-                <span className="script text-earth text-xs tracking-widest uppercase">
-                  {selectedPhoto.category} • #{selectedPhoto.id.padStart(2, "0")}
-                </span>
-                <h3 className="font-display text-lg sm:text-xl text-ink">
-                  {selectedPhoto.title}
-                </h3>
+                <h3 className="text-title leading-tight">{selectedPhoto.title}</h3>
+                <p className="script mt-1 text-faint">{selectedPhoto.category}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedPhoto(null)}
-                aria-label="Close Lightbox"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/20 text-ink/80 hover:bg-ink hover:text-leaf transition-colors"
+                aria-label="Close"
+                className="script shrink-0 text-soft transition-colors hover:text-ink"
               >
-                ✕
+                Close
               </button>
             </div>
 
-            {/* Modal Image Area */}
-            <div className="relative flex-1 min-h-[50vh] sm:min-h-[65vh] bg-black/5 flex items-center justify-center overflow-hidden">
+            <div className="relative min-h-[50vh] flex-1 sm:min-h-[62vh]">
               <Image
-                src={selectedPhoto.src}
+                src={selectedPhoto.full}
                 alt={selectedPhoto.title}
                 fill
-                unoptimized
-                className="object-contain p-4"
+                sizes="90vw"
+                className="object-contain"
               />
 
-              {/* Prev / Next Nav Buttons */}
               <button
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous photograph"
-                className="absolute left-4 top-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center rounded-full bg-paper/85 text-ink hover:bg-ink hover:text-leaf border border-ink/15 shadow-lg transition-all"
+                className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-hairline bg-paper/90 text-soft transition-colors hover:text-ink"
               >
-                ‹
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.25}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
               </button>
               <button
                 type="button"
                 onClick={handleNext}
                 aria-label="Next photograph"
-                className="absolute right-4 top-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center rounded-full bg-paper/85 text-ink hover:bg-ink hover:text-leaf border border-ink/15 shadow-lg transition-all"
+                className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-hairline bg-paper/90 text-soft transition-colors hover:text-ink"
               >
-                ›
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.25}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
               </button>
             </div>
 
-            {/* Modal Footer Bar */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 bg-leaf border-t border-ink/10 text-xs">
-              <p className="script text-ink/70">
-                Photograph {currentIndex + 1} of {filteredPhotos.length} in {activeCategory}
+            <div className="flex flex-col items-center justify-between gap-4 border-t border-hairline px-6 py-4 sm:flex-row">
+              <p className="script figures text-faint">
+                {currentIndex + 1} of {filteredPhotos.length} in {activeCategory}
               </p>
-              <div className="flex items-center gap-3">
-                <Link
-                  href={`/private-viewing?piece=${encodeURIComponent(selectedPhoto.title)}`}
-                  className="bg-ink px-5 py-2.5 text-leaf font-medium tracking-wider uppercase hover:bg-bark transition-colors shadow-sm"
-                >
-                  ✦ Inquire About This Piece
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setSelectedPhoto(null)}
-                  className="border border-ink/20 px-4 py-2.5 text-ink/75 hover:border-earth hover:text-ink transition-colors"
-                >
-                  Close
-                </button>
-              </div>
+              <Link
+                href={`/private-viewing?piece=${encodeURIComponent(selectedPhoto.title)}`}
+                className="rule-link script"
+              >
+                Ask about this piece
+              </Link>
             </div>
-
           </div>
         </div>
       )}

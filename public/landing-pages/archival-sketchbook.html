@@ -6,23 +6,28 @@
 <title>Vasundhara Archival Sketchbook</title>
 <meta name="description" content="Vasundhara Diamond Roof Archival Sketchbook">
 <style>
-@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:block;
-  src:url(archival-sketchbook/instrument-serif.woff2) format('woff2')}
-@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:block;
-  src:url(archival-sketchbook/instrument-serif-italic.woff2) format('woff2')}
-@font-face{font-family:'Newsreader';font-style:normal;font-weight:200 600;font-display:swap;
-  src:url(archival-sketchbook/newsreader.woff2) format('woff2')}
+/* The brand face, exactly as the application declares it: the visitor's own
+   installed Futura first, then the file the house drops into
+   /brand/fonts, then the substitute the app self-hosts. */
+@font-face{font-family:'Futura House';font-style:normal;font-weight:500;font-display:swap;
+  src:local('Futura Medium'),local('Futura-Medium'),local('FuturaPT-Medium'),
+      url(/brand/fonts/futura-medium.woff2) format('woff2')}
+@font-face{font-family:'Futura House';font-style:normal;font-weight:400;font-display:swap;
+  src:local('Futura Book'),local('Futura-Book'),local('Futura'),
+      url(/brand/fonts/futura-book.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:400 500;font-display:swap;
+  src:url(archival-sketchbook/jost.woff2) format('woff2')}
 
 :root{
-  --paper:#ece7dc;
-  --leaf:#f3efe5;
+  --paper:#faf7f2;
+  --leaf:#fffdfa;
   --ink:#2b2721;
   --ink-soft:rgba(43,39,33,.58);
   --ink-faint:rgba(43,39,33,.36);
   --hairline:rgba(43,39,33,.14);
   --earth:#9a6a3e;
-  --display:'Instrument Serif',"New York",Georgia,'Times New Roman',serif;
-  --font:'Newsreader',"New York",Georgia,'Times New Roman',serif;
+  --display:'Futura House','Jost','Century Gothic','Avenir Next',Avenir,sans-serif;
+  --font:'Futura House','Jost','Century Gothic','Avenir Next',Avenir,sans-serif;
   --track-caps:.24em;
   /* How far the paper is inset inside the book's frame. The frame is taller
      than the paper at the bottom on purpose: that band is the desk the book
@@ -71,7 +76,10 @@ button{font:inherit}
 /* The box is the book's own untransformed frame: the loupe lives here, on
    the desk, while only .sb-tilt leans and scales underneath it. */
 .sb-3d{
-  position:relative;flex:1 1;min-width:0;max-width:940px;
+  position:relative;flex:1 1;min-width:0;
+  /* the book is 1.44 wide for 1 high, and ~150px below it belongs to the
+     counter, the tools and the hint */
+  max-width:min(940px, calc((100vh - 150px) * 1.44));
   perspective:1750px;perspective-origin:50% 46%;
 }
 .sb-tilt{
@@ -164,27 +172,65 @@ button{font:inherit}
 .leaf.verso{padding:9% 8.5% 8% 6%;justify-content:flex-start}
 .spread{font-size:calc(var(--bw,880px) * .0168)}
 .plate-no{
-  font-size:.78em;font-weight:300;letter-spacing:var(--track-caps);text-transform:uppercase;
+  font-size:.72em;font-weight:500;letter-spacing:var(--track-caps);text-transform:uppercase;
   color:var(--ink-faint);margin:0;
 }
 .plate-title{
-  font-family:var(--display);font-weight:400;font-size:2.15em;line-height:1.06;
-  margin:.85em 0 0;letter-spacing:.005em;
+  font-family:var(--display);font-weight:500;font-size:1.95em;line-height:1.12;
+  margin:.9em 0 0;letter-spacing:-.015em;
 }
-.plate-trad{
-  font-family:var(--display);font-style:italic;font-size:1.05em;color:var(--earth);
-  margin:.5em 0 0;
+/* The price, in the accent, directly under the name. It is the second thing
+   anyone wants and it used to be nowhere on the leaf at all. */
+.plate-price{
+  font-family:var(--display);font-weight:500;font-size:1.15em;color:var(--earth);
+  font-variant-numeric:tabular-nums lining-nums;margin:.55em 0 0;
 }
 .plate-rule{border:0;border-top:1px solid var(--hairline);margin:1.5em 0 0;width:100%}
-.plate-note{
-  font-size:1em;font-weight:300;line-height:1.6;color:var(--ink-soft);
-  margin:1.35em 0 0;
+
+/* The specification: five rows, the same five on every plate.
+
+   It was a free-form list once and grew seventy-nine different labels across
+   thirty-five pieces, so no two spreads had the same shape. A fixed form can
+   be ruled like a ledger, which is what the row borders are for — with a
+   variable number of rows they only drew attention to the variation. */
+.plate-spec{margin:1.6em 0 0;padding:1.4em 0 0;border-top:1px solid var(--hairline);
+  display:grid;grid-template-columns:auto 1fr;gap:.8em 1.6em;font-size:.86em;
+  align-items:baseline}
+
+/* No rule between the rows. A grid whose two columns are bordered separately
+   draws two stubs with a gap down the middle, and the gap reads as a mistake;
+   a full-width rule needs a subgrid or a wrapper per row. The form is five
+   rows on a sheet of paper, and paper does not need ruling to be read. */
+/* The label, and the colon that separates it from the value.
+
+   The colon is pushed to the right edge of the label column by the flex, so
+   all five line up under each other however long the label is — which is the
+   whole reason a spec sheet uses one. Set as a pseudo-element rather than a
+   third grid column because a colon is punctuation, not data: it should not
+   be selected with the text or read out by a screen reader. */
+.plate-spec dt{font-weight:400;letter-spacing:.12em;text-transform:uppercase;
+  font-size:.82em;color:var(--ink-faint);align-self:baseline;white-space:nowrap;
+  display:flex;justify-content:space-between;gap:1.4em;min-width:9.4em}
+.plate-spec dt::after{content:":";color:var(--ink-faint)}
+/* Values left-aligned against a common edge, as on the house's own spec
+   sheet. Ranged right they were ragged down the left, which on five rows of
+   very different lengths — "Gold" against "Polkies, Pearls And Emeralds" —
+   read as five separate facts rather than one form. */
+.plate-spec dd{margin:0;font-weight:500;color:var(--ink);text-align:left}
+
+/* The way out of the book and into the piece. It sits under the record like
+   a line of it, because a filled button on a sheet of paper would be the only
+   object on this page that is not drawn. z-index carries it above .sb-zone,
+   the invisible half-page hit target that turns the leaf — without that the
+   drag zone would take the click first. */
+.plate-open{
+  position:relative;z-index:70;align-self:flex-start;flex:none;
+  margin:1.15em 0 0;padding:0 0 .3em;
+  border:0;border-bottom:1px solid var(--hairline);background:transparent;
+  font-family:var(--font);font-weight:500;font-size:.8em;letter-spacing:.08em;
+  color:var(--ink);cursor:pointer;transition:border-color .2s ease,color .2s ease;
 }
-.plate-spec{margin:auto 0 0;padding:1.4em 0 0;border-top:1px solid var(--hairline);
-  display:grid;grid-template-columns:auto 1fr;gap:.62em 1.2em;font-size:.86em}
-.plate-spec dt{font-weight:300;letter-spacing:.1em;text-transform:uppercase;
-  font-size:.86em;color:var(--ink-faint);align-self:baseline}
-.plate-spec dd{margin:0;font-weight:300;color:var(--ink);text-align:right}
+.plate-open:hover{border-bottom-color:var(--earth);color:var(--earth)}
 
 /* the shadow the lifting leaf throws onto the page beneath it */
 .gutter-shade{
@@ -385,7 +431,7 @@ button{font:inherit}
   .sb-hint{font-size:9.5px;letter-spacing:.1em;padding:0 16px;text-align:center}
   .leaf.recto{padding:6% 4% 6% 6%}
   .leaf.verso{padding:7% 6% 6% 4%}
-  .plate-note{display:none}
+  .plate-price{font-size:1em}
   .plate-spec{font-size:.95em;gap:.4em .6em}
 }
 </style>
@@ -445,8 +491,23 @@ button{font:inherit}
    ===================================================================== */
 const Q=new URLSearchParams(location.search);
 const PHOTOS='/photos/web/full/';
-let PLATES=[], M=0;
+
+/* ALL is everything this book was bound with — one heading's worth, chosen by
+   ?group= in the frame's src. PLATES is the run currently on the shelf: the
+   whole of ALL, or one category of it. Everything that paints reads PLATES
+   and M, so filtering is a matter of rebuilding those two and repainting;
+   nothing downstream has to know a filter exists. */
+let ALL=[], PLATES=[], M=0, CATEGORY='all';
 const LAND=0;
+
+function applyFilter(cat){
+  CATEGORY=cat||'all';
+  PLATES=CATEGORY==='all'?ALL:ALL.filter(p=>p.category===CATEGORY);
+  M=PLATES.length;
+  idx=0;turn=null;spring=null;
+  announced=null;      /* a new shelf: say where we are even if the id repeats */
+  paint();
+}
 
 const wrap=document.getElementById('sbWrap');
 const stage=document.getElementById('sbStage');
@@ -474,7 +535,7 @@ function el(t,c){const e=document.createElement(t);if(c)e.className=c;return e}
    and all it bought was a second file per plate that had not finished
    loading when the leaf lifted — a page that turned blank on the first
    turn. One size, already decoded, is both simpler and correct. */
-function spreadEl(i){
+function spreadEl(i,inert){
   const p=PLATES[i];
   const s=el('div','spread');
   const paper=el('div','paper');
@@ -490,18 +551,44 @@ function spreadEl(i){
   recto.appendChild(frame);
 
   const verso=el('div','leaf verso');
-  const no=el('p','plate-no');no.textContent='Plate '+p.id;
+  const no=el('p','plate-no');no.textContent='Plate '+p.id+' · '+(p.categoryLabel||'');
   const title=el('h2','plate-title');title.textContent=p.title;
-  const trad=el('p','plate-trad');trad.textContent=p.tradition;
-  const note=el('p','plate-note');note.textContent=p.note;
+  const price=el('p','plate-price');price.textContent=p.formattedPrice||'Price on request';
   const spec=el('dl','plate-spec');
   for(const row of p.spec){
     const dt=el('dt');dt.textContent=row[0];
     const dd=el('dd');dd.textContent=row[1];
     spec.appendChild(dt);spec.appendChild(dd);
   }
-  verso.appendChild(no);verso.appendChild(title);verso.appendChild(trad);
-  verso.appendChild(note);verso.appendChild(spec);
+  const open=el(inert?'span':'button','plate-open');
+  if(!inert)open.type='button';
+  open.textContent='View this piece';
+  open.setAttribute('aria-label','View '+p.title+' in detail');
+  /* The book is framed by the Jewellery page and cannot draw a dialog over
+     it, so it asks the page to. targetOrigin is this origin rather than '*':
+     the record is not secret, but a frame should not broadcast. */
+  if(!inert){
+    open.addEventListener('click',ev=>{
+      ev.preventDefault();ev.stopPropagation();
+      try{
+        parent.postMessage({source:'vasundhara-sketchbook',action:'open',plate:p.id},location.origin);
+      }catch(err){/* standalone, with no page to ask */}
+    });
+    open.addEventListener('pointerdown',ev=>ev.stopPropagation());
+  }
+
+  /* The way into the piece sits under the photograph, on the left leaf.
+
+     It was set below the record on the right leaf, which put four things in
+     a column on one sheet of fixed paper — number, title, note, record — and
+     the button after all of them. On the longer plates that column ran past
+     the foot of the page and the button appeared to be floating below the
+     whole book. The left leaf carries one object and has room under it, and
+     a button beneath the photograph is also the thing it refers to. */
+  recto.appendChild(open);
+
+  verso.appendChild(no);verso.appendChild(title);verso.appendChild(price);
+  verso.appendChild(spec);
 
   paper.appendChild(recto);paper.appendChild(verso);
   s.appendChild(paper);
@@ -510,7 +597,7 @@ function spreadEl(i){
 
 function halfEl(pos,i){
   const d=el('div','sb-half '+pos);
-  d.appendChild(spreadEl(i));
+  d.appendChild(spreadEl(i,true));
   d.appendChild(el('div','gutter-shade '+pos));
   return d;
 }
@@ -531,7 +618,7 @@ function buildCurl(dir,from,to){
     const B='calc('+(i+1)+' * '+sw+' - '+gut+')';            /* faces the to-page    */
     const f=el('div','face front'), b=el('div','face back');
     const dress=(e,page,px)=>{
-      const sp=spreadEl(page);
+      const sp=spreadEl(page,true);
       sp.style.left=px;
       e.appendChild(sp);
     };
@@ -568,7 +655,7 @@ function paint(){
   if(!M)return;
   if(!turn){
     const f=el('div','sb-full');
-    f.appendChild(spreadEl(idx));
+    f.appendChild(spreadEl(idx,false));
     book.appendChild(f);
     sb3d.style.setProperty('--shade','0');
   }else{
@@ -591,6 +678,66 @@ function paint(){
 function count(){
   const cur=turn?turn.to:idx;
   countEl.textContent=String(cur+1).padStart(2,'0')+' of '+String(M).padStart(2,'0');
+  announce(cur);
+}
+
+/* Which plate the book is on, told to the page around it, so the index under
+   the book can mark the row you are looking at. The destination of a turn is
+   reported rather than its origin: by the time a leaf is in the air the
+   answer to "which plate is this" is the one it is turning to. */
+let announced=null;
+function announce(i){
+  const p=PLATES[i];
+  if(!p||p.id===announced)return;
+  announced=p.id;
+  try{
+    parent.postMessage({source:'vasundhara-sketchbook',action:'plate',plate:p.id},location.origin);
+  }catch(err){/* standalone, with no page listening */}
+}
+
+/* ...and the other direction: the index asks the book to open a plate.
+   Only messages from this origin naming a plate this book holds are acted
+   on, because a frame can be sent a message by anyone.
+
+   A request can arrive before the catalogue has: the index is readable the
+   moment the page is, and this document is still fetching. Holding it and
+   honouring it at the end of boot is what makes the first press of a row as
+   reliable as the hundredth — and means the page never has to ask whether
+   the book is ready before it says what it wants. */
+let queued=null, queuedCat=null;
+addEventListener('message',ev=>{
+  if(ev.origin!==location.origin)return;
+  const d=ev.data;
+  if(!d||d.source!=='vasundhara-site')return;
+
+  /* Nothing has been fetched yet: remember the whole intent and honour it at
+     the end of boot. The page states category and plate together, so both are
+     held together and applied in that order. */
+  if(!ALL.length){
+    if(d.action==='filter')queuedCat=d.category;
+    if(d.action==='goto')queued=d.plate;
+    return;
+  }
+
+  if(d.action==='filter'){
+    if(d.category!==CATEGORY)applyFilter(d.category);
+    return;
+  }
+
+  if(d.action!=='goto')return;
+  const i=PLATES.findIndex(p=>p.id===d.plate);
+  if(i<0)return;                 /* not on this shelf; the page will re-ask */
+  hideHint();
+  goTo(i);
+});
+
+function openQueued(){
+  if(queuedCat!==null&&queuedCat!==CATEGORY){const c=queuedCat;queuedCat=null;applyFilter(c);}
+  queuedCat=null;
+  if(queued===null)return;
+  const i=PLATES.findIndex(p=>p.id===queued);
+  queued=null;
+  if(i>=0){hideHint();goTo(i);}
 }
 function layout(){
   sb3d.style.setProperty('--bw',book.clientWidth+'px');
@@ -906,15 +1053,23 @@ zOutBtn.onclick=()=>{setView(view.trx,view.try_,view.tz/1.16);hideHint();};
 
 /* ------------------------------------------------------------- boot */
 (async function boot(){
-  /* One record of each plate, shared with the rest of the site — see
-     plates.json. The book will not invent a description the Jewellery
-     pages do not also have. */
+  /* One record of each plate, shared with the rest of the site.
+
+     This used to be a plates.json checked in beside this file, which meant
+     the catalogue existed twice and only care kept the copies in step. It is
+     /api/plates now: the same rows out of Supabase that the Jewellery page
+     itself renders, so the book cannot describe a piece differently. */
+  /* ?group= comes from the frame's src: 'jewellery' binds the four everyday
+     categories, 'wedding' the three wedding ones. Each page binds its own
+     book, so neither fetches or decodes photographs it will never show. */
+  const group=Q.get('group');
   try{
-    const res=await fetch('plates.json',{cache:'force-cache'});
-    PLATES=(await res.json()).plates||[];
+    const res=await fetch('/api/plates'+(group?'?group='+encodeURIComponent(group):''),{cache:'no-store'});
+    ALL=(await res.json()).plates||[];
   }catch(err){
-    PLATES=[];
+    ALL=[];
   }
+  PLATES=ALL;
   M=PLATES.length;
   if(!M){
     hint.textContent='The plates could not be loaded.';
@@ -923,22 +1078,39 @@ zOutBtn.onclick=()=>{setView(view.trx,view.try_,view.tz/1.16);hideHint();};
 
   idx=Q.has('plate')?(parseInt(Q.get('plate'),10)||0)%M:LAND;
   paint();applyView();
+  openQueued();      /* a category or row chosen while this was still fetching */
 
-  /* the spread on screen first, so it resolves before anything else asks
-     for bandwidth */
+  /* Wait for the opening spread and the face, but never on their word alone.
+     HTMLImageElement.decode() is specified to settle and in practice does
+     not always: a detached image can leave the promise pending for the life
+     of the page, and document.fonts.ready behaves the same way when a face
+     in the stack cannot be fetched — which is the normal state here, since
+     the licensed Futura file is absent until the house drops it in. Either
+     one hanging used to take the rest of boot with it, so the loupe was
+     never placed and the zoom controls never got their disabled state.
+     Everything past this point is presentation, so it runs on a deadline. */
+  const settled = (promise, ms) =>
+    Promise.race([
+      Promise.resolve(promise).catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, ms)),
+    ]);
+
   const im=new Image();
   im.src=PHOTOS+PLATES[idx].image+'.webp';
-  if(im.decode)await im.decode().catch(()=>{});
+  await settled(im.decode?im.decode():null, 2500);
+  await settled(document.fonts&&document.fonts.ready, 2000);
 
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready.catch(()=>{});
   syncZoom();restLoupe();
   document.body.dataset.ready='1';
   paint();
 
-  /* the neighbours next, so the first turn has something to show */
+  /* The rest of the heading next, so the first turn has something to show —
+     and so does the first category chosen, which is a jump into a part of the
+     book no turn would have reached. ALL rather than PLATES for that reason:
+     the filtered run is not what will be wanted next. */
   setTimeout(()=>{
-    PLATES.forEach((p,i)=>{
-      if(i===idx)return;
+    ALL.forEach((p)=>{
+      if(PLATES[idx]&&p.image===PLATES[idx].image)return;
       const ahead=new Image();
       ahead.src=PHOTOS+p.image+'.webp';
     });

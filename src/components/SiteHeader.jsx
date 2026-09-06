@@ -5,14 +5,55 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Lockup } from "./Logo";
 
-const NAV = [
+/* Split either side of the centred lockup, in the order a visitor is most
+   likely to want them. */
+const NAV_LEFT = [
   { href: "/jewellery", label: "Jewellery" },
+  { href: "/wedding", label: "Wedding" },
   { href: "/our-story", label: "Our story" },
   { href: "/experience", label: "Experience" },
-  { href: "/news", label: "News" },
-  { href: "/gallery", label: "Gallery" },
 ];
 
+const NAV_RIGHT = [
+  { href: "/news", label: "News" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/private-viewing", label: "Private viewing" },
+];
+
+const NAV_ALL = [...NAV_LEFT, ...NAV_RIGHT];
+
+function NavList({ items, pathname, className = "" }) {
+  return (
+    <ul className={`script flex items-center gap-6 lg:gap-8 ${className}`}>
+      {items.map((item) => {
+        const active = pathname === item.href;
+        return (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`whitespace-nowrap border-b pb-0.5 transition-colors ${
+                active
+                  ? "border-earth text-ink"
+                  : "border-transparent text-soft hover:text-ink"
+              }`}
+            >
+              {item.label}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/* The masthead: the wordmark centred, the sections either side of it.
+
+   It used to run two ways — transparent white-on-video over the home page's
+   film, and paper everywhere else — which meant the navigation changed colour
+   under the visitor and had to be legible against whatever frame the video
+   happened to be on. The hero is paper now, so the header is paper always,
+   and the only thing scrolling changes is whether it carries a rule. */
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -20,17 +61,12 @@ export function SiteHeader() {
   const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
 
-  const isHome = pathname === "/";
-  // Transparent only when at the very top of the homepage (scrollY <= 15) and mobile menu closed
-  const isTransparent = isHome && !scrolled && !open;
-
   useEffect(() => {
     let accumulatedUp = 0;
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
 
-      // When at the very top of page (within 10px)
       if (currentScrollY <= 10) {
         setScrolled(false);
         setVisible(true);
@@ -39,10 +75,9 @@ export function SiteHeader() {
         return;
       }
 
-      // Past 10px from top
       setScrolled(true);
 
-      // Always show if mobile menu drawer is open
+      // An open drawer keeps its own header on screen.
       if (open) {
         setVisible(true);
         lastScrollY.current = currentScrollY;
@@ -51,17 +86,12 @@ export function SiteHeader() {
 
       const diff = currentScrollY - lastScrollY.current;
 
-      // Scrolling DOWN: strictly hide navbar immediately on ANY downward motion
       if (diff > 0) {
         setVisible(false);
         accumulatedUp = 0;
-      }
-      // Scrolling UP: reveal navbar immediately when scrolling up
-      else if (diff < 0) {
+      } else if (diff < 0) {
         accumulatedUp += Math.abs(diff);
-        if (accumulatedUp > 6) {
-          setVisible(true);
-        }
+        if (accumulatedUp > 6) setVisible(true);
       }
 
       lastScrollY.current = currentScrollY;
@@ -71,10 +101,19 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [open]);
 
-  // When route changes, always reveal navbar and close mobile menu
-  useEffect(() => {
+  /* A new route arrives with the header showing and the drawer shut. This is
+     adjusted during render rather than in an effect: an effect would paint the
+     new page once with the previous route's header state and then correct it,
+     which is the cascading render the lint rule is about. */
+  const [renderedPath, setRenderedPath] = useState(pathname);
+  if (pathname !== renderedPath) {
+    setRenderedPath(pathname);
     setVisible(true);
     setOpen(false);
+  }
+
+  // The scroll baseline is a ref, so it belongs after paint rather than during.
+  useEffect(() => {
     lastScrollY.current = window.scrollY;
   }, [pathname]);
 
@@ -90,138 +129,79 @@ export function SiteHeader() {
     <header
       style={{
         transform: visible ? "translateY(0)" : "translateY(-105%)",
-        transition: "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, border-color 0.3s ease",
+        transition: "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease",
       }}
-      className={`fixed inset-x-0 top-0 z-50 ${
-        !visible ? "pointer-events-none" : ""
-      } ${
-        isTransparent
-          ? "border-b border-transparent bg-transparent"
-          : "border-b border-ink/15 bg-paper/95 backdrop-blur-md shadow-sm"
+      className={`fixed inset-x-0 top-0 z-50 bg-paper ${visible ? "" : "pointer-events-none"} ${
+        scrolled || open ? "border-b border-hairline" : "border-b border-transparent"
       }`}
     >
-      <div className="mx-auto flex h-[var(--header-h)] max-w-[78rem] items-center justify-between gap-3 px-4 sm:px-8 lg:px-10">
-
-        {/* Navbar Logo — Restored to authentic original text-earth brand color */}
-        <div className="relative flex items-center">
-          <Link
-            href="/"
-            aria-label="Vasundhara, countless tales of precious"
-            className="group relative inline-flex items-center text-earth transition-colors hover:text-bark py-1"
-          >
-            <Lockup
-              className="h-8 sm:h-10 lg:h-12 w-auto max-w-[175px] sm:max-w-[220px] lg:max-w-[300px] transition-transform duration-300 group-hover:scale-[1.01]"
-              title="Vasundhara, countless tales of precious"
-            />
-          </Link>
+      <div className="mx-auto grid h-[var(--header-h)] max-w-[84rem] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-8 lg:px-10">
+        <div className="hidden justify-start lg:flex">
+          <NavList items={NAV_LEFT} pathname={pathname} />
         </div>
 
-        {/* Primary Navigation & Direct Page Links */}
-        <div className="hidden sm:flex sm:items-center sm:gap-5 lg:gap-8">
-          <nav aria-label="Primary">
-            <ul
-              className={`script flex items-center gap-4 lg:gap-7 transition-colors ${
-                isTransparent ? "text-leaf/90" : "text-ink/70"
-              }`}
-            >
-              {NAV.map((item) => {
-                const active = pathname === item.href;
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={`whitespace-nowrap transition-colors ${
-                        isTransparent
-                          ? `hover:text-leaf hover:underline underline-offset-4 ${active ? "text-leaf font-bold" : ""}`
-                          : `hover:text-bark hover:underline underline-offset-4 ${active ? "text-ink font-bold" : ""}`
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+        {/* the mobile counterpart of the left-hand sections */}
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls="site-menu"
+          className="script flex items-center gap-2 justify-self-start text-soft transition-colors hover:text-ink lg:hidden"
+        >
+          <span aria-hidden="true" className="flex h-3 w-4 flex-col justify-between">
+            <span className={`h-px w-full bg-current transition-transform ${open ? "translate-y-[5.5px] rotate-45" : ""}`} />
+            <span className={`h-px w-full bg-current transition-opacity ${open ? "opacity-0" : ""}`} />
+            <span className={`h-px w-full bg-current transition-transform ${open ? "-translate-y-[5.5px] -rotate-45" : ""}`} />
+          </span>
+          {open ? "Close" : "Menu"}
+        </button>
 
-          {/* Header Private Viewing Page Navigation */}
-          <Link
-            href="/private-viewing"
-            className={`script group relative inline-flex items-center gap-2 px-3.5 py-2 transition-all duration-300 shadow-sm ${
-              isTransparent
-                ? "border border-white/30 bg-black/25 text-leaf backdrop-blur-sm hover:border-leaf hover:bg-leaf hover:text-ink"
-                : "border border-earth/60 bg-leaf/90 text-bark hover:border-earth hover:bg-ink hover:text-leaf"
-            }`}
-          >
-            <span className="tracking-widest text-[0.68rem]">Private Viewing</span>
-          </Link>
+        <Link
+          href="/"
+          aria-label="Vasundhara, countless tales of precious"
+          className="justify-self-center text-earth transition-colors hover:text-bark"
+        >
+          <Lockup
+            className="h-7 w-auto sm:h-8 lg:h-10"
+            title="Vasundhara, countless tales of precious"
+          />
+        </Link>
+
+        <div className="hidden justify-end lg:flex">
+          <NavList items={NAV_RIGHT} pathname={pathname} />
         </div>
 
-        {/* Mobile Menu & Quick Private Viewing Page Link */}
-        <div className="flex items-center gap-2 sm:hidden">
-          <Link
-            href="/private-viewing"
-            className={`script text-[0.6rem] px-2 py-1 tracking-wider ${
-              isTransparent
-                ? "border border-white/30 bg-black/30 text-leaf"
-                : "border border-earth/60 bg-leaf text-bark"
-            }`}
-          >
-            Private Viewing
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls="site-menu"
-            className={`script flex items-center gap-1.5 transition-colors py-1.5 px-1 text-xs ${
-              isTransparent ? "text-leaf hover:text-tan" : "text-ink/70 hover:text-bark"
-            }`}
-          >
-            {open ? "Close" : "Menu"}
-            <span aria-hidden="true" className="flex h-3 w-3.5 flex-col justify-between">
-              <span className={`h-px w-full bg-current transition-transform ${open ? "translate-y-[5.5px] rotate-45" : ""}`} />
-              <span className={`h-px w-full bg-current transition-opacity ${open ? "opacity-0" : ""}`} />
-              <span className={`h-px w-full bg-current transition-transform ${open ? "-translate-y-[5.5px] -rotate-45" : ""}`} />
-            </span>
-          </button>
-        </div>
+        {/* Below 640px this would sit hard against the lockup; the drawer
+            carries it there, so it steps aside rather than crowding. */}
+        <Link
+          href="/private-viewing"
+          className="script hidden justify-self-end whitespace-nowrap text-soft transition-colors hover:text-ink sm:block lg:hidden"
+        >
+          Private viewing
+        </Link>
       </div>
 
-      {/* Mobile Drawer Menu */}
       <nav
         id="site-menu"
         aria-label="Primary"
         hidden={!open}
-        className="border-t border-ink/15 bg-paper sm:hidden"
+        className="border-t border-hairline bg-paper lg:hidden"
       >
-        <ul className="script mx-auto max-w-[78rem] px-6 py-2 text-ink/75">
-          {NAV.map((item) => (
-            <li key={item.href} className="border-b border-ink/10 last:border-b-0">
+        <ul className="script mx-auto max-w-[84rem] px-6 py-2">
+          {NAV_ALL.map((item) => (
+            <li key={item.href} className="border-b border-hairline last:border-b-0">
               <Link
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="block py-3.5 transition-colors hover:text-bark text-ink"
+                aria-current={pathname === item.href ? "page" : undefined}
+                className="block py-3.5 text-ink transition-colors hover:text-bark"
               >
                 {item.label}
               </Link>
             </li>
           ))}
-          <li className="py-4">
-            <Link
-              href="/private-viewing"
-              onClick={() => setOpen(false)}
-              className="block w-full bg-ink py-3 text-center text-leaf font-medium tracking-widest text-xs shadow-sm"
-            >
-              ✦ Request a Private Viewing
-            </Link>
-          </li>
         </ul>
       </nav>
     </header>
   );
 }
-
-

@@ -91,17 +91,21 @@ export function PrivateViewingModal() {
   const [errors, setErrors] = useState({});
   const [referenceId, setReferenceId] = useState("");
 
-  useEffect(() => {
-    if (selectedBranch) {
-      setFormData((prev) => ({ ...prev, branch: selectedBranch }));
-    } else {
-      setFormData((prev) => ({ ...prev, branch: "hyderabad" }));
-    }
-    if (isOpen) {
+  const [prevBranch, setPrevBranch] = useState(selectedBranch);
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+
+  if (selectedBranch !== prevBranch || isOpen !== prevIsOpen) {
+    setPrevBranch(selectedBranch);
+    setPrevIsOpen(isOpen);
+    setFormData((prev) => ({
+      ...prev,
+      branch: selectedBranch || "hyderabad",
+    }));
+    if (isOpen && !prevIsOpen) {
       setIsSubmitted(false);
       setErrors({});
     }
-  }, [selectedBranch, isOpen]);
+  }
 
   if (!isOpen) return null;
 
@@ -169,7 +173,9 @@ export function PrivateViewingModal() {
       />
 
       {/* Modal Dialog Card */}
-      <div className="relative z-10 my-auto w-full max-w-2xl overflow-hidden rounded-sm border border-earth/30 bg-leaf p-6 sm:p-10 shadow-2xl transition-all duration-300 animate-fadeIn">
+      {/* The scrim already separates the dialog from the page; a shadow on top of
+          it is depth the design does not use anywhere else. */}
+      <div className="relative z-10 my-auto w-full max-w-2xl overflow-hidden border border-hairline bg-leaf p-6 transition-all duration-300 animate-fadeIn sm:p-10">
         {/* Subtle decorative gold line on top */}
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brass via-earth to-brass" />
 
@@ -178,7 +184,7 @@ export function PrivateViewingModal() {
           type="button"
           onClick={closePrivateViewing}
           aria-label="Close private viewing form"
-          className="absolute right-4 top-4 sm:right-6 sm:top-6 flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 text-ink/70 transition-colors hover:border-ink hover:text-ink"
+          className="absolute right-4 top-4 sm:right-6 sm:top-6 flex h-9 w-9 items-center justify-center rounded-full border border-hairline text-soft transition-colors hover:border-ink hover:text-ink"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
@@ -197,7 +203,7 @@ export function PrivateViewingModal() {
               >
                 Request a Private Viewing
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink/75 max-w-md mx-auto">
+              <p className="mt-2 text-sm leading-relaxed text-soft max-w-md mx-auto">
                 Step inside our private salon for a personalized consultation with
                 our master gemmologists and design curators.
               </p>
@@ -209,7 +215,7 @@ export function PrivateViewingModal() {
               {/* Name & Phone */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="pv-name" className="script block text-ink/80 mb-1.5">
+                  <label htmlFor="pv-name" className="script block text-soft mb-1.5">
                     Your Name <span className="text-earth">*</span>
                   </label>
                   <input
@@ -219,14 +225,14 @@ export function PrivateViewingModal() {
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Lady / Gentleman's name"
                     className={`w-full rounded-none border ${
-                      errors.name ? "border-red-500 bg-red-50/20" : "border-ink/20 bg-paper/60"
+                      errors.name ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
                     } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
                   />
                   {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
                 </div>
 
                 <div>
-                  <label htmlFor="pv-phone" className="script block text-ink/80 mb-1.5">
+                  <label htmlFor="pv-phone" className="script block text-soft mb-1.5">
                     Phone / WhatsApp <span className="text-earth">*</span>
                   </label>
                   <input
@@ -236,7 +242,7 @@ export function PrivateViewingModal() {
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+91 98765 43210"
                     className={`w-full rounded-none border ${
-                      errors.phone ? "border-red-500 bg-red-50/20" : "border-ink/20 bg-paper/60"
+                      errors.phone ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
                     } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
                   />
                   {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
@@ -246,7 +252,7 @@ export function PrivateViewingModal() {
               {/* Email & Salon Location */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="pv-email" className="script block text-ink/80 mb-1.5">
+                  <label htmlFor="pv-email" className="script block text-soft mb-1.5">
                     Email Address (Optional)
                   </label>
                   <input
@@ -256,21 +262,21 @@ export function PrivateViewingModal() {
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="name@example.com"
                     className={`w-full rounded-none border ${
-                      errors.email ? "border-red-500 bg-red-50/20" : "border-ink/20 bg-paper/60"
+                      errors.email ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
                     } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
                   />
                   {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
                 </div>
 
                 <div>
-                  <label htmlFor="pv-branch" className="script block text-ink/80 mb-1.5">
+                  <label htmlFor="pv-branch" className="script block text-soft mb-1.5">
                     Preferred Salon Location
                   </label>
                   <select
                     id="pv-branch"
                     value={formData.branch}
                     onChange={(e) => setFormData({ ...formData, branch: e.target.value })}
-                    className="w-full rounded-none border border-ink/20 bg-paper/60 px-3 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm"
+                    className="w-full rounded-none border border-hairline bg-paper/60 px-3 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm"
                   >
                     {BRANCHES.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -285,7 +291,7 @@ export function PrivateViewingModal() {
               {/* Preferred Date & Time Slot */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="pv-date" className="script block text-ink/80 mb-1.5">
+                  <label htmlFor="pv-date" className="script block text-soft mb-1.5">
                     Preferred Date
                   </label>
                   <input
@@ -294,19 +300,19 @@ export function PrivateViewingModal() {
                     min={new Date().toISOString().split("T")[0]}
                     value={formData.date}
                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    className="w-full rounded-none border border-ink/20 bg-paper/60 px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm"
+                    className="w-full rounded-none border border-hairline bg-paper/60 px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="pv-time" className="script block text-ink/80 mb-1.5">
+                  <label htmlFor="pv-time" className="script block text-soft mb-1.5">
                     Preferred Time Slot
                   </label>
                   <select
                     id="pv-time"
                     value={formData.timeSlot}
                     onChange={(e) => setFormData({ ...formData, timeSlot: e.target.value })}
-                    className="w-full rounded-none border border-ink/20 bg-paper/60 px-3 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm"
+                    className="w-full rounded-none border border-hairline bg-paper/60 px-3 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm"
                   >
                     {TIME_SLOTS.map((slot) => (
                       <option key={slot} value={slot}>
@@ -319,7 +325,7 @@ export function PrivateViewingModal() {
 
               {/* Areas of Interest */}
               <div>
-                <label className="script block text-ink/80 mb-2">
+                <label className="script block text-soft mb-2">
                   Pieces of Interest
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -332,8 +338,8 @@ export function PrivateViewingModal() {
                         onClick={() => toggleInterest(item)}
                         className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
                           active
-                            ? "border-earth bg-earth text-leaf font-medium"
-                            : "border-ink/20 bg-paper/40 text-ink/80 hover:border-earth/60 hover:bg-paper"
+                            ? "border-earth bg-earth text-leaf"
+                            : "border-hairline bg-paper/40 text-soft hover:border-earth/60 hover:bg-paper"
                         }`}
                       >
                         {active ? "✓ " : "+ "}
@@ -346,7 +352,7 @@ export function PrivateViewingModal() {
 
               {/* Notes */}
               <div>
-                <label htmlFor="pv-notes" className="script block text-ink/80 mb-1.5">
+                <label htmlFor="pv-notes" className="script block text-soft mb-1.5">
                   Bespoke Requests / Occasion Details
                 </label>
                 <textarea
@@ -355,7 +361,7 @@ export function PrivateViewingModal() {
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   placeholder="Tell us about the occasion, design preferences, or budget..."
-                  className="w-full rounded-none border border-ink/20 bg-paper/60 px-3.5 py-2 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm resize-none"
+                  className="w-full rounded-none border border-hairline bg-paper/60 px-3.5 py-2 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm resize-none"
                 />
               </div>
 
@@ -364,17 +370,16 @@ export function PrivateViewingModal() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 bg-ink px-6 py-3 text-leaf font-medium tracking-wide transition-all hover:bg-bark disabled:opacity-50 text-sm shadow-sm"
+                  className="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 bg-ink px-6 py-3 text-leaf tracking-wide transition-all hover:bg-bark disabled:opacity-50 text-sm shadow-sm"
                 >
                   {submitting ? (
                     <>
                       <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-leaf border-t-transparent" />
-                      Securing Viewing...
+                      Sending your request
                     </>
                   ) : (
                     <>
-                      <span>Confirm Private Appointment</span>
-                      <span aria-hidden="true">→</span>
+                      <span>Confirm the appointment</span>
                     </>
                   )}
                 </button>
@@ -383,7 +388,7 @@ export function PrivateViewingModal() {
                   href={`https://wa.me/919849000000?text=${whatsappMessage}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-earth/50 bg-paper/70 px-4 py-3 text-ink/80 text-sm hover:border-earth hover:text-earth transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-earth/50 bg-paper/70 px-4 py-3 text-soft text-sm hover:border-earth hover:text-earth transition-colors"
                 >
                   <svg className="h-4 w-4 text-emerald-700" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.297.144.35.491 1.199.534 1.286.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.087-.178.181-.077.355.101.173.449.741.964 1.2 0.662.591 1.221.774 1.394.86.173.086.275.072.376-.044.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087.159.058 1.011.477 1.184.564.173.087.289.13.332.202.043.072.043.419-.101.824z" />
@@ -407,30 +412,30 @@ export function PrivateViewingModal() {
               We Look Forward to Welcoming You
             </h2>
 
-            <div className="mx-auto mt-6 max-w-md rounded-none border border-earth/25 bg-paper/60 p-5 text-left text-sm">
-              <div className="flex justify-between border-b border-ink/10 pb-2.5">
+            <div className="mx-auto mt-6 max-w-md rounded-none border border-hairline bg-paper/60 p-5 text-left text-sm">
+              <div className="flex justify-between border-b border-hairline pb-2.5">
                 <span className="text-ink/65">Reference</span>
-                <span className="font-mono font-semibold text-earth">{referenceId}</span>
+                <span className="figures text-earth">{referenceId}</span>
               </div>
-              <div className="flex justify-between border-b border-ink/10 py-2.5">
+              <div className="flex justify-between border-b border-hairline py-2.5">
                 <span className="text-ink/65">Guest</span>
-                <span className="font-medium text-ink">{formData.name}</span>
+                <span className="text-ink">{formData.name}</span>
               </div>
-              <div className="flex justify-between border-b border-ink/10 py-2.5">
+              <div className="flex justify-between border-b border-hairline py-2.5">
                 <span className="text-ink/65">Salon Location</span>
-                <span className="font-medium text-ink">
+                <span className="text-ink">
                   {selectedBranchData?.city || "Hyderabad"} Salon
                 </span>
               </div>
               {formData.date && (
-                <div className="flex justify-between border-b border-ink/10 py-2.5">
+                <div className="flex justify-between border-b border-hairline py-2.5">
                   <span className="text-ink/65">Date & Slot</span>
-                  <span className="font-medium text-ink">
+                  <span className="text-ink">
                     {formData.date} ({formData.timeSlot.split(" ")[0]})
                   </span>
                 </div>
               )}
-              <p className="mt-3 text-xs leading-relaxed text-ink/70">
+              <p className="mt-3 text-xs leading-relaxed text-soft">
                 Our Private Salon Concierge will connect with you via phone or
                 WhatsApp to confirm your custom piece requests before your visit.
               </p>
@@ -440,7 +445,7 @@ export function PrivateViewingModal() {
               <button
                 type="button"
                 onClick={closePrivateViewing}
-                className="bg-ink px-8 py-2.5 text-leaf text-sm font-medium tracking-wide hover:bg-bark transition-colors"
+                className="bg-ink px-8 py-2.5 text-leaf text-sm tracking-wide hover:bg-bark transition-colors"
               >
                 Done
               </button>

@@ -1,50 +1,75 @@
-import { Crest } from "./Logo";
-import { KEYWORDS } from "@/data/keywords";
+import Image from "next/image";
 import Link from "next/link";
+import { Crest } from "./Logo";
+import { FacetRule } from "./Ornaments";
 
 export function House() {
   return (
-    <section id="our-story" className="bg-tan scroll-mt-[var(--header-h)] border-t border-bark/10">
-      <div className="mx-auto grid max-w-[78rem] gap-16 px-6 py-24 sm:px-10 lg:grid-cols-12 lg:items-center lg:gap-20 lg:py-32">
-        <div className="flex flex-col items-center justify-center lg:col-span-4 lg:items-start">
-          <Crest className="h-36 w-auto text-earth sm:h-48 lg:h-56 transition-transform duration-300 hover:scale-[1.02]" title="The Vasundhara crest" />
-          <div className="mt-4 text-center lg:text-left">
-            <p className="font-display text-lg sm:text-xl font-semibold tracking-wider text-ink">VASUNDHARA</p>
-            <p className="script mt-1 text-[0.68rem] tracking-[0.24em] text-bark">COUNTLESS TALES OF PRECIOUS</p>
-          </div>
-        </div>
+    <section
+      id="our-story"
+      aria-labelledby="house-heading"
+      className="relative scroll-mt-[var(--header-h)] overflow-hidden border-t border-hairline bg-paper"
+    >
+      {/* the margin ornament: large, very pale, and clipped by the section so
+          it reads as pressed into the paper rather than placed on it */}
+      <Crest
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 top-1/2 hidden h-[26rem] w-auto -translate-y-1/2 text-earth/[0.06] lg:block"
+      />
 
-        <div className="lg:col-span-8">
-          <p className="script text-earth tracking-widest text-xs mb-2 uppercase">Maison Heritage</p>
-          <h2 className="max-w-[20ch] font-display text-section leading-[1.15] text-ink">
-            Everything here begins as a story
-          </h2>
+      <div className="relative mx-auto max-w-[84rem] px-6 py-20 sm:px-10 lg:py-28">
+        <FacetRule className="mx-auto max-w-[34rem] text-earth/45" />
 
-          <p className="mt-8 max-w-[56ch] leading-relaxed text-ink/75">
-            The house takes its subjects from the places jewellery has always
-            come from in India — the temple, the court, the village workshop.
-            Stones are set so they can be unset. Mounts are finished on the side no one sees.
-            Nothing is glued, and nothing is built to be worn only once.
-          </p>
+        <div className="mx-auto mt-14 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-7">
+            <p className="stamp text-faint">The house</p>
 
-          <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
-            {KEYWORDS.map((word) => (
-              <li key={word} className="script text-ink/75">
-                {word}
-              </li>
-            ))}
-          </ul>
+            <h2 id="house-heading" className="mt-6 text-section leading-[1.1]">
+              Everything here begins as a story
+            </h2>
 
-          <div className="mt-10">
-            <Link
-              href="/our-story"
-              className="group inline-flex items-center gap-2 bg-ink px-5 py-3 text-leaf text-xs font-medium tracking-widest transition-all hover:bg-bark shadow-sm"
-            >
-              <span>Read Our Full Story</span>
-              <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">⟶</span>
+            <p className="prose-line mt-8 text-lede text-soft">
+              The house takes its subjects from the places jewellery has always
+              come from in India — the temple, the court, the village workshop.
+              Stones are set so they can be{" "}
+              <Link href="/jewellery" className="underline decoration-hairline underline-offset-4 transition-colors hover:decoration-earth">
+                unset and set again
+              </Link>
+              . Mounts are finished on the side no one sees. Nothing is glued, and
+              nothing is built to be worn only once.
+            </p>
+
+            <p className="prose-line mt-6 text-soft">
+              Four traditions run through the work, and a piece belongs to one of
+              them before it belongs to a collection. What the family has kept
+              hold of, across the salons in{" "}
+              <Link href="/experience" className="underline decoration-hairline underline-offset-4 transition-colors hover:decoration-earth">
+                Hyderabad, Vijayawada and Visakhapatnam
+              </Link>
+              , is the part that cannot be bought in: the hand that sets the stone,
+              and the expectation that the piece comes back one day to be fitted
+              to somebody else.
+            </p>
+
+            <Link href="/our-story" className="rule-link script mt-12 inline-block">
+              Our story
             </Link>
           </div>
+
+          <div className="lg:col-span-5">
+            <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan border border-hairline/60 shadow-[0_12px_30px_-15px_rgba(43,39,33,0.12)]">
+              <Image
+                src="/photos/web/full/VD_12.03.25_96666.webp"
+                alt="Vasundhara Royal Heirloom diamond craftsmanship"
+                fill
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                className="object-cover transition-transform duration-700 ease-out hover:scale-105"
+              />
+            </div>
+          </div>
         </div>
+
+        <FacetRule className="mx-auto mt-16 max-w-[34rem] text-earth/45 lg:mt-20" />
       </div>
     </section>
   );

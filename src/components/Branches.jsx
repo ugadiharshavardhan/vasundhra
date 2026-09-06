@@ -53,12 +53,11 @@ export function Branches() {
       id="stores"
       className="overflow-hidden bg-paper py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-[78rem] px-6 sm:px-10">
+      <div className="mx-auto max-w-[84rem] px-6 sm:px-10">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 pb-8">
           <div>
-            <p className="script text-earth tracking-widest text-xs mb-2">Our Presence</p>
-            <h2 className="max-w-[18ch] font-display text-section leading-[1.15] text-ink">
-              Where to Find Us
+            <h2 className="max-w-[18ch] text-section leading-[1.1]">
+              Where to find us
             </h2>
           </div>
 
@@ -67,7 +66,7 @@ export function Branches() {
               type="button"
               onClick={prevSlide}
               aria-label="Previous location"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/20 bg-leaf text-ink/80 transition-all hover:border-earth hover:bg-ink hover:text-leaf"
+              className="flex h-10 w-10 items-center justify-center border border-hairline text-soft transition-colors hover:border-earth hover:text-ink"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -77,7 +76,7 @@ export function Branches() {
               type="button"
               onClick={nextSlide}
               aria-label="Next location"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/20 bg-leaf text-ink/80 transition-all hover:border-earth hover:bg-ink hover:text-leaf"
+              className="flex h-10 w-10 items-center justify-center border border-hairline text-soft transition-colors hover:border-earth hover:text-ink"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -86,38 +85,73 @@ export function Branches() {
           </div>
         </div>
 
-        {/* Featured Branch Carousel Card */}
+        {/* The same named list the home page carries, in the same place: at
+            the top, where a control that chooses which salon you are reading
+            belongs. Under the address it came after the thing it chooses. */}
+        <nav aria-label="Choose a salon">
+          <div className="relative border-b border-hairline">
+            <ul className="grid grid-cols-3">
+              {BRANCHES.map((item, idx) => {
+                const current = idx === activeIdx;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => setActiveIdx(idx)}
+                      aria-current={current ? "true" : undefined}
+                      className={`w-full py-5 pr-2 text-left transition-colors duration-200 ${
+                        current
+                          ? "text-ink font-medium"
+                          : "text-soft hover:text-ink"
+                      }`}
+                    >
+                      <span className="text-base sm:text-title leading-none tracking-tight block">
+                        {item.city}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Smooth sliding underline indicator below the branch titles */}
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-[1px] left-0 h-[2px] bg-earth transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-transform"
+              style={{
+                width: `${100 / BRANCHES.length}%`,
+                transform: `translateX(${activeIdx * 100}%)`,
+              }}
+            />
+          </div>
+        </nav>
+
+        {/* The salon, laid on the paper. It used to be a bordered, shadowed
+            card floating above a page with nothing else floating on it. */}
         <div
           key={currentBranch.id}
-          className="relative overflow-hidden rounded-sm border border-earth/25 bg-leaf shadow-md transition-all duration-500 animate-fadeIn"
+          className="animate-fadeIn relative mt-10 pt-4 transition-all duration-500"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
-          <div className="grid grid-cols-1 lg:grid-cols-2 lg:items-stretch">
-            <div className="relative w-full h-full min-h-[22rem] sm:min-h-[28rem] lg:min-h-[32rem] overflow-hidden bg-tan/30">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-16">
+            <div className="relative w-full h-full min-h-[22rem] sm:min-h-[28rem] lg:min-h-[32rem] overflow-hidden bg-tan">
               <Image
                 src={currentBranch.image}
                 alt={currentBranch.alt}
                 fill
-                unoptimized
                 sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover transition-transform duration-700 hover:scale-105"
+                className="object-cover"
                 priority
               />
             </div>
 
-            <div className="flex flex-col justify-between p-6 sm:p-10 lg:p-12">
+            <div className="flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between">
-                  <p className="script text-earth text-xs tracking-widest uppercase">{currentBranch.kind}</p>
-                  <span className="font-mono text-xs text-ink/40">
-                    0{activeIdx + 1} of 0{BRANCHES.length}
-                  </span>
-                </div>
-                <h3 className="mt-3 font-display text-3xl sm:text-4xl text-ink">{currentBranch.city}</h3>
+                <h3 className="text-section leading-none">{currentBranch.city}</h3>
 
-                <address className="mt-6 not-italic leading-[1.8] text-sm text-ink/80">
+                <address className="mt-6 not-italic leading-[1.8] text-sm text-soft">
                   {currentBranch.lines.map((line) => (
                     <span key={line} className="block">
                       {line}
@@ -126,25 +160,19 @@ export function Branches() {
                 </address>
               </div>
 
-              <div className="mt-8 border-t border-ink/10 pt-6 space-y-3">
+              <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-4 border-t border-hairline pt-8">
                 <Link
                   href={`/private-viewing?branch=${currentBranch.id}`}
-                  className="w-full bg-ink px-4 py-3 text-leaf text-xs font-medium tracking-widest text-center transition-all hover:bg-bark flex items-center justify-center gap-2 shadow-sm"
+                  className="rule-link script"
                 >
-                  <span>Book Private Viewing at {currentBranch.city}</span>
-                  <span aria-hidden="true">→</span>
+                  Book a viewing in {currentBranch.city}
                 </Link>
-
-                <div className="text-center">
-                  <DirectionsLink
-                    branch={currentBranch}
-                    className="script inline-block border-b border-earth/60 pb-1 text-bark text-xs transition-colors hover:border-bark hover:text-ink"
-                  />
-                </div>
+                <DirectionsLink branch={currentBranch} className="rule-link script" />
               </div>
             </div>
           </div>
         </div>
+
       </div>
     </section>
   );

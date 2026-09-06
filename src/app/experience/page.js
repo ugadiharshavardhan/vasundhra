@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { Branches } from "@/components/Branches";
-import { FacetRule, Lozenge } from "@/components/Ornaments";
+import { FacetRule } from "@/components/Ornaments";
 
 export const metadata = {
   title: "Experience",
@@ -34,20 +35,14 @@ export default function ExperiencePage() {
       <section className="bg-paper">
         <div className="mx-auto max-w-[78rem] px-6 pb-4 pt-20 sm:px-10 lg:pt-28">
           <h1 className="max-w-[16ch] font-display text-display leading-[0.98] text-ink">Experience</h1>
-          <p className="mt-10 max-w-[54ch] text-lede leading-relaxed text-ink/75">
+          <p className="mt-10 max-w-[54ch] text-lede leading-relaxed text-soft">
             Buying jewellery of this kind is slow on purpose. Here is what that
             looks like from your side of the counter.
           </p>
-          <div className="mt-8">
-            <a
-              href="/private-viewing"
-              className="inline-flex items-center gap-2.5 bg-ink px-6 py-3 text-leaf font-medium text-xs tracking-widest transition-all hover:bg-bark shadow-sm"
-            >
-              <span>Book a Private Consultation</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <FacetRule className="mt-14 max-w-[22rem] text-earth/50" />
+          <Link href="/private-viewing" className="rule-link script mt-10">
+            Book a private consultation
+          </Link>
+          <FacetRule className="mt-14 max-w-[22rem] text-earth/55" />
         </div>
       </section>
 
@@ -55,10 +50,9 @@ export default function ExperiencePage() {
         <div className="mx-auto max-w-[78rem] px-6 pb-24 sm:px-10 lg:pb-32">
           <ol className="grid gap-14 lg:grid-cols-3 lg:gap-12">
             {OFFERINGS.map(({ title, body }) => (
-              <li key={title}>
-                <Lozenge className="h-2.5 w-2.5 text-earth" />
-                <h2 className="mt-6 font-display text-title text-bark">{title}</h2>
-                <p className="mt-4 max-w-[44ch] leading-relaxed text-ink/75">{body}</p>
+              <li key={title} className="border-t border-hairline pt-8">
+                <h2 className="text-title leading-tight">{title}</h2>
+                <p className="mt-4 max-w-[44ch] leading-relaxed text-soft">{body}</p>
               </li>
             ))}
           </ol>

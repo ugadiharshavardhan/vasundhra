@@ -1,15 +1,18 @@
-import { SketchbookFrame } from "@/components/SketchbookFrame";
+import { JewelleryGallery } from "@/components/JewelleryGallery";
 
 export const metadata = {
-  title: "Archival Sketchbook | Vasundhara Diamond Roof",
+  title: "Gallery",
   description:
-    "An interactive archival sketchbook of plates: drag a page to turn it, and drag the loupe glass across it to inspect closer.",
+    "The salon archive: every piece photographed as it left the workshop — uncut polki, kundan settings, step-cut court stones and gold worked by hand.",
 };
 
+/* The photographs. The book that used to live at this address has moved to
+   the Jewellery page, where the four traditions it illustrates are; this
+   route is now what its name says it is. */
 export default function GalleryPage() {
   return (
-    <main className="w-full bg-[#f6f2ea] min-h-[calc(100dvh-var(--header-h))]">
-      <SketchbookFrame className="block h-[calc(100dvh-var(--header-h))] w-full border-0" />
+    <main>
+      <JewelleryGallery />
     </main>
   );
 }

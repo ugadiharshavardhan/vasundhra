@@ -1,25 +1,27 @@
-import { Libre_Baskerville, Jost } from "next/font/google";
+import { Jost } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PrivateViewingProvider } from "@/components/PrivateViewingModal";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
 
-/* The guidelines specify Baskerville and Futura Medium. Neither is served by
-   Google Fonts, so each is matched: Libre Baskerville is a faithful Baskerville
-   revival, and Jost is the standard geometric substitute for Futura. */
-const baskerville = Libre_Baskerville({
-  variable: "--font-baskerville",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
+/* The brand face is Futura, which is licensed and cannot ship here. It is
+   declared in globals.css as `Futura House`, asking for the visitor's own
+   installed copy first and then for the files the house drops into
+   public/brand/fonts — see the README there.
 
+   Jost stands behind it in the stack and is what most visitors will actually
+   see today: a geometric sans drawn as a Futura substitute, self-hosted by
+   next/font so there is no request to Google and no layout shift. Both of the
+   weights the site uses are loaded — 400 for running text, 500 for headings,
+   navigation and every label. */
 const jost = Jost({
   variable: "--font-jost",
   subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
   display: "swap",
+  fallback: ["Century Gothic", "Avenir Next", "Avenir", "sans-serif"],
 });
 
 export const metadata = {
@@ -32,12 +34,12 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#ece7dc",
+  themeColor: "#faf7f2",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${baskerville.variable} ${jost.variable} h-full`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${jost.variable} h-full`}>
       <body className="min-h-full">
         <SmoothScroll />
         <PrivateViewingProvider>
@@ -50,5 +52,3 @@ export default function RootLayout({ children }) {
     </html>
   );
 }
-
-

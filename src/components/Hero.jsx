@@ -1,73 +1,63 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { HouseFilm } from "./HouseFilm";
 
+/* The masthead: the house film full-bleed, the words set into it.
+   ══════════════════════════════════════════════════════════════════════
+
+   The copy used to sit on a hard-edged block of paper laid over the film —
+   the paper either covered the picture or it did not. That reads as a slab
+   dropped on a photograph. The maisons this page is measured against set the
+   words *into* the image: a column of type held at one side, centred on
+   itself, over film that runs clean edge to edge behind it.
+
+   What holds the words is not a panel behind them. A pale wash sat there for
+   a while and read as a white shadow dragged across the picture — the one
+   object on the page that was neither paper nor photograph, and it milked out
+   the half of the frame it covered.
+
+   The type is light and the film is graded down under it instead. That is the
+   opposite operation: nothing is laid on top in a lighter colour, the picture
+   simply falls away toward its left edge the way a lit interior already does,
+   and white letters sit on it. Ink on bare film is not an option here — the
+   footage behind this column runs from a lit beige wall at the top to a dark
+   showcase at the bottom within the same shot, and dark type disappears into
+   the first of those completely.
+
+   The gradient is long and reaches zero by the middle of the frame, so the
+   subject at centre-right is never touched by it.
+
+   The call to action is caps, tracked wide, on a rule: the one place on the
+   site where small caps are right is a line that has to hold its own against
+   moving film, and at this size sentence case does not.
+
+   The face stays Futura. The reference for this layout is set in a serif;
+   borrowing it would mean a second family on a site built on exactly one,
+   and the composition is what was worth taking. */
 export function Hero() {
-  const videoRef = useRef(null);
-
-  // Guarantee autoplay across all browsers (Chrome, Safari, Edge, Firefox)
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-
-    const playPromise = video.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        // Browser autoplay policy blocked video; start on first user interaction
-        const handleInteraction = () => {
-          if (videoRef.current) {
-            videoRef.current.play().catch(() => {});
-          }
-          window.removeEventListener("click", handleInteraction);
-          window.removeEventListener("touchstart", handleInteraction);
-        };
-        window.addEventListener("click", handleInteraction, { once: true });
-        window.addEventListener("touchstart", handleInteraction, { once: true });
-      });
-    }
-  }, []);
-
   return (
     <section
       id="top"
-      aria-label="Vasundhara Maison Introduction"
-      className="relative isolate overflow-hidden min-h-[85vh] sm:min-h-[90vh] lg:min-h-[94vh] flex items-center -mt-[var(--header-h)] pt-[var(--header-h)]"
+      aria-label="Vasundhara"
+      className="relative isolate flex min-h-[calc(100svh-var(--header-h))] items-center overflow-hidden bg-ink"
     >
-      {/* Background Autoplay Video — Crystal Clear, 100% Brightness & Zero Shadows */}
-      <div className="absolute inset-0 -z-10 overflow-hidden bg-black">
-        <video
-          ref={videoRef}
-          src="/Intro/vasundharaintro.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          className="h-full w-full object-cover object-center"
-        />
-      </div>
+      <HouseFilm className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
 
-      {/* Editorial Hero Content — Clean, Minimal, Van Cleef & Arpels Luxury Aesthetic */}
-      <div className="relative mx-auto w-full max-w-[78rem] px-6 sm:px-10 lg:px-12 py-16 lg:py-24">
-        <div className="max-w-2xl text-left">
-          {/* Stately Editorial Headline */}
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-leaf tracking-tight leading-[1.12] drop-shadow-md">
-            A new light on timeless heritage
+      <div className="w-full px-6 py-20 sm:px-12 lg:px-20 max-w-[90rem] mx-auto">
+        <div className="max-w-2xl text-left drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
+          <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-[2.1rem] font-normal tracking-wide text-paper leading-snug">
+            Made to be reset, not replaced
           </h1>
 
-          {/* Van Cleef & Arpels Underlined Text Link */}
+          <p className="mt-4 text-xs sm:text-sm text-paper/85 tracking-wide leading-relaxed">
+            Uncut stones laid into gold foil, mounts finished on the side no one sees.
+          </p>
+
           <div className="mt-8">
             <Link
               href="/jewellery"
-              className="group inline-flex items-center gap-2.5 pb-1 border-b border-leaf/80 text-xs sm:text-sm text-leaf tracking-[0.2em] uppercase font-medium hover:border-tan hover:text-tan transition-all"
+              className="inline-block border-b border-paper/65 pb-1.5 text-xs uppercase tracking-[0.22em] text-paper transition-all duration-300 hover:border-paper hover:text-white"
             >
-              <span>Explore The Collections</span>
-              <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1.5">⟶</span>
+              See the jewellery
             </Link>
           </div>
         </div>

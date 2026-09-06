@@ -10,6 +10,8 @@
    a hairline whether the diagram is set at 48px or 480px.
    ══════════════════════════════════════════════════════════════════════ */
 
+import { Crest } from "./Logo";
+
 const R = 100; // girdle radius; all proportions are expressed against it
 
 const polar = (deg, radius) => {
@@ -131,12 +133,18 @@ export function Lozenge({ className }) {
   );
 }
 
-/* Hairline divider, broken at the centre by the lozenge. */
+/* Hairline divider, broken at the centre by the house crest.
+
+   The break used to be a plain rhombus — a shape that says "ornament" and
+   nothing else. The crest is the same size and weight in the line but is
+   the house's own mark, so the divider signs the page instead of just
+   decorating it. It is taller than it is wide, so the rule takes its
+   height from the crest rather than the other way round. */
 export function FacetRule({ className }) {
   return (
-    <div className={`flex items-center gap-4 ${className ?? ""}`} aria-hidden="true">
+    <div className={`flex items-center gap-5 ${className ?? ""}`} aria-hidden="true">
       <span className="h-px flex-1 bg-current" />
-      <Lozenge className="h-2 w-2 shrink-0" />
+      <Crest className="h-7 w-auto shrink-0 sm:h-8" />
       <span className="h-px flex-1 bg-current" />
     </div>
   );

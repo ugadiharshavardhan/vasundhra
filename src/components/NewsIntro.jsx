@@ -2,81 +2,72 @@ import Link from "next/link";
 
 const NEWS_HIGHLIGHTS = [
   {
-    category: "Exhibition",
     date: "Autumn 2026",
-    title: "The Jubilee Hills Heirloom Exhibition",
-    excerpt: "An exclusive seasonal preview of uncut diamond bridal choker necklaces and royal polki heirlooms at our Hyderabad flagship palace.",
+    title: "The Jubilee Hills heirloom exhibition",
+    excerpt:
+      "A seasonal preview of uncut diamond bridal chokers and court polki at the Hyderabad salon, shown for three weeks only.",
   },
   {
-    category: "Salon Dispatch",
-    date: "Late Summer 2026",
-    title: "Vijayawada Salon: Crafting Under True Daylight",
-    excerpt: "A behind-the-scenes journal of our private consultations on MG Road, where gemstones are inspected under pure natural illumination.",
+    date: "Late summer 2026",
+    title: "Vijayawada: working under true daylight",
+    excerpt:
+      "Notes from the consultations on M.G. Road, where stones are inspected by the window rather than under a lamp.",
   },
   {
-    category: "Craft Journal",
     date: "Summer 2026",
-    title: "The Art of Reversible Setting: Mounts Finished in Secret",
-    excerpt: "Why our master artisans finish the underside of every gold setting with identical precision to the visible gemstone face.",
+    title: "Why the back of a mount is finished",
+    excerpt:
+      "The underside of a setting is worked to the same standard as the face, for the one person who will ever see it.",
   },
 ];
 
+/* Three dispatches, set as a ruled list rather than three bordered cards.
+   A card is a promise that the things inside it are separable and clickable
+   at every point; these are headlines, and a rule between them says so with
+   less furniture. */
 export function NewsIntro() {
   return (
-    <section id="news" className="bg-paper scroll-mt-[var(--header-h)] border-t border-ink/10 py-24 sm:py-28">
-      <div className="mx-auto max-w-[78rem] px-6 sm:px-10">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-12 border-b border-ink/10">
+    <section
+      id="news"
+      className="scroll-mt-[var(--header-h)] border-t border-hairline bg-paper"
+    >
+      <div className="mx-auto max-w-[84rem] px-6 py-20 sm:px-10 lg:py-28">
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="script text-earth tracking-widest text-xs mb-2 uppercase">Atelier Chronicles</p>
-            <h2 className="max-w-[18ch] font-display text-section leading-[1.15] text-ink">
-              News & Chronicles
+            <h2 className="max-w-[18ch] text-section leading-[1.1]">
+              From the workshop
             </h2>
-            <p className="mt-3 max-w-[50ch] text-sm leading-relaxed text-ink/75">
-              Notes from the workshop and the showroom — announcements, exhibitions, and the occasional piece worth writing about on its own.
+            <p className="mt-5 max-w-[52ch] prose-line text-soft">
+              Exhibitions, salon dispatches, and the occasional piece worth
+              writing about on its own.
             </p>
           </div>
-          <div>
-            <Link
-              href="/news"
-              className="group inline-flex items-center gap-2 bg-ink px-5 py-3 text-leaf text-xs font-medium tracking-widest transition-all hover:bg-bark shadow-sm"
-            >
-              <span>View All News</span>
-              <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">⟶</span>
-            </Link>
-          </div>
+
+          <Link href="/news" className="rule-link script shrink-0">
+            All dispatches
+          </Link>
         </div>
 
-        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-14 border-t border-hairline lg:mt-20">
           {NEWS_HIGHLIGHTS.map((item) => (
-            <article
-              key={item.title}
-              className="group flex flex-col justify-between rounded-sm border border-ink/10 bg-leaf/50 p-7 transition-all duration-300 hover:border-earth/40 hover:bg-leaf hover:shadow-sm"
-            >
-              <div>
-                <div className="flex items-center justify-between text-xs text-ink/50 pb-3 border-b border-ink/5">
-                  <span className="script text-earth tracking-wider uppercase">{item.category}</span>
-                  <span className="font-mono text-[0.7rem]">{item.date}</span>
-                </div>
-                <h3 className="mt-4 font-display text-lg sm:text-xl text-ink leading-snug group-hover:text-bark transition-colors">
+            <li key={item.title} className="border-b border-hairline">
+              <Link
+                href="/news"
+                className="group grid gap-3 py-7 transition-colors sm:grid-cols-12 sm:items-baseline sm:gap-8"
+              >
+                <p className="script figures text-faint sm:col-span-3 lg:col-span-2">
+                  {item.date}
+                </p>
+                <h3 className="text-title leading-tight transition-colors group-hover:text-bark sm:col-span-9 lg:col-span-4">
                   {item.title}
                 </h3>
-                <p className="mt-3 text-xs leading-relaxed text-ink/70">
+                <p className="max-w-[52ch] text-[0.95rem] prose-line text-soft sm:col-span-9 sm:col-start-4 lg:col-span-6 lg:col-start-7">
                   {item.excerpt}
                 </p>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-ink/5">
-                <Link
-                  href="/news"
-                  className="script text-[0.68rem] text-bark tracking-wider hover:text-earth inline-flex items-center gap-1.5 font-medium"
-                >
-                  <span>Read Article</span>
-                  <span aria-hidden="true">⟶</span>
-                </Link>
-              </div>
-            </article>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

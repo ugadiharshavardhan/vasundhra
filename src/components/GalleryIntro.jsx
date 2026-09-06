@@ -1,65 +1,67 @@
 import Link from "next/link";
 import Image from "next/image";
+import { GALLERY_PHOTOS } from "@/data/galleryPhotos";
+
+/* The way in to the salon archive.
+
+   It used to introduce the book, which has moved to the Jewellery page beside
+   the traditions it illustrates; this section shows what the Gallery route
+   actually holds now. Three photographs rather than one, because the point
+   being made is that there are a great many of them. */
+const PREVIEW_IDS = ["15", "28", "44"];
 
 export function GalleryIntro() {
+  const preview = PREVIEW_IDS.map((id) =>
+    GALLERY_PHOTOS.find((photo) => photo.id === id)
+  ).filter(Boolean);
+
   return (
-    <section id="gallery" className="bg-tan scroll-mt-[var(--header-h)] border-t border-bark/10 py-24 sm:py-28">
-      <div className="mx-auto max-w-[78rem] px-6 sm:px-10">
-        <div className="grid lg:grid-cols-12 lg:items-center gap-12 lg:gap-16">
-          
-          {/* Left Column: Editorial Description */}
-          <div className="lg:col-span-6">
-            <p className="script text-earth tracking-widest text-xs mb-2 uppercase">Archival Works</p>
-            <h2 className="font-display text-section leading-[1.15] text-ink">
-              The Archival Sketchbook
+    <section
+      id="gallery"
+      className="scroll-mt-[var(--header-h)] border-t border-hairline bg-paper"
+    >
+      <div className="mx-auto max-w-[84rem] px-6 py-20 sm:px-10 lg:py-28">
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 className="max-w-[18ch] text-section leading-[1.1]">
+              The salon archive
             </h2>
-            <p className="mt-6 text-sm sm:text-base leading-relaxed text-ink/80">
-              An illustrated collection of archival plates, botanical studies, and master drawings. Every piece is drafted by hand before any stone is set or gold is poured.
+            <p className="prose-line mt-5 max-w-[52ch] text-soft">
+              Every piece photographed as it left the workshop —{" "}
+              {GALLERY_PHOTOS.length} of them, sorted by what they are, and each
+              one still there to be seen in person.
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-ink/70">
-              In our interactive sketchbook, you can turn pages naturally, inspect gemstone facets with an archival loupe glass, and discover how raw inspiration transforms into precious heritage.
-            </p>
-
-            <div className="mt-8">
-              <Link
-                href="/gallery"
-                className="group inline-flex items-center gap-2.5 bg-ink px-6 py-3.5 text-leaf text-xs font-medium tracking-widest transition-all hover:bg-bark shadow-sm"
-              >
-                <span>Open The Interactive Sketchbook</span>
-                <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1.5">⟶</span>
-              </Link>
-            </div>
           </div>
 
-          {/* Right Column: Visual Preview Plate */}
-          <div className="lg:col-span-6">
-            <Link
-              href="/gallery"
-              aria-label="Open interactive sketchbook"
-              className="group relative block aspect-[16/11] w-full overflow-hidden rounded-sm border border-earth/30 bg-leaf shadow-md transition-all duration-500 hover:shadow-xl hover:border-earth"
-            >
-              <Image
-                src="/landing-pages/meng-to-sketchbook/bg-wash.jpg"
-                alt="Vasundhara Archival Sketchbook illustration plate"
-                fill
-                unoptimized
-                className="object-cover transition-transform duration-700 group-hover:scale-105 opacity-90"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent" />
-              
-              <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between text-leaf">
-                <div>
-                  <span className="script text-[0.65rem] tracking-widest text-tan uppercase">Interactive Sketchbook</span>
-                  <p className="font-display text-lg sm:text-xl text-leaf mt-1">Archival Plates & Master Drawings</p>
-                </div>
-                <span className="script text-xs bg-ink/80 px-3 py-1.5 text-tan border border-tan/30 group-hover:bg-brass group-hover:text-ink transition-colors">
-                  Turn Pages ⟶
-                </span>
-              </div>
-            </Link>
-          </div>
-
+          <Link href="/gallery" className="rule-link script shrink-0">
+            All {GALLERY_PHOTOS.length} photographs
+          </Link>
         </div>
+
+        <ul className="mt-14 grid grid-cols-1 gap-x-8 gap-y-10 border-t border-hairline pt-12 sm:grid-cols-3 lg:mt-20">
+          {preview.map((photo, idx) => (
+            <li key={photo.id}>
+              <Link href="/gallery" className="group block">
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan">
+                  <Image
+                    src={photo.full}
+                    alt={photo.title}
+                    fill
+                    sizes="(min-width: 640px) 30vw, 92vw"
+                    className="object-cover object-center"
+                    priority={idx === 0}
+                  />
+                </div>
+                <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-hairline pt-3">
+                  <span className="script text-ink transition-colors group-hover:text-bark">
+                    {photo.title}
+                  </span>
+                  <span className="script shrink-0 text-faint">{photo.category}</span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
