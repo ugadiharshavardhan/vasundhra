@@ -1,5 +1,10 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Lockup } from "./Logo";
+import { useContactModal } from "./ContactModal";
+import { useSearchModal } from "./SearchModal";
 
 const SOCIAL_LINKS = [
   {
@@ -41,17 +46,95 @@ const SECTIONS = [
   { href: "/private-viewing", label: "Private viewing" },
 ];
 
-/* The footer was a slab of ink at the bottom of a paper site — the only place
-   the palette inverted, and the reason the page ended with a thud. It is the
-   same paper as everything above it now, closed with a rule. */
+/* The footer carries an archival header strip, followed by the lockup and sections. */
 export function SiteFooter() {
+  const pathname = usePathname();
+  const { openContactModal } = useContactModal();
+  const { openSearch } = useSearchModal();
+
+  if (pathname?.startsWith("/admin")) return null;
+
   return (
     <footer id="visit" className="border-t border-hairline bg-paper">
-      <div className="mx-auto max-w-[84rem] px-6 py-14 sm:px-10 lg:py-16">
-        <div className="flex flex-col items-center gap-10 md:flex-row md:items-start md:justify-between">
+      {/* ── Top Navigation Strip ── */}
+      <div className="border-b border-hairline/80 py-5 sm:py-6">
+        <div className="mx-auto max-w-[84rem] px-4 sm:px-8 lg:px-10">
+          <nav aria-label="Quick links" className="flex items-center justify-start sm:justify-center overflow-x-auto no-scrollbar">
+            <ul className="flex items-center gap-6 sm:gap-8 lg:gap-11 text-xs sm:text-sm tracking-wide text-soft/90 whitespace-nowrap">
+              {/* Search with suggestions */}
+              <li>
+                <button
+                  type="button"
+                  onClick={openSearch}
+                  className="transition-colors duration-200 hover:text-earth cursor-pointer flex items-center gap-1.5"
+                >
+                  <svg className="h-3.5 w-3.5 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+                  </svg>
+                  Search
+                </button>
+              </li>
+
+              {/* About Us -> Our story */}
+              <li>
+                <Link
+                  href="/our-story"
+                  className="transition-colors duration-200 hover:text-earth"
+                >
+                  About Us
+                </Link>
+              </li>
+
+              {/* Stockists */}
+              <li>
+                <Link
+                  href="/experience#branches"
+                  className="transition-colors duration-200 hover:text-earth"
+                >
+                  Stockists
+                </Link>
+              </li>
+
+              {/* Privacy Policy */}
+              <li>
+                <Link
+                  href="/privacy"
+                  className="transition-colors duration-200 hover:text-earth"
+                >
+                  Privacy Policy
+                </Link>
+              </li>
+
+              {/* Terms and Conditions */}
+              <li>
+                <Link
+                  href="/terms"
+                  className="transition-colors duration-200 hover:text-earth"
+                >
+                  Terms and Conditions
+                </Link>
+              </li>
+
+              {/* Contact Us -> Opens Form */}
+              <li>
+                <button
+                  type="button"
+                  onClick={openContactModal}
+                  className="transition-colors duration-200 hover:text-earth cursor-pointer"
+                >
+                  Contact Us
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[84rem] px-4 py-10 sm:px-8 sm:py-14 lg:py-16 lg:px-10">
+        <div className="flex flex-col items-center gap-8 md:flex-row md:items-start md:justify-between">
           <Link href="/" aria-label="Vasundhara, countless tales of precious" className="text-earth">
             <Lockup
-              className="h-10 w-auto sm:h-11"
+              className="h-8 w-auto sm:h-11"
               title="Vasundhara, countless tales of precious"
             />
           </Link>

@@ -29,7 +29,7 @@ export function PlateIndex({ plates, currentId, shown, onShowMore, onSelect }) {
   const remaining = plates.length - visible.length;
 
   return (
-    <div className="mx-auto mt-16 max-w-[84rem] px-6 sm:px-10 lg:mt-20">
+    <div className="mx-auto mt-12 sm:mt-16 max-w-[84rem] px-4 sm:px-8 lg:px-10 lg:mt-20">
       <div className="flex items-baseline justify-between gap-6">
         <h3 className="stamp text-faint">Plates</h3>
         <p className="script figures text-faint">
@@ -65,11 +65,7 @@ export function PlateIndex({ plates, currentId, shown, onShowMore, onSelect }) {
                   </span>
 
                   <span className="min-w-0">
-                    {/* Every title is ink. A contents page whose unselected
-                        rows are set in the soft tint reads as a list of
-                        things that are switched off; the band and the
-                        accented number say which one you are on. */}
-                    <span className="block text-title leading-tight text-ink transition-colors group-hover:text-bark">
+                    <span className="block text-title leading-tight text-earth transition-colors group-hover:text-bark">
                       {plate.title}
                     </span>
                     <span className="stamp mt-1.5 block text-faint">
@@ -77,13 +73,6 @@ export function PlateIndex({ plates, currentId, shown, onShowMore, onSelect }) {
                         ? `${plate.goldQuality} ${plate.metalType}`
                         : plate.metalType}
                     </span>
-                  </span>
-
-                  {/* On a phone the price drops under the title rather than
-                      fighting it for the same line — a 40ch title and a
-                      rupee figure do not share 320px. */}
-                  <span className="figures col-start-2 text-title text-earth sm:col-start-3 sm:justify-self-end">
-                    {plate.formattedPrice ?? "On request"}
                   </span>
                 </button>
               </li>

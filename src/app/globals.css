@@ -88,23 +88,28 @@
      undersized, so the display steps sit a little above where they would
      otherwise, and the body a little below — 17px of Futura fills a line
      like 18px of a serif. */
-  --text-micro: 0.75rem;
-  --text-body: 1rem;
-  --text-lede: clamp(1.1rem, 1.5vw, 1.28rem);
-  --text-title: clamp(1.35rem, 2.1vw, 1.8rem);
-  --text-section: clamp(1.9rem, 3.9vw, 2.9rem);
-  --text-display: clamp(2.4rem, 6vw, 4.4rem);
+  --text-micro: clamp(0.68rem, 0.65rem + 0.12vw, 0.75rem);
+  --text-body: clamp(0.88rem, 0.84rem + 0.2vw, 1rem);
+  --text-lede: clamp(0.92rem, 0.82rem + 0.45vw, 1.25rem);
+  --text-title: clamp(1.02rem, 0.88rem + 0.75vw, 1.75rem);
+  --text-section: clamp(1.25rem, 0.92rem + 1.65vw, 2.85rem);
+  --text-display: clamp(1.65rem, 1.05rem + 2.8vw, 4.4rem);
 
   --tracking-caps: 0.24em;
 }
 
 :root {
-  /* One source of truth for the fixed header, so page content can clear it
-     without any page guessing the number. */
-  --header-h: 4.25rem;
+  /* Responsive header height: compact on mobile, generous on desktop */
+  --header-h: 3.75rem;
 }
 
 @media (min-width: 640px) {
+  :root {
+    --header-h: 4.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
   :root {
     --header-h: 5rem;
   }
@@ -134,11 +139,9 @@
     cursor: url("/brand/cursor.svg") 3 2, auto;
   }
 
-  /* Headings are the display face at its single weight. Setting it here
-     means no component has to remember, and none of them can ask for a
-     bold that the face does not have. */
-  /* Headings are the brand weight. Futura's circular bowls open up as the
-     size grows, so the larger the heading the tighter it is tracked. */
+  /* Headings are the brand weight in the signature earth accent colour. Futura's
+     circular bowls open up as the size grows, so the larger the heading the tighter
+     it is tracked. */
   h1,
   h2,
   h3,
@@ -146,6 +149,7 @@
     font-family: var(--font-display);
     font-weight: 500;
     letter-spacing: -0.015em;
+    color: var(--color-earth);
   }
 
   h3,
@@ -224,11 +228,18 @@
      a standing label inside the book, where it reads as stamped. */
   .stamp {
     font-family: var(--font-body);
-    font-size: 0.68rem;
+    font-size: clamp(0.58rem, 0.54rem + 0.14vw, 0.68rem);
     font-weight: 500;
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     line-height: 1;
+  }
+
+  /* Titles and display classes always reflect the signature earth tone (#9a6a3e) */
+  .text-display,
+  .text-section,
+  .text-title {
+    color: var(--color-earth);
   }
 
   /* Figures in a run of prose should not switch to a monospace face to
@@ -346,6 +357,115 @@
   @media (prefers-reduced-motion: reduce) {
     .diamond-field {
       display: none;
+    }
+  }
+
+  /* ── the archive ribbon ──────────────────────────────────────────────
+     Two rows of photographs drifting under the hero. See GalleryRibbon.jsx
+     for why the spacing is a margin on the cell and not a `gap` on the
+     track; the short version is that a `gap` makes half the track half a gap
+     short of one run, and the loop then jumps once every pass.
+
+     The mask sits on the wrapper rather than on each row, so both fade to
+     paper on exactly the same line. */
+  .ribbon-fade {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 7%,
+      #000 93%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 7%,
+      #000 93%,
+      transparent 100%
+    );
+  }
+
+  .ribbon {
+    overflow: hidden;
+  }
+
+  .ribbon-track {
+    display: flex;
+    width: max-content;
+    animation: ribbon-drift var(--ribbon-duration, 80s) linear infinite;
+    will-change: transform;
+  }
+
+  /* The second row runs the other way. `animation-direction` rather than a
+     second keyframe set, so the two rows can never drift out of agreement
+     about how far half a track is. */
+  .ribbon-track.reverse {
+    animation-direction: reverse;
+  }
+
+  /* A photograph that is still moving cannot be clicked. */
+  @media (hover: hover) {
+    .ribbon:hover .ribbon-track {
+      animation-play-state: paused;
+    }
+  }
+  .ribbon:focus-within .ribbon-track {
+    animation-play-state: paused;
+  }
+
+  .ribbon-cell {
+    flex: 0 0 auto;
+    width: 11rem;
+    margin-right: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .ribbon-cell {
+      width: 13rem;
+      margin-right: 1rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ribbon-cell {
+      width: 15rem;
+      margin-right: 1.25rem;
+    }
+  }
+
+  @keyframes ribbon-drift {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  /* No drifting content: each row becomes an ordinary swipeable rail, the
+     duplicate run is dropped so nothing appears twice, and the mask comes
+     off — a faded edge over a rail the reader is pushing themselves reads as
+     a rendering fault rather than as depth. */
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon-track {
+      animation: none !important;
+      transform: none !important;
+    }
+
+    .ribbon {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-inline: 1.5rem;
+    }
+
+    .ribbon-cell {
+      scroll-snap-align: center;
+    }
+
+    .ribbon-cell[data-echo] {
+      display: none;
+    }
+
+    .ribbon-fade {
+      -webkit-mask-image: none;
+      mask-image: none;
     }
   }
 

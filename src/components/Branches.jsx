@@ -1,33 +1,54 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BRANCHES } from "@/data/branches";
 import { DirectionsLink } from "./DirectionsLink";
 
-const AUTO_PLAY_DELAY = 4500; // ms
+const AUTO_PLAY_DELAY = 6500; // ms
 
-export function Branches() {
+/* The three salons, one at a time — the address on the left, the door on
+   the right.
+   ══════════════════════════════════════════════════════════════════════
+
+   The section is deliberately not inside the site's 84rem measure: the
+   photograph runs to the edge of the window on its own half, the way a shop
+   front does, and the left half is a narrow centred column of text against
+   bare paper. Boxing both halves inside a container put a margin between the
+   photograph and the edge, and the whole thing read as a card.
+
+   The city tabs are centred above the address and the chosen one is filled.
+   It was a hairline sliding under three left-aligned words before, which at
+   phone width sat under a row that had already wrapped and read as a rule
+   rather than as the state of a tab.
+
+   One component serves both the home page and Experience — see Stores.jsx —
+   so the two can never drift into describing the same three doors
+   differently. */
+export function Branches({
+  id = "stores",
+  heading = "Where to find us",
+  intro = null,
+  branches: propBranches,
+}) {
+  const branchList = propBranches && propBranches.length > 0 ? propBranches : BRANCHES;
   const [activeIdx, setActiveIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
   const touchStartRef = useRef(0);
   const touchEndRef = useRef(0);
 
-  const nextSlide = () => {
-    setActiveIdx((prev) => (prev + 1) % BRANCHES.length);
-  };
+  const nextSlide = () => setActiveIdx((prev) => (prev + 1) % branchList.length);
+  const prevSlide = () =>
+    setActiveIdx((prev) => (prev - 1 + branchList.length) % branchList.length);
 
-  const prevSlide = () => {
-    setActiveIdx((prev) => (prev - 1 + BRANCHES.length) % BRANCHES.length);
-  };
-
-  // Guaranteed automatic cycling non-stop
+  /* Reading an address is not something to do against a clock, so the cycle
+     stops while a pointer is over the section or a control has focus. */
   useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % BRANCHES.length);
-    }, AUTO_PLAY_DELAY);
+    if (paused) return undefined;
+    const timer = setInterval(nextSlide, AUTO_PLAY_DELAY);
     return () => clearInterval(timer);
-  }, [activeIdx]);
+  }, [paused, branchList.length]);
 
   const handleTouchStart = (e) => {
     touchStartRef.current = e.targetTouches[0].clientX;
@@ -46,136 +67,169 @@ export function Branches() {
     touchEndRef.current = 0;
   };
 
-  const currentBranch = BRANCHES[activeIdx];
+  const branch = branchList[activeIdx] || branchList[0];
+  const branchLines = Array.isArray(branch?.lines)
+    ? branch.lines
+    : typeof branch?.address === "string"
+    ? branch.address.split("\n")
+    : [];
+  const branchHours = Array.isArray(branch?.hours)
+    ? branch.hours
+    : typeof branch?.hours === "string"
+    ? [branch.hours]
+    : null;
 
   return (
     <section
-      id="stores"
-      className="overflow-hidden bg-paper py-20 lg:py-28"
+      id={id}
+      aria-labelledby={`${id}-heading`}
+      className="scroll-mt-[var(--header-h)] overflow-hidden border-t border-hairline bg-paper"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
     >
-      <div className="mx-auto max-w-[84rem] px-6 sm:px-10">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 pb-8">
-          <div>
-            <h2 className="max-w-[18ch] text-section leading-[1.1]">
-              Where to find us
+      <div className="grid grid-cols-1 lg:grid-cols-2 lg:items-stretch">
+        {/* ── the address ─────────────────────────────────────────────── */}
+        <div className="flex flex-col justify-center px-4 py-9 sm:px-8 sm:py-12 lg:px-10 lg:py-16">
+          <div className="mx-auto w-full max-w-[34rem] text-center">
+            <h2 id={`${id}-heading`} className="text-section leading-[1.1]">
+              {heading}
             </h2>
-          </div>
 
-          <div className="flex items-center gap-3">
+            {intro && (
+              <p className="prose-line mx-auto mt-3 sm:mt-4 max-w-[46ch] text-soft">
+                {intro}
+              </p>
+            )}
+
+            {/* The three cities, named, and above the salon rather than under
+                it: the control that chooses what you are reading belongs
+                before the thing it chooses. */}
+            <nav aria-label="Choose a salon" className="mt-5 sm:mt-7">
+              <ul className="flex flex-wrap items-stretch justify-center gap-2 sm:gap-2.5">
+                {branchList.map((item, idx) => {
+                  const current = idx === activeIdx;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveIdx(idx)}
+                        aria-current={current ? "true" : undefined}
+                        className={`block h-full border px-3.5 py-2 text-center transition-colors duration-200 sm:px-5 sm:py-2.5 ${
+                          current
+                            ? "border-earth bg-earth text-paper"
+                            : "border-hairline text-soft hover:border-earth/50 hover:text-ink"
+                        }`}
+                      >
+                        <span className="block text-sm leading-none tracking-tight sm:text-base">
+                          {item.city}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div key={branch.id} className="animate-fadeIn">
+              {branch.kind && (
+                <p className="stamp mt-6 sm:mt-8 text-faint">{branch.kind}</p>
+              )}
+
+              <address className="prose-line mt-3 sm:mt-4 text-[0.95rem] not-italic text-soft">
+                {branchLines.map((line) => (
+                  <span key={line} className="block">
+                    {line}
+                  </span>
+                ))}
+              </address>
+
+              {branchHours && (
+                <div className="mt-3 text-[0.9rem] text-soft">
+                  {branchHours.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-10">
+                <DirectionsLink branch={branch} className="rule-link script" />
+                <Link
+                  href={`/private-viewing?branch=${branch.id}`}
+                  className="rule-link script"
+                >
+                  Book a viewing in {branch.city}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── the door ── */}
+        <div
+          className="relative min-h-[17rem] w-full bg-tan sm:min-h-[22rem] lg:min-h-[32rem]"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
+          <Image
+            key={branch.id}
+            src={branch.image}
+            alt={branch.alt}
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="animate-fadeIn object-cover"
+            priority
+            unoptimized={Boolean(branch?.image && branch.image.startsWith("http"))}
+          />
+
+          <div className="absolute bottom-0 left-0 flex">
             <button
               type="button"
               onClick={prevSlide}
-              aria-label="Previous location"
-              className="flex h-10 w-10 items-center justify-center border border-hairline text-soft transition-colors hover:border-earth hover:text-ink"
+              aria-label="Previous salon"
+              className="flex h-11 w-11 items-center justify-center bg-paper/85 text-soft backdrop-blur-sm transition-colors hover:text-ink"
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={1.25}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 19l-7-7 7-7"
+                />
               </svg>
             </button>
             <button
               type="button"
               onClick={nextSlide}
-              aria-label="Next location"
-              className="flex h-10 w-10 items-center justify-center border border-hairline text-soft transition-colors hover:border-earth hover:text-ink"
+              aria-label="Next salon"
+              className="flex h-11 w-11 items-center justify-center border-l border-hairline bg-paper/85 text-soft backdrop-blur-sm transition-colors hover:text-ink"
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={1.25}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 5l7 7-7 7"
+                />
               </svg>
             </button>
           </div>
         </div>
-
-        {/* The same named list the home page carries, in the same place: at
-            the top, where a control that chooses which salon you are reading
-            belongs. Under the address it came after the thing it chooses. */}
-        <nav aria-label="Choose a salon">
-          <div className="relative border-b border-hairline">
-            <ul className="grid grid-cols-3">
-              {BRANCHES.map((item, idx) => {
-                const current = idx === activeIdx;
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => setActiveIdx(idx)}
-                      aria-current={current ? "true" : undefined}
-                      className={`w-full py-5 pr-2 text-left transition-colors duration-200 ${
-                        current
-                          ? "text-ink font-medium"
-                          : "text-soft hover:text-ink"
-                      }`}
-                    >
-                      <span className="text-base sm:text-title leading-none tracking-tight block">
-                        {item.city}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {/* Smooth sliding underline indicator below the branch titles */}
-            <div
-              aria-hidden="true"
-              className="absolute -bottom-[1px] left-0 h-[2px] bg-earth transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-transform"
-              style={{
-                width: `${100 / BRANCHES.length}%`,
-                transform: `translateX(${activeIdx * 100}%)`,
-              }}
-            />
-          </div>
-        </nav>
-
-        {/* The salon, laid on the paper. It used to be a bordered, shadowed
-            card floating above a page with nothing else floating on it. */}
-        <div
-          key={currentBranch.id}
-          className="animate-fadeIn relative mt-10 pt-4 transition-all duration-500"
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-        >
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-16">
-            <div className="relative w-full h-full min-h-[22rem] sm:min-h-[28rem] lg:min-h-[32rem] overflow-hidden bg-tan">
-              <Image
-                src={currentBranch.image}
-                alt={currentBranch.alt}
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
-                priority
-              />
-            </div>
-
-            <div className="flex flex-col justify-between">
-              <div>
-                <h3 className="text-section leading-none">{currentBranch.city}</h3>
-
-                <address className="mt-6 not-italic leading-[1.8] text-sm text-soft">
-                  {currentBranch.lines.map((line) => (
-                    <span key={line} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </address>
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-4 border-t border-hairline pt-8">
-                <Link
-                  href={`/private-viewing?branch=${currentBranch.id}`}
-                  className="rule-link script"
-                >
-                  Book a viewing in {currentBranch.city}
-                </Link>
-                <DirectionsLink branch={currentBranch} className="rule-link script" />
-              </div>
-            </div>
-          </div>
-        </div>
-
       </div>
     </section>
   );
 }
-
-

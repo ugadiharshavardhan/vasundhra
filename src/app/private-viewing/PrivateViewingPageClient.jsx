@@ -123,32 +123,32 @@ function PrivateViewingContent() {
   return (
     <main className="min-h-screen bg-paper pb-28 pt-8 sm:pt-14">
       {/* Header Introduction */}
-      <section className="mx-auto max-w-[78rem] px-6 sm:px-10">
+      <section className="mx-auto max-w-[78rem] px-4 sm:px-8 lg:px-10">
         <div className="max-w-3xl">
           <h1 className="text-section leading-[1.08]">
             Book a private viewing
           </h1>
-          <p className="mt-6 text-sm sm:text-base leading-relaxed text-soft max-w-2xl">
+          <p className="mt-4 sm:mt-6 text-sm sm:text-base leading-relaxed text-soft max-w-2xl">
             Step inside our private viewing suites in Hyderabad, Vijayawada, or
             Visakhapatnam. Enjoy dedicated one-on-one time with our master
             gemmologists to inspect rare solitaires, heirloom polki pieces, and bespoke commissions.
           </p>
-          <FacetRule className="mt-10 max-w-[20rem] text-earth/55" />
+          <FacetRule className="mt-8 sm:mt-10 max-w-[20rem] text-earth/55" />
         </div>
       </section>
 
       {/* Main Content: Form & Salon Highlights */}
-      <section className="mx-auto max-w-[78rem] px-6 sm:px-10 mt-12 sm:mt-16">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <section className="mx-auto max-w-[78rem] px-4 sm:px-8 lg:px-10 mt-8 sm:mt-12 lg:mt-16">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-16">
           
           {/* Left Column: Booking Form or Confirmation Card */}
           <div className="lg:col-span-7">
-            <div className="border border-hairline bg-leaf p-6 sm:p-10">
+            <div className="border border-hairline bg-leaf p-5 sm:p-8 lg:p-10">
               {!isSubmitted ? (
                 <div>
-                  <div className="border-b border-hairline pb-6 mb-8">
+                  <div className="border-b border-hairline pb-5 sm:pb-6 mb-6 sm:mb-8">
                     <p className="script text-earth text-xs">Consultation Request</p>
-                    <h2 className="font-display text-title text-ink mt-1">
+                    <h2 className="font-display text-title text-earth mt-1">
                       Your appointment
                     </h2>
                     <p className="mt-2 text-xs leading-relaxed text-soft">
@@ -374,7 +374,7 @@ function PrivateViewingContent() {
                   </div>
 
                   <p className="script text-earth text-xs tracking-widest">Appointment Confirmed</p>
-                  <h2 className="mt-2 font-display text-section text-ink">
+                  <h2 className="mt-2 font-display text-section text-earth">
                     We Look Forward to Welcoming You
                   </h2>
 
@@ -423,21 +423,21 @@ function PrivateViewingContent() {
           </div>
 
           {/* Right Column: Experience Highlights & Salon Cards */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="border border-hairline bg-leaf p-6 sm:p-8">
-              <h3 className="font-display text-title text-ink">
+          <div className="lg:col-span-5 space-y-6 sm:space-y-8">
+            <div className="border border-hairline bg-leaf p-5 sm:p-8">
+              <h3 className="font-display text-title text-earth">
                 What to expect
               </h3>
               <p className="mt-3 text-xs leading-relaxed text-soft">
                 Every piece is held with reverence. Here is what to expect during your private consultation.
               </p>
 
-              <div className="mt-6 space-y-6">
+              <div className="mt-6 space-y-5 sm:space-y-6">
                 {SALON_FEATURES.map((feat) => (
                   <div key={feat.title} className="flex gap-3.5">
                     <Lozenge className="h-2.5 w-2.5 text-earth mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-display text-[0.95rem] text-ink">{feat.title}</h4>
+                      <h4 className="font-display text-[0.95rem] text-earth">{feat.title}</h4>
                       <p className="mt-1 text-xs leading-relaxed text-soft">{feat.desc}</p>
                     </div>
                   </div>
@@ -446,8 +446,8 @@ function PrivateViewingContent() {
             </div>
 
             {/* Our 3 Salon Addresses */}
-            <div className="border border-hairline bg-leaf p-6 sm:p-8">
-              <h3 className="text-title leading-tight mb-4">The three salons</h3>
+            <div className="border border-hairline bg-leaf p-5 sm:p-8">
+              <h3 className="text-title leading-tight mb-4 text-earth">The three salons</h3>
               <div className="space-y-4 text-xs text-soft">
                 {BRANCHES.map((b) => (
                   <div key={b.id} className="border-b border-hairline pb-3 last:border-b-0 last:pb-0">

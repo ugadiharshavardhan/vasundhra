@@ -64,16 +64,16 @@ export function JewelleryGallery() {
 
   return (
     <section className="bg-paper">
-      <div className="mx-auto max-w-[84rem] px-6 py-20 sm:px-10 lg:py-28">
+      <div className="mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:py-28 lg:px-10">
         <div className="max-w-[46rem]">
           <h1 className="text-display leading-[1.04]">The salon archive</h1>
-          <p className="prose-line mt-6 max-w-[56ch] text-soft">
+          <p className="prose-line mt-4 sm:mt-6 max-w-[56ch] text-soft">
             Uncut polki, kundan settings, step-cut court stones and gold worked
             by hand — photographed as the pieces left the workshop.
           </p>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 border-y border-hairline py-4">
+        <div className="mt-8 sm:mt-12 flex flex-wrap items-center gap-x-5 gap-y-2.5 sm:gap-x-7 sm:gap-y-3 border-y border-hairline py-3.5 sm:py-4">
           {CATEGORIES.map((category) => {
             const isActive = activeCategory === category;
             const count =
@@ -102,7 +102,7 @@ export function JewelleryGallery() {
           })}
         </div>
 
-        <ul className="mt-14 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 sm:mt-14 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
           {filteredPhotos.map((photo, idx) => (
             <li key={photo.id}>
               <button
@@ -121,8 +121,8 @@ export function JewelleryGallery() {
                   />
                 </div>
 
-                <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-hairline pt-3">
-                  <span className="script text-ink transition-colors group-hover:text-bark">
+                <div className="mt-3 sm:mt-4 flex items-baseline justify-between gap-4 border-t border-hairline pt-3">
+                  <span className="script text-earth transition-colors group-hover:text-bark">
                     {photo.title}
                   </span>
                   <span className="script figures shrink-0 text-faint">
@@ -134,7 +134,7 @@ export function JewelleryGallery() {
           ))}
         </ul>
 
-        <div className="mt-20 border-t border-hairline pt-12">
+        <div className="mt-12 sm:mt-20 border-t border-hairline pt-8 sm:pt-12">
           <h2 className="max-w-[22ch] text-title leading-tight">
             Any of these can be seen in person
           </h2>
@@ -142,7 +142,7 @@ export function JewelleryGallery() {
             At the salons in Hyderabad, Vijayawada or Visakhapatnam, under
             daylight rather than a display lamp.
           </p>
-          <Link href="/private-viewing" className="rule-link script mt-8">
+          <Link href="/private-viewing" className="rule-link script mt-6 sm:mt-8">
             Book a private viewing
           </Link>
         </div>

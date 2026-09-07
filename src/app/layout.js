@@ -1,7 +1,10 @@
 import { Jost } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { Chatbot } from "@/components/Chatbot";
 import { PrivateViewingProvider } from "@/components/PrivateViewingModal";
+import { ContactModalProvider } from "@/components/ContactModal";
+import { SearchModalProvider } from "@/components/SearchModal";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
 
@@ -42,12 +45,17 @@ export default function RootLayout({ children }) {
     <html lang="en" data-scroll-behavior="smooth" className={`${jost.variable} h-full`}>
       <body className="min-h-full">
         <SmoothScroll />
-        <PrivateViewingProvider>
-          <SiteHeader />
-          {/* clears the fixed header without any page having to know its height */}
-          <div className="pt-[var(--header-h)]">{children}</div>
-          <SiteFooter />
-        </PrivateViewingProvider>
+        <SearchModalProvider>
+          <ContactModalProvider>
+            <PrivateViewingProvider>
+              <SiteHeader />
+              {/* clears the fixed header without any page having to know its height */}
+              <div className="pt-[var(--header-h)]">{children}</div>
+              <Chatbot />
+              <SiteFooter />
+            </PrivateViewingProvider>
+          </ContactModalProvider>
+        </SearchModalProvider>
       </body>
     </html>
   );

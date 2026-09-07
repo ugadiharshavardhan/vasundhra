@@ -9,13 +9,19 @@
    book never appears here because the page drops empty categories first.
 
    `All` is first and is not one of the shop's categories; it is the whole
-   heading, which is what the book is bound as by default. */
+   heading, which is what the book is bound as by default.
+
+   The row is centred and each tab is a box. The chosen one is filled rather
+   than ruled: a 2px line above a word is the weakest mark on a page this
+   pale, and on a phone — where the row wraps to two or three lines — it was
+   read as a divider between rows rather than as the state of one tab. A
+   filled box cannot be misread at any width. */
 export function CategoryTabs({ categories, active, onSelect, total, label }) {
   const tabs = [{ id: "all", label: "All", count: total }, ...categories];
 
   return (
-    <nav aria-label={label} className="border-y border-hairline">
-      <ul className="flex flex-wrap items-center gap-x-8 gap-y-1 sm:gap-x-10">
+    <nav aria-label={label}>
+      <ul className="flex flex-wrap items-stretch justify-center gap-2 sm:gap-3">
         {tabs.map((tab) => {
           const current = tab.id === active;
           return (
@@ -24,16 +30,18 @@ export function CategoryTabs({ categories, active, onSelect, total, label }) {
                 type="button"
                 onClick={() => onSelect(tab.id)}
                 aria-current={current ? "true" : undefined}
-                className={`group flex items-baseline gap-2 border-t-2 py-4 text-left transition-colors ${
+                className={`flex h-full items-baseline justify-center gap-2 border px-5 py-3 text-center transition-colors duration-200 sm:px-6 sm:py-3.5 ${
                   current
-                    ? "border-earth text-ink"
-                    : "border-transparent text-soft hover:text-ink"
+                    ? "border-earth bg-earth text-paper"
+                    : "border-hairline text-soft hover:border-earth/50 hover:text-ink"
                 }`}
               >
-                <span className="text-title leading-none">{tab.label}</span>
+                <span className="text-base leading-none sm:text-[1.15rem]">
+                  {tab.label}
+                </span>
                 <span
                   className={`script figures transition-colors ${
-                    current ? "text-earth" : "text-faint"
+                    current ? "text-paper/70" : "text-faint"
                   }`}
                 >
                   {tab.count}

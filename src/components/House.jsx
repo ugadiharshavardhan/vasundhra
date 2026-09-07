@@ -17,18 +17,18 @@ export function House() {
         className="pointer-events-none absolute -right-16 top-1/2 hidden h-[26rem] w-auto -translate-y-1/2 text-earth/[0.06] lg:block"
       />
 
-      <div className="relative mx-auto max-w-[84rem] px-6 py-20 sm:px-10 lg:py-28">
+      <div className="relative mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:py-28 lg:px-10">
         <FacetRule className="mx-auto max-w-[34rem] text-earth/45" />
 
-        <div className="mx-auto mt-14 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="mx-auto mt-8 sm:mt-12 lg:mt-14 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-7">
             <p className="stamp text-faint">The house</p>
 
-            <h2 id="house-heading" className="mt-6 text-section leading-[1.1]">
+            <h2 id="house-heading" className="mt-4 sm:mt-6 text-section leading-[1.1]">
               Everything here begins as a story
             </h2>
 
-            <p className="prose-line mt-8 text-lede text-soft">
+            <p className="prose-line mt-4 sm:mt-6 text-lede text-soft">
               The house takes its subjects from the places jewellery has always
               come from in India — the temple, the court, the village workshop.
               Stones are set so they can be{" "}
@@ -39,19 +39,7 @@ export function House() {
               nothing is built to be worn only once.
             </p>
 
-            <p className="prose-line mt-6 text-soft">
-              Four traditions run through the work, and a piece belongs to one of
-              them before it belongs to a collection. What the family has kept
-              hold of, across the salons in{" "}
-              <Link href="/experience" className="underline decoration-hairline underline-offset-4 transition-colors hover:decoration-earth">
-                Hyderabad, Vijayawada and Visakhapatnam
-              </Link>
-              , is the part that cannot be bought in: the hand that sets the stone,
-              and the expectation that the piece comes back one day to be fitted
-              to somebody else.
-            </p>
-
-            <Link href="/our-story" className="rule-link script mt-12 inline-block">
+            <Link href="/our-story" className="rule-link script mt-6 sm:mt-10 inline-block">
               Our story
             </Link>
           </div>
@@ -69,7 +57,7 @@ export function House() {
           </div>
         </div>
 
-        <FacetRule className="mx-auto mt-16 max-w-[34rem] text-earth/45 lg:mt-20" />
+        <FacetRule className="mx-auto mt-10 max-w-[34rem] text-earth/45 sm:mt-14 lg:mt-20" />
       </div>
     </section>
   );

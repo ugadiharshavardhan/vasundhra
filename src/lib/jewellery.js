@@ -64,21 +64,35 @@ function toPlate(row) {
     grossWeightG: num(row.gross_weight_g),
     netWeightG: num(row.net_weight_g),
     stones: row.stones,
-    price_inr: price,
-    formattedPrice: formatPrice(price),
+    price_inr: null,
+    formattedPrice: null,
     sort: row.sort_order ?? 0,
-    thumb: `${WEB}/thumb/${row.image}.webp`,
-    full: `${WEB}/full/${row.image}.webp`,
+    thumb:
+      row.image &&
+      (row.image.startsWith("http://") ||
+        row.image.startsWith("https://") ||
+        row.image.startsWith("/"))
+        ? row.image
+        : `${WEB}/thumb/${row.image}.webp`,
+    full:
+      row.image &&
+      (row.image.startsWith("http://") ||
+        row.image.startsWith("https://") ||
+        row.image.startsWith("/"))
+        ? row.image
+        : `${WEB}/full/${row.image}.webp`,
   };
 
   return { ...item, spec: specRows(item) };
 }
 
 /* The catalogue file already carries every field the page wants, including
-   its own derived spec and price, so all that is missing is the photographs. */
+   its own derived spec, so all that is missing is the photographs. */
 function fromCatalogue() {
   return CATALOGUE.map((item) => ({
     ...item,
+    price_inr: null,
+    formattedPrice: null,
     thumb: `${WEB}/thumb/${item.image}.webp`,
     full: `${WEB}/full/${item.image}.webp`,
   }));

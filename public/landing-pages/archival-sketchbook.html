@@ -66,10 +66,12 @@ button{font:inherit}
   touch-action:pan-y;
 }
 .sb-arrow{
-  flex:none;display:inline-flex;align-items:center;justify-content:center;padding:6px 2px;
+  flex:none;display:inline-flex;align-items:center;justify-content:center;padding:12px 10px;
+  min-width:38px;min-height:48px;
   border:0;background:transparent;color:var(--ink-faint);cursor:pointer;transition:color .2s;
   -webkit-tap-highlight-color:transparent;z-index:8;
 }
+.sb-arrow svg{pointer-events:none}
 .sb-arrow:hover{color:var(--ink)}
 .sb-arrow:disabled{opacity:.3;cursor:default}
 
@@ -159,14 +161,43 @@ button{font:inherit}
 /* ---- what is on each leaf ---- */
 .leaf{position:relative;width:50%;height:100%;display:flex;flex-direction:column}
 
-/* left: the photograph, tipped in with a margin of bare paper around it */
+/* left: the photograph, printed on the leaf with a margin of bare paper
+   around it.
+
+   It used to carry a drop shadow — 0 6px 14px of it — and a drop shadow is
+   the one thing that says "this object is sitting above the page". The plate
+   read as a print laid on the book rather than as part of it, which is the
+   opposite of what an archival sketchbook is: the image and the record beside
+   it are ink on the same sheet.
+
+   So: no shadow. What is left is what printing actually leaves — a hairline
+   of ink at the edge, the sheet's own tooth carried across the image so grain
+   and paper are continuous, and a breath of the leaf's colour at the border
+   where ink meets paper. The plate is also pulled fractionally off a screen
+   image, because ink on rag never holds a monitor's saturation. */
 .leaf.recto{padding:7.5% 6% 7.5% 8.5%}
 .plate-photo{
   position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
-  background:rgba(43,39,33,.06);
-  box-shadow:0 1px 2px rgba(43,39,33,.16),0 6px 14px rgba(43,39,33,.12);
+  background:rgba(43,39,33,.05);
 }
-.plate-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.plate-photo img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(.94) contrast(.97) brightness(1.015);
+}
+/* Drawn over the plate rather than under it: the printed edge has to sit on
+   the image, and an inset box-shadow on the frame would be painted beneath
+   the <img> and never seen. */
+.plate-photo::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(43,39,33,.16);
+  background:
+    linear-gradient(180deg,rgba(255,253,250,.20),rgba(255,253,250,0) 8%,
+                    rgba(255,253,250,0) 92%,rgba(255,253,250,.20)),
+    linear-gradient(90deg,rgba(255,253,250,.20),rgba(255,253,250,0) 6%,
+                    rgba(255,253,250,0) 94%,rgba(255,253,250,.20)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+  background-size:auto,auto,160px 160px;
+}
 
 /* right: everything the house knows about the piece */
 .leaf.verso{padding:9% 8.5% 8% 6%;justify-content:flex-start}
@@ -177,7 +208,7 @@ button{font:inherit}
 }
 .plate-title{
   font-family:var(--display);font-weight:500;font-size:1.95em;line-height:1.12;
-  margin:.9em 0 0;letter-spacing:-.015em;
+  margin:.9em 0 0;letter-spacing:-.015em;color:var(--earth);
 }
 /* The price, in the accent, directly under the name. It is the second thing
    anyone wants and it used to be nowhere on the leaf at all. */
@@ -406,7 +437,11 @@ button{font:inherit}
   font-size:11px;letter-spacing:.1em;color:var(--ink-faint);
   min-width:40px;text-align:center;font-variant-numeric:tabular-nums;
 }
-@media (pointer:coarse){.loupe{display:none}}
+/* No glass on a touch screen — there is no hover to carry it, and a lens you
+   have to drag with the one finger you also turn pages with fights the book.
+   The button that picks it up goes with it, and so does the rule that only
+   existed to separate the two halves of the toolbar. */
+@media (pointer:coarse){.loupe,#loupeBtn,.tool-sep{display:none}}
 
 .sb-zone{position:absolute;top:0;bottom:0;border:0;background:transparent;cursor:grab;z-index:60;-webkit-tap-highlight-color:transparent}
 .sb-zone:active{cursor:grabbing}
@@ -419,20 +454,50 @@ button{font:inherit}
 }
 .sb-hint.gone{opacity:0}
 
-/* Below the fold on a phone the right leaf is unreadable at 40% of a
-   360px screen, so the book stands down and the plates are listed as
-   plain pages instead. */
+/* ---------------- the book on a phone ----------------
+   The book is 1.44 wide for 1 high and a phone gives it no more width than
+   the screen, so at 390px each leaf is about 170px across. Everything below
+   is about what a leaf that narrow can actually carry.
+
+   The type is set as a fraction of the book's width everywhere, so the fix
+   is one number: the base em goes from .0168 of the book to .024, which is
+   what takes the piece's name from twelve pixels to eighteen. The record
+   underneath it then has to give up the things that only earn their space on
+   a wide leaf — the 9.4em label column that held the colons in a straight
+   line down the page, the wide gutter between label and value, most of the
+   tracking on the small caps.
+
+   The arrows leave the flow and sit over the book, because a phone has no
+   room for a column of arrow either side, and the book wants all of it.
+
+   The record is still not a comfortable read at this size, and it is not
+   meant to be: the button on the leaf, given a proper tap target here, opens
+   the plate full-screen in the page outside. */
 @media (max-width:720px){
-  .sb-wrap{width:100vw;margin-inline:calc(50% - 50vw)}
-  .sb-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:70;padding:12px 6px}
+  .sb-wrap{width:100vw;margin-inline:calc(50% - 50vw);gap:16px}
+  .sb-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:70;min-width:44px;min-height:56px;padding:14px 10px}
   .sb-arrow.left{left:2px}
   .sb-arrow.right{right:2px}
   .sb-3d{max-width:none}
   .sb-hint{font-size:9.5px;letter-spacing:.1em;padding:0 16px;text-align:center}
+
+  .spread{font-size:calc(var(--bw,880px) * .024)}
   .leaf.recto{padding:6% 4% 6% 6%}
-  .leaf.verso{padding:7% 6% 6% 4%}
-  .plate-price{font-size:1em}
-  .plate-spec{font-size:.95em;gap:.4em .6em}
+  .leaf.verso{padding:6.5% 5.5% 5.5% 4%}
+
+  .plate-no{font-size:.62em;letter-spacing:.12em}
+  .plate-title{font-size:1.45em;margin-top:.6em;color:var(--earth)}
+  .plate-price{font-size:1.05em}
+  .plate-rule{margin-top:1em}
+
+  .plate-spec{font-size:.8em;gap:.5em .9em;margin-top:1em;padding-top:.95em}
+  .plate-spec dt{min-width:0;gap:.5em;letter-spacing:.05em}
+
+  /* A hairline under two words is not a target a thumb can find. */
+  .plate-open{
+    margin-top:1em;padding:.55em .9em;font-size:.86em;letter-spacing:.06em;
+    border:1px solid var(--hairline);background:rgba(154,106,62,.07);
+  }
 }
 </style>
 </head>
@@ -491,6 +556,15 @@ button{font:inherit}
    ===================================================================== */
 const Q=new URLSearchParams(location.search);
 const PHOTOS='/photos/web/full/';
+function resolvePhotoUrl(p){
+  if(!p) return '';
+  if(p.full) return p.full;
+  const img = p.image || (typeof p === 'string' ? p : '');
+  if(typeof img === 'string' && (img.startsWith('http://') || img.startsWith('https://') || img.startsWith('/'))){
+    return img;
+  }
+  return PHOTOS + img + '.webp';
+}
 
 /* ALL is everything this book was bound with — one heading's worth, chosen by
    ?group= in the frame's src. PLATES is the run currently on the shelf: the
@@ -516,6 +590,13 @@ const book=document.getElementById('sbBook');
 const countEl=document.getElementById('sbCount');
 const hint=document.getElementById('sbHint');
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* The glass is not drawn on a touch screen, so the standing line — half of
+   which is about dragging it — sends a phone looking for something that is
+   not there. It is told what it can do instead. */
+if(matchMedia('(pointer:coarse)').matches){
+  hint.textContent='Swipe to turn · Tap “View this piece” for the full record';
+}
 
 /* ------------------------------------------------ the turning leaf */
 const N=18;            /* strips — enough for a smooth curve          */
@@ -543,7 +624,7 @@ function spreadEl(i,inert){
   const recto=el('div','leaf recto');
   const frame=el('div','plate-photo');
   const im=new Image();
-  im.src=PHOTOS+p.image+'.webp';
+  im.src=resolvePhotoUrl(p);
   im.alt=p.alt;
   im.draggable=false;
   im.decoding='async';
@@ -553,7 +634,6 @@ function spreadEl(i,inert){
   const verso=el('div','leaf verso');
   const no=el('p','plate-no');no.textContent='Plate '+p.id+' · '+(p.categoryLabel||'');
   const title=el('h2','plate-title');title.textContent=p.title;
-  const price=el('p','plate-price');price.textContent=p.formattedPrice||'Price on request';
   const spec=el('dl','plate-spec');
   for(const row of p.spec){
     const dt=el('dt');dt.textContent=row[0];
@@ -587,7 +667,7 @@ function spreadEl(i,inert){
      a button beneath the photograph is also the thing it refers to. */
   recto.appendChild(open);
 
-  verso.appendChild(no);verso.appendChild(title);verso.appendChild(price);
+  verso.appendChild(no);verso.appendChild(title);
   verso.appendChild(spec);
 
   paper.appendChild(recto);paper.appendChild(verso);
@@ -843,11 +923,24 @@ function hideHint(){hint.classList.add('gone')}
 
 stage.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;
-  e.preventDefault();                     /* no text selection, no image drag */
-  const onBook=e.target.closest('.sb-zone');
-  stage.setPointerCapture(e.pointerId);
   hideHint();
+
+  /* Only a press on the book itself is the stage's to take.
+
+     This used to preventDefault and capture the pointer for the stage on
+     every press anywhere inside it — and the two arrows live inside it. A
+     captured pointer has its click re-targeted at the element holding the
+     capture, so the button that was actually pressed never received one:
+     both arrows were dead at every width, on pointer and on touch alike.
+
+     The hit zones over the book are themselves buttons, so asking for one is
+     the whole test; anything else in here is a control that owns its press,
+     or the bare desk, which wants nothing. */
+  const onBook=e.target.closest('.sb-zone');
   if(!onBook||!M)return;
+
+  e.preventDefault();                     /* no text selection, no image drag */
+  stage.setPointerCapture(e.pointerId);
   const r=bookRect();
   const dir=(e.clientX-r.left)/r.width>0.5?'next':'prev';
   startTurn(dir,0);
@@ -911,8 +1004,12 @@ function goTo(i){
   if(Math.min(fwd,back)===1){step(fwd===1?'next':'prev');return;}
   idx=i;paint();
 }
-document.getElementById('sbLeft').onclick=()=>step('prev');
-document.getElementById('sbRight').onclick=()=>step('next');
+const sbLeftBtn=document.getElementById('sbLeft');
+const sbRightBtn=document.getElementById('sbRight');
+sbLeftBtn.addEventListener('pointerdown',e=>e.stopPropagation());
+sbRightBtn.addEventListener('pointerdown',e=>e.stopPropagation());
+sbLeftBtn.onclick=()=>{hideHint();step('prev');};
+sbRightBtn.onclick=()=>{hideHint();step('next');};
 addEventListener('keydown',e=>{
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   if(e.metaKey||e.ctrlKey||e.altKey)return;
@@ -1096,7 +1193,7 @@ zOutBtn.onclick=()=>{setView(view.trx,view.try_,view.tz/1.16);hideHint();};
     ]);
 
   const im=new Image();
-  im.src=PHOTOS+PLATES[idx].image+'.webp';
+  im.src=resolvePhotoUrl(PLATES[idx]);
   await settled(im.decode?im.decode():null, 2500);
   await settled(document.fonts&&document.fonts.ready, 2000);
 
@@ -1112,7 +1209,7 @@ zOutBtn.onclick=()=>{setView(view.trx,view.try_,view.tz/1.16);hideHint();};
     ALL.forEach((p)=>{
       if(PLATES[idx]&&p.image===PLATES[idx].image)return;
       const ahead=new Image();
-      ahead.src=PHOTOS+p.image+'.webp';
+      ahead.src=resolvePhotoUrl(p);
     });
   },200);
 })();

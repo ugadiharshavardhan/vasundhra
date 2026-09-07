@@ -40,6 +40,8 @@ export async function GET(request) {
         title: plate.title,
         alt: plate.alt,
         image: plate.image,
+        thumb: plate.thumb,
+        full: plate.full,
         spec: plate.spec,
         formattedPrice: plate.formattedPrice,
       })),

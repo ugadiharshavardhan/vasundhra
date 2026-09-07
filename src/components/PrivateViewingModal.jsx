@@ -199,7 +199,7 @@ export function PrivateViewingModal() {
               <p className="script mt-3 text-earth">Private Appointment</p>
               <h2
                 id="modal-headline"
-                className="mt-1 font-display text-title text-ink tracking-tight"
+                className="mt-1 font-display text-title text-earth tracking-tight"
               >
                 Request a Private Viewing
               </h2>
@@ -408,7 +408,7 @@ export function PrivateViewingModal() {
             </div>
 
             <p className="script text-earth">Appointment Confirmed</p>
-            <h2 className="mt-1 font-display text-section text-ink">
+            <h2 className="mt-1 font-display text-section text-earth">
               We Look Forward to Welcoming You
             </h2>
 

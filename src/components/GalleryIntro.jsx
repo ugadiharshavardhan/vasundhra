@@ -20,13 +20,13 @@ export function GalleryIntro() {
       id="gallery"
       className="scroll-mt-[var(--header-h)] border-t border-hairline bg-paper"
     >
-      <div className="mx-auto max-w-[84rem] px-6 py-20 sm:px-10 lg:py-28">
-        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <div className="mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:py-28 lg:px-10">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="max-w-[18ch] text-section leading-[1.1]">
               The salon archive
             </h2>
-            <p className="prose-line mt-5 max-w-[52ch] text-soft">
+            <p className="prose-line mt-4 sm:mt-5 max-w-[52ch] text-soft">
               Every piece photographed as it left the workshop —{" "}
               {GALLERY_PHOTOS.length} of them, sorted by what they are, and each
               one still there to be seen in person.
@@ -38,7 +38,7 @@ export function GalleryIntro() {
           </Link>
         </div>
 
-        <ul className="mt-14 grid grid-cols-1 gap-x-8 gap-y-10 border-t border-hairline pt-12 sm:grid-cols-3 lg:mt-20">
+        <ul className="mt-8 sm:mt-14 grid grid-cols-1 gap-x-6 gap-y-8 border-t border-hairline pt-8 sm:pt-12 sm:grid-cols-3 lg:mt-20 lg:gap-x-8 lg:gap-y-10">
           {preview.map((photo, idx) => (
             <li key={photo.id}>
               <Link href="/gallery" className="group block">
@@ -52,8 +52,8 @@ export function GalleryIntro() {
                     priority={idx === 0}
                   />
                 </div>
-                <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-hairline pt-3">
-                  <span className="script text-ink transition-colors group-hover:text-bark">
+                <div className="mt-3 sm:mt-4 flex items-baseline justify-between gap-4 border-t border-hairline pt-3">
+                  <span className="script text-earth transition-colors group-hover:text-bark">
                     {photo.title}
                   </span>
                   <span className="script shrink-0 text-faint">{photo.category}</span>

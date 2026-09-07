@@ -13,6 +13,17 @@
    from growing an inner scrollbar — an inner scrollbar would swallow the
    wheel and trap the page behind it.
 
+   Below md that cap runs the other way. The book is 1.44 wide for 1 high and
+   a phone gives it no more width than the screen, so the height it wants is
+   fixed by the width it is given: the frame asks for exactly that, plus the
+   room the counter, the tools and the hint take underneath. Handing it a
+   viewport height instead — the desktop rule — left the book floating in the
+   middle of an empty column on a tall phone, or clipped on a short one.
+
+   The margin in that constant is deliberate. A frame one pixel shorter than
+   its document is a frame with its own scrollbar, and a scrollbar there
+   swallows the vertical swipe that should have scrolled the page.
+
    `group` goes into the src rather than being posted in afterwards: each page
    binds its own book, and a book that loaded the whole catalogue and then
    threw most of it away would have fetched and decoded photographs for
@@ -32,7 +43,7 @@ export function SketchbookFrame({
   frameRef,
   onLoad,
   group,
-  className = "block h-[min(46rem,calc(100svh-var(--header-h)))] w-full border-0",
+  className = "block h-[calc(100vw/1.44+10.5rem)] w-full border-0 md:h-[min(46rem,calc(100svh-var(--header-h)))]",
 }) {
   const src = group ? `${SOURCE_URL}?group=${encodeURIComponent(group)}` : SOURCE_URL;
 
@@ -43,7 +54,6 @@ export function SketchbookFrame({
       className={className}
       src={src}
       title="The Vasundhara archival sketchbook"
-      sandbox="allow-scripts allow-same-origin"
     />
   );
 }

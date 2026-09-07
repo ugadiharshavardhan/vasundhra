@@ -38,21 +38,21 @@ export function Hero() {
     <section
       id="top"
       aria-label="Vasundhara"
-      className="relative isolate flex min-h-[calc(100svh-var(--header-h))] items-center overflow-hidden bg-ink"
+      className="relative isolate -mt-[var(--header-h)] flex min-h-svh items-center overflow-hidden bg-ink pt-[var(--header-h)]"
     >
       <HouseFilm className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
 
-      <div className="w-full px-6 py-20 sm:px-12 lg:px-20 max-w-[90rem] mx-auto">
+      <div className="w-full px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:px-20 lg:py-24 max-w-[90rem] mx-auto">
         <div className="max-w-2xl text-left drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
-          <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-[2.1rem] font-normal tracking-wide text-paper leading-snug">
+          <h1 className="text-lg sm:text-2xl md:text-3xl lg:text-[2.1rem] font-normal tracking-wide text-paper leading-snug">
             Made to be reset, not replaced
           </h1>
 
-          <p className="mt-4 text-xs sm:text-sm text-paper/85 tracking-wide leading-relaxed">
+          <p className="mt-3 sm:mt-4 text-xs sm:text-sm text-paper/85 tracking-wide leading-relaxed">
             Uncut stones laid into gold foil, mounts finished on the side no one sees.
           </p>
 
-          <div className="mt-8">
+          <div className="mt-6 sm:mt-8">
             <Link
               href="/jewellery"
               className="inline-block border-b border-paper/65 pb-1.5 text-xs uppercase tracking-[0.22em] text-paper transition-all duration-300 hover:border-paper hover:text-white"

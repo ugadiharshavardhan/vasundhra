@@ -1,0 +1,121 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { getAdminSession } from "@/lib/adminAuth";
+
+const BUCKET_NAME = "jewellery-images";
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const ALLOWED_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+  "image/gif",
+];
+
+function getSupabaseClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!url || !key) {
+    throw new Error("Supabase credentials not configured in environment.");
+  }
+
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+export async function POST(request) {
+  // 1. Session verification
+  const session = await getAdminSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const formData = await request.formData();
+    const file = formData.get("file");
+
+    if (!file || typeof file === "string") {
+      return NextResponse.json(
+        { error: "No file provided. Please upload an image." },
+        { status: 400 }
+      );
+    }
+
+    // 2. File validation
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+      return NextResponse.json(
+        {
+          error: `Unsupported file format (${file.type}). Allowed formats: JPEG, PNG, WebP, AVIF, GIF.`,
+        },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: "File exceeds the 10MB upload limit." },
+        { status: 400 }
+      );
+    }
+
+    const supabase = getSupabaseClient();
+
+    // 3. Ensure bucket exists
+    const { data: bucket, error: bucketError } = await supabase.storage.getBucket(BUCKET_NAME);
+    if (bucketError || !bucket) {
+      await supabase.storage.createBucket(BUCKET_NAME, {
+        public: true,
+        allowedMimeTypes: ["image/*"],
+        fileSizeLimit: MAX_FILE_SIZE,
+      });
+    }
+
+    // 4. Generate clean sanitized filename
+    const ext = file.name.split(".").pop()?.toLowerCase() || "webp";
+    const cleanBase = file.name
+      .replace(/\.[^/.]+$/, "")
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .toLowerCase();
+    const fileName = `${Date.now()}_${cleanBase}.${ext}`;
+
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    // 5. Upload file buffer to Supabase Storage
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from(BUCKET_NAME)
+      .upload(fileName, buffer, {
+        contentType: file.type,
+        cacheControl: "3600",
+        upsert: true,
+      });
+
+    if (uploadError) {
+      console.error("[upload] Supabase upload failed:", uploadError);
+      throw uploadError;
+    }
+
+    // 6. Generate permanent public URL
+    const { data: urlData } = supabase.storage
+      .from(BUCKET_NAME)
+      .getPublicUrl(uploadData.path);
+
+    return NextResponse.json({
+      success: true,
+      url: urlData.publicUrl,
+      path: uploadData.path,
+      name: file.name,
+      size: file.size,
+    });
+  } catch (err) {
+    console.error("[upload] Error uploading image:", err);
+    return NextResponse.json(
+      { error: err.message || "Failed to upload image to Supabase Storage." },
+      { status: 500 }
+    );
+  }
+}

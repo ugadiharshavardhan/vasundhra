@@ -27,10 +27,18 @@ import { RequestDetailsModal } from "./RequestDetailsModal";
    where the list and the book disagree about what is in the collection is
    worse than either on its own.
 
-   Below md the book stands down — at 390px each leaf is 170px wide and the
-   record on the right is unreadable — and the index becomes the whole way
-   through the catalogue: a row opens the dialog directly, which carries the
-   photograph, the loupe and the record in a shape a phone can hold. */
+   The book is on every screen, phones included. It used to stand down below
+   md, which meant the one thing the page is built around was missing from
+   the width most people arrive at.
+
+   What does not survive a phone is *reading* the record off the right leaf —
+   at 390px that leaf is 170px wide — so on a narrow screen the two surfaces
+   split the work: the book is what you turn, and the dialog is what you
+   read. Pressing a row turns the book to that plate and opens the dialog on
+   top of it, so closing the dialog leaves the book where the visitor left
+   off rather than back where it started. */
+const NARROW = "(max-width: 767px)";
+
 export function PlateBrowser({ plates, group, categories, tabsLabel }) {
   const [activeCategory, setActiveCategory] = useState("all");
   const [shown, setShown] = useState(PLATE_INDEX_PAGE);
@@ -97,15 +105,20 @@ export function PlateBrowser({ plates, group, categories, tabsLabel }) {
     }
   }, []);
 
+  /* offsetParent is null exactly when an element is display:none. The book is
+     no longer hidden at any width, but a frame that has not mounted — or one
+     inside a collapsed ancestor — still has nothing to post to. */
   const bookIsVisible = () => {
     const frame = frameRef.current;
-    /* offsetParent is null exactly when an element is display:none, which is
-       the one thing that distinguishes "the book is on screen and should be
-       turned" from "the book stood down for this width and the dialog is the
-       only way to see the piece". Reading the layout beats re-deriving the
-       breakpoint here and having the two disagree later. */
     return frame && frame.offsetParent !== null;
   };
+
+  /* Whether the right leaf is too narrow to read the record off. Asked at the
+     moment of the press rather than held in state: it is only ever needed
+     inside an event, and a resize listener for it would re-render the whole
+     browser for a question nothing is currently asking. */
+  const isNarrow = () =>
+    typeof window !== "undefined" && window.matchMedia(NARROW).matches;
 
   const selectCategory = useCallback(
     (id) => {
@@ -137,6 +150,16 @@ export function PlateBrowser({ plates, group, categories, tabsLabel }) {
 
       pendingPlate.current = id;
       tellBook();
+
+      /* On a phone the dialog is the readable surface, so it opens over a
+         book that has quietly turned to the same plate underneath. Scrolling
+         to a frame that is about to be covered would only move the page
+         behind the dialog. */
+      if (isNarrow()) {
+        open(id);
+        return;
+      }
+
       frameRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
     },
     [open, tellBook]
@@ -175,6 +198,28 @@ export function PlateBrowser({ plates, group, categories, tabsLabel }) {
     return () => window.removeEventListener("message", onMessage);
   }, [plates, open, tellBook]);
 
+  // Open / turn to target plate when arriving via search (?plate=...)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const target = params.get("plate");
+    if (!target) return;
+
+    const match = plates.find(
+      (p) =>
+        String(p.id).toLowerCase() === target.toLowerCase() ||
+        String(p.code).toLowerCase() === target.toLowerCase() ||
+        String(p.plate_no).toLowerCase() === target.toLowerCase()
+    );
+
+    if (match) {
+      const timer = setTimeout(() => {
+        selectPlate(match.id);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [plates, selectPlate]);
+
   // Escape closes, and the page behind does not scroll while it is open.
   useEffect(() => {
     if (!openId && !enquiryId) return undefined;
@@ -191,7 +236,7 @@ export function PlateBrowser({ plates, group, categories, tabsLabel }) {
 
   return (
     <>
-      <div className="mx-auto mt-12 max-w-[84rem] px-6 sm:px-10">
+      <div className="mx-auto max-w-[84rem] px-6 sm:px-10">
         <CategoryTabs
           categories={categories}
           active={activeCategory}
@@ -201,7 +246,7 @@ export function PlateBrowser({ plates, group, categories, tabsLabel }) {
         />
       </div>
 
-      <div className="mt-8 hidden md:block lg:mt-10">
+      <div className="mt-8 lg:mt-10">
         {/* A row pressed while the frame was still on about:blank posted into
             a window that was about to be thrown away. This is the one moment
             at which the real document is known to exist. */}
@@ -252,12 +297,6 @@ export function PlateBrowser({ plates, group, categories, tabsLabel }) {
                 <h2 id="plate-dialog-title" className="text-section leading-[1.1]">
                   {plate.title}
                 </h2>
-
-                {plate.formattedPrice && (
-                  <p className="figures mt-4 text-title text-earth">
-                    {plate.formattedPrice}
-                  </p>
-                )}
 
                 {/* The same five-row form the leaf carries, and set the same
                     way: labels in one column, values in the next, no rule

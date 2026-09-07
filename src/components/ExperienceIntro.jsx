@@ -26,19 +26,19 @@ export function ExperienceIntro() {
       id="experience"
       className="scroll-mt-[var(--header-h)] border-t border-hairline bg-paper"
     >
-      <div className="mx-auto max-w-[84rem] px-6 py-20 sm:px-10 lg:py-28">
-        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <div className="mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:py-28 lg:px-10">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="max-w-[18ch] text-section leading-[1.1]">
               How a piece is chosen
             </h2>
-            <p className="mt-5 max-w-[52ch] prose-line text-soft">
+            <p className="mt-4 sm:mt-5 max-w-[52ch] prose-line text-soft">
               Acquiring something of this weight is unhurried on purpose. Come
               in for any of the three, or all of them, in any order.
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-x-10 gap-y-4">
+          <div className="flex shrink-0 flex-wrap items-center gap-x-8 gap-y-3 sm:gap-x-10 sm:gap-y-4">
             <Link href="/experience" className="rule-link script">
               The full experience
             </Link>
@@ -48,7 +48,7 @@ export function ExperienceIntro() {
           </div>
         </div>
 
-        <ul className="mt-14 grid gap-10 border-t border-hairline pt-12 sm:grid-cols-2 lg:mt-20 lg:grid-cols-3 lg:gap-14">
+        <ul className="mt-8 sm:mt-14 grid gap-6 sm:gap-10 border-t border-hairline pt-8 sm:pt-12 sm:grid-cols-2 lg:mt-20 lg:grid-cols-3 lg:gap-14">
           {OFFERINGS.map(({ title, body }) => (
             <li key={title}>
               <h3 className="text-title leading-tight">{title}</h3>
