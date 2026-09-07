@@ -109,9 +109,8 @@ export function ContactPageForm() {
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             placeholder="Full name"
-            className={`w-full rounded-none border ${
-              errors.name ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
-            } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
+            className={`w-full rounded-none border ${errors.name ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
+              } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
           />
           {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
         </div>
@@ -126,9 +125,8 @@ export function ContactPageForm() {
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
             placeholder="+91 98765 43210"
-            className={`w-full rounded-none border ${
-              errors.phone ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
-            } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
+            className={`w-full rounded-none border ${errors.phone ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
+              } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
           />
           {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
         </div>
@@ -145,9 +143,8 @@ export function ContactPageForm() {
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             placeholder="name@example.com"
-            className={`w-full rounded-none border ${
-              errors.email ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
-            } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
+            className={`w-full rounded-none border ${errors.email ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
+              } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
           />
           {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
         </div>

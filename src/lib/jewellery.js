@@ -69,16 +69,16 @@ function toPlate(row) {
     sort: row.sort_order ?? 0,
     thumb:
       row.image &&
-      (row.image.startsWith("http://") ||
-        row.image.startsWith("https://") ||
-        row.image.startsWith("/"))
+        (row.image.startsWith("http://") ||
+          row.image.startsWith("https://") ||
+          row.image.startsWith("/"))
         ? row.image
         : `${WEB}/thumb/${row.image}.webp`,
     full:
       row.image &&
-      (row.image.startsWith("http://") ||
-        row.image.startsWith("https://") ||
-        row.image.startsWith("/"))
+        (row.image.startsWith("http://") ||
+          row.image.startsWith("https://") ||
+          row.image.startsWith("/"))
         ? row.image
         : `${WEB}/full/${row.image}.webp`,
   };
@@ -104,7 +104,7 @@ function warnOnce(reason) {
   warned = true;
   console.warn(
     `[jewellery] Serving the catalogue from src/data/jewelleryCatalogue.js — ${reason}. ` +
-      "Apply supabase/migrations/, then `npm run seed:jewellery`."
+    "Apply supabase/migrations/, then `npm run seed:jewellery`."
   );
 }
 

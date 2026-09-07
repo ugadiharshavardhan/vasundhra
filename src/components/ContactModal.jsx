@@ -91,17 +91,36 @@ export function ContactModal() {
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
 
     setSubmitting(true);
-    setTimeout(() => {
+    try {
+      const selectedSalon = BRANCHES.find((b) => b.id === formData.salon)?.city || formData.salon || "Hyderabad";
+
+      await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          itemCode: `SALON-${(formData.salon || "general").toUpperCase()}`,
+          itemTitle: `Salon Consultation — ${selectedSalon}`,
+          enquiryType: formData.inquiryType || "General Consultation",
+          contactVia: formData.contactPreference || (formData.email ? "email" : "whatsapp"),
+          name: formData.name,
+          phone: formData.phone,
+          email: formData.email || undefined,
+          message: formData.message || "No specific message provided.",
+        }),
+      });
+    } catch (err) {
+      console.error("Failed to post contact enquiry:", err);
+    } finally {
       setSubmitting(false);
       const generatedRef = "VDR-CNT-" + Math.floor(100000 + Math.random() * 900000);
       setReferenceId(generatedRef);
       setIsSubmitted(true);
-    }, 500);
+    }
   };
 
   const selectedBranchData = BRANCHES.find((b) => b.id === formData.salon) || BRANCHES[0];

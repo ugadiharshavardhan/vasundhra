@@ -8,8 +8,8 @@ import { Lozenge, FacetRule } from "./Ornaments";
 const PrivateViewingContext = createContext({
   isOpen: false,
   selectedBranch: "",
-  openPrivateViewing: (branchId) => {},
-  closePrivateViewing: () => {},
+  openPrivateViewing: (branchId) => { },
+  closePrivateViewing: () => { },
 });
 
 export function usePrivateViewing() {
@@ -153,8 +153,7 @@ export function PrivateViewingModal() {
     BRANCHES.find((b) => b.id === formData.branch) || BRANCHES[0];
 
   const whatsappMessage = encodeURIComponent(
-    `Hello Vasundhara Diamond Roof, I would like to request a Private Viewing for ${
-      formData.name || "a consultation"
+    `Hello Vasundhara Diamond Roof, I would like to request a Private Viewing for ${formData.name || "a consultation"
     } at ${selectedBranchData?.city || "Hyderabad"} Salon.`
   );
 
@@ -224,9 +223,8 @@ export function PrivateViewingModal() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Lady / Gentleman's name"
-                    className={`w-full rounded-none border ${
-                      errors.name ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
-                    } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
+                    className={`w-full rounded-none border ${errors.name ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
+                      } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
                   />
                   {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
                 </div>
@@ -241,9 +239,8 @@ export function PrivateViewingModal() {
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+91 98765 43210"
-                    className={`w-full rounded-none border ${
-                      errors.phone ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
-                    } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
+                    className={`w-full rounded-none border ${errors.phone ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
+                      } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
                   />
                   {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
                 </div>
@@ -261,9 +258,8 @@ export function PrivateViewingModal() {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="name@example.com"
-                    className={`w-full rounded-none border ${
-                      errors.email ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
-                    } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
+                    className={`w-full rounded-none border ${errors.email ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/60"
+                      } px-3.5 py-2.5 text-ink focus:border-earth focus:bg-paper focus:outline-none transition-colors text-sm`}
                   />
                   {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
                 </div>
@@ -336,11 +332,10 @@ export function PrivateViewingModal() {
                         key={item}
                         type="button"
                         onClick={() => toggleInterest(item)}
-                        className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
-                          active
+                        className={`text-xs px-3 py-1.5 rounded-full border transition-all ${active
                             ? "border-earth bg-earth text-leaf"
                             : "border-hairline bg-paper/40 text-soft hover:border-earth/60 hover:bg-paper"
-                        }`}
+                          }`}
                       >
                         {active ? "✓ " : "+ "}
                         {item}

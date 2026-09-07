@@ -115,8 +115,7 @@ function PrivateViewingContent() {
     BRANCHES.find((b) => b.id === formData.branch) || BRANCHES[0];
 
   const whatsappMessage = encodeURIComponent(
-    `Hello Vasundhara Diamond Roof, I would like to request a Private Viewing for ${
-      formData.name || "a private consultation"
+    `Hello Vasundhara Diamond Roof, I would like to request a Private Viewing for ${formData.name || "a private consultation"
     } at ${selectedBranchData?.city || "Hyderabad"} Salon.`
   );
 
@@ -140,7 +139,7 @@ function PrivateViewingContent() {
       {/* Main Content: Form & Salon Highlights */}
       <section className="mx-auto max-w-[78rem] px-4 sm:px-8 lg:px-10 mt-8 sm:mt-12 lg:mt-16">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-16">
-          
+
           {/* Left Column: Booking Form or Confirmation Card */}
           <div className="lg:col-span-7">
             <div className="border border-hairline bg-leaf p-5 sm:p-8 lg:p-10">
@@ -170,11 +169,10 @@ function PrivateViewingContent() {
                               key={b.id}
                               type="button"
                               onClick={() => setFormData({ ...formData, branch: b.id })}
-                              className={`p-3.5 text-left border rounded-none transition-all ${
-                                active
+                              className={`p-3.5 text-left border rounded-none transition-all ${active
                                   ? "border-earth bg-paper shadow-sm ring-1 ring-earth"
                                   : "border-hairline bg-leaf hover:border-earth/50"
-                              }`}
+                                }`}
                             >
                               <p className="font-display text-sm text-ink">{b.city}</p>
                               <p className="script text-[0.65rem] text-earth mt-1">{b.kind}</p>
@@ -187,11 +185,10 @@ function PrivateViewingContent() {
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, branch: "virtual" })}
-                          className={`w-full p-2.5 text-left border rounded-none text-xs transition-all flex items-center justify-between ${
-                            formData.branch === "virtual"
+                          className={`w-full p-2.5 text-left border rounded-none text-xs transition-all flex items-center justify-between ${formData.branch === "virtual"
                               ? "border-earth bg-paper ring-1 ring-earth text-ink"
                               : "border-hairline bg-leaf text-soft hover:border-earth/50"
-                          }`}
+                            }`}
                         >
                           <span>📹 Virtual Video Consultation (Worldwide)</span>
                           <span className="script text-[0.65rem] text-earth">Online</span>
@@ -211,9 +208,8 @@ function PrivateViewingContent() {
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                           placeholder="Your full name"
-                          className={`w-full border ${
-                            errors.name ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/70"
-                          } px-3.5 py-2.5 text-ink text-sm focus:border-earth focus:bg-paper focus:outline-none transition-colors`}
+                          className={`w-full border ${errors.name ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/70"
+                            } px-3.5 py-2.5 text-ink text-sm focus:border-earth focus:bg-paper focus:outline-none transition-colors`}
                         />
                         {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
                       </div>
@@ -228,9 +224,8 @@ function PrivateViewingContent() {
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                           placeholder="+91 98765 43210"
-                          className={`w-full border ${
-                            errors.phone ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/70"
-                          } px-3.5 py-2.5 text-ink text-sm focus:border-earth focus:bg-paper focus:outline-none transition-colors`}
+                          className={`w-full border ${errors.phone ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/70"
+                            } px-3.5 py-2.5 text-ink text-sm focus:border-earth focus:bg-paper focus:outline-none transition-colors`}
                         />
                         {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
                       </div>
@@ -247,9 +242,8 @@ function PrivateViewingContent() {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="name@example.com"
-                        className={`w-full border ${
-                          errors.email ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/70"
-                        } px-3.5 py-2.5 text-ink text-sm focus:border-earth focus:bg-paper focus:outline-none transition-colors`}
+                        className={`w-full border ${errors.email ? "border-red-500 bg-red-50/20" : "border-hairline bg-paper/70"
+                          } px-3.5 py-2.5 text-ink text-sm focus:border-earth focus:bg-paper focus:outline-none transition-colors`}
                       />
                       {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
                     </div>
@@ -302,11 +296,10 @@ function PrivateViewingContent() {
                               key={item}
                               type="button"
                               onClick={() => toggleInterest(item)}
-                              className={`text-xs px-3 py-1.5 border transition-all ${
-                                active
+                              className={`text-xs px-3 py-1.5 border transition-all ${active
                                   ? "border-earth bg-earth text-leaf"
                                   : "border-hairline bg-paper/40 text-soft hover:border-earth/60 hover:bg-paper"
-                              }`}
+                                }`}
                             >
                               {active ? "✓ " : "+ "}
                               {item}
