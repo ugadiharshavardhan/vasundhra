@@ -31,6 +31,7 @@ export function Branches({
   heading = "Where to find us",
   intro = null,
   branches: propBranches,
+  showMiniatures = false,
 }) {
   const branchList = propBranches && propBranches.length > 0 ? propBranches : BRANCHES;
   const [activeIdx, setActiveIdx] = useState(0);
@@ -83,15 +84,41 @@ export function Branches({
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className="scroll-mt-[var(--header-h)] overflow-hidden border-t border-hairline bg-paper"
+      className="relative scroll-mt-[var(--header-h)] overflow-hidden border-t border-hairline bg-paper"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-2 lg:items-stretch">
-        {/* ── the address ─────────────────────────────────────────────── */}
-        <div className="flex flex-col justify-center px-4 py-9 sm:px-8 sm:py-12 lg:px-10 lg:py-16">
+      {showMiniatures && (
+        <>
+          {/* Left miniature lady with parrot */}
+          <div className="pointer-events-none absolute left-0 bottom-24 hidden 2xl:block w-36 opacity-75 z-10">
+            <Image
+              src="/miniatures/lady-parrot.webp"
+              alt=""
+              width={160}
+              height={320}
+              className="object-contain"
+            />
+          </div>
+
+          {/* Right miniature horse rider */}
+          <div className="pointer-events-none absolute right-2 top-8 hidden 2xl:block w-48 opacity-80 z-10">
+            <Image
+              src="/miniatures/horse-rider.webp"
+              alt=""
+              width={220}
+              height={180}
+              className="object-contain"
+            />
+          </div>
+        </>
+      )}
+
+      <div className="relative grid grid-cols-1 lg:grid-cols-2 lg:items-stretch z-10">
+        {/* ── the address (below image on mobile, left on desktop) ── */}
+        <div className="order-2 lg:order-1 flex flex-col justify-center px-4 py-9 sm:px-8 sm:py-12 lg:px-10 lg:py-16">
           <div className="mx-auto w-full max-w-[34rem] text-center">
             <h2 id={`${id}-heading`} className="text-section leading-[1.1]">
               {heading}
@@ -103,11 +130,9 @@ export function Branches({
               </p>
             )}
 
-            {/* The three cities, named, and above the salon rather than under
-                it: the control that chooses what you are reading belongs
-                before the thing it chooses. */}
+            {/* The three cities, single line with decreased sizes */}
             <nav aria-label="Choose a salon" className="mt-5 sm:mt-7">
-              <ul className="flex flex-wrap items-stretch justify-center gap-2 sm:gap-2.5">
+              <ul className="flex flex-nowrap items-stretch justify-center gap-1.5 sm:gap-2.5">
                 {branchList.map((item, idx) => {
                   const current = idx === activeIdx;
                   return (
@@ -116,13 +141,13 @@ export function Branches({
                         type="button"
                         onClick={() => setActiveIdx(idx)}
                         aria-current={current ? "true" : undefined}
-                        className={`block h-full border px-3.5 py-2 text-center transition-colors duration-200 sm:px-5 sm:py-2.5 ${
+                        className={`block h-full border px-2.5 py-1.5 text-center transition-colors duration-200 sm:px-4 sm:py-2 ${
                           current
                             ? "border-earth bg-earth text-paper"
                             : "border-hairline text-soft hover:border-earth/50 hover:text-ink"
                         }`}
                       >
-                        <span className="block text-sm leading-none tracking-tight sm:text-base">
+                        <span className="block text-xs leading-none tracking-tight sm:text-sm whitespace-nowrap">
                           {item.city}
                         </span>
                       </button>
@@ -168,9 +193,9 @@ export function Branches({
           </div>
         </div>
 
-        {/* ── the door ── */}
+        {/* ── the door (above address on mobile, right on desktop) ── */}
         <div
-          className="relative min-h-[17rem] w-full bg-tan sm:min-h-[22rem] lg:min-h-[32rem]"
+          className="order-1 lg:order-2 relative min-h-[17rem] w-full bg-tan sm:min-h-[22rem] lg:min-h-[32rem]"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -230,6 +255,21 @@ export function Branches({
           </div>
         </div>
       </div>
+
+      {/* ── Mughal Meenakari Floral Garland Running Border ── */}
+      {showMiniatures && (
+        <div className="relative w-full overflow-hidden border-t border-hairline/80 bg-paper">
+          <div className="relative h-12 sm:h-16 md:h-20 w-full opacity-95">
+            <Image
+              src="/miniatures/garland-border.webp"
+              alt=""
+              fill
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

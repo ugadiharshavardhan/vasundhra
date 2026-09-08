@@ -23,7 +23,6 @@ const INITIAL_MESSAGE = {
 export function Chatbot() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [hasUnread, setHasUnread] = useState(true);
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [inputQuery, setInputQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -41,7 +40,6 @@ export function Chatbot() {
   // Focus input on open
   useEffect(() => {
     if (isOpen) {
-      setHasUnread(false);
       setTimeout(() => inputRef.current?.focus(), 150);
     }
   }, [isOpen]);
@@ -163,12 +161,6 @@ export function Chatbot() {
             isOpen ? "ring-2 ring-earth/40" : ""
           }`}
         >
-          {/* Subtle pulsating gold halo */}
-          <span
-            aria-hidden="true"
-            className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#c59b67]/20 to-transparent blur-xs opacity-75 group-hover:opacity-100 transition-opacity"
-          />
-
           {/* Vasundhara Crest Logo Mark */}
           <div className="relative flex h-full w-full items-center justify-center">
             {isOpen ? (
@@ -185,17 +177,6 @@ export function Chatbot() {
               <Crest className="h-7 w-7 sm:h-8 sm:w-8 text-[#9a6a3e] transition-transform duration-300 group-hover:scale-110" />
             )}
           </div>
-
-          {/* Unread indicator */}
-          {!isOpen && hasUnread && (
-            <span
-              className="absolute top-0 right-0 flex h-3.5 w-3.5 items-center justify-center"
-              title="Concierge Available"
-            >
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-earth opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-earth" />
-            </span>
-          )}
         </button>
       </div>
 

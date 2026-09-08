@@ -58,14 +58,10 @@ export function NewsIntro({ news = [] }) {
                   </span>
                 )}
                 {dateStr && (
-                  <>
-                    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-soft/40" />
-                    <time dateTime={leadItem.date} className="script figures text-faint">
-                      {dateStr}
-                    </time>
-                  </>
+                  <time dateTime={leadItem.date} className="script figures text-faint">
+                    {dateStr}
+                  </time>
                 )}
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-soft/40" />
                 <span className="font-mono text-[0.68rem] tracking-wider text-earth/80 uppercase">
                   Atelier Journal · Dispatch
                 </span>

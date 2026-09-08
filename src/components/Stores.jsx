@@ -6,9 +6,10 @@ export async function Stores() {
   const branches = await getBranches();
   return (
     <Branches
-      heading="Three doors"
-      intro="Hyderabad, Vijayawada and Visakhapatnam. Pieces are best seen under true daylight, and nothing stays behind glass."
+      heading="Our Stores"
+      intro={null}
       branches={branches}
+      showMiniatures={true}
     />
   );
 }

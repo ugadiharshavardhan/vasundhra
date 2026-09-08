@@ -59,9 +59,9 @@ export function SiteFooter() {
       {/* ── Top Navigation Strip ── */}
       <div className="border-b border-hairline/80 py-5 sm:py-6">
         <div className="mx-auto max-w-[84rem] px-4 sm:px-8 lg:px-10">
-          <nav aria-label="Quick links" className="flex items-center justify-start sm:justify-center overflow-x-auto no-scrollbar">
-            <ul className="flex items-center gap-6 sm:gap-8 lg:gap-11 text-xs sm:text-sm tracking-wide text-soft/90 whitespace-nowrap">
-              {/* Search with suggestions */}
+          <nav aria-label="Quick links" className="flex flex-col sm:flex-row items-center justify-center gap-y-3.5 gap-x-8 lg:gap-x-11 text-xs sm:text-sm tracking-wide text-soft/90">
+            {/* First line on mobile: Search, About Us, Stockists */}
+            <ul className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 lg:gap-11">
               <li>
                 <button
                   type="button"
@@ -75,7 +75,6 @@ export function SiteFooter() {
                 </button>
               </li>
 
-              {/* About Us -> Our story */}
               <li>
                 <Link
                   href="/our-story"
@@ -85,7 +84,6 @@ export function SiteFooter() {
                 </Link>
               </li>
 
-              {/* Stockists */}
               <li>
                 <Link
                   href="/experience#branches"
@@ -94,8 +92,10 @@ export function SiteFooter() {
                   Stockists
                 </Link>
               </li>
+            </ul>
 
-              {/* Privacy Policy */}
+            {/* Second line on mobile: Privacy Policy, Terms and Conditions, Contact Us */}
+            <ul className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 lg:gap-11">
               <li>
                 <Link
                   href="/privacy"
@@ -105,7 +105,6 @@ export function SiteFooter() {
                 </Link>
               </li>
 
-              {/* Terms and Conditions */}
               <li>
                 <Link
                   href="/terms"
@@ -115,7 +114,6 @@ export function SiteFooter() {
                 </Link>
               </li>
 
-              {/* Contact Us -> Opens Form */}
               <li>
                 <button
                   type="button"

@@ -18,15 +18,38 @@ export function GalleryIntro() {
   return (
     <section
       id="gallery"
-      className="scroll-mt-[var(--header-h)] border-t border-hairline bg-paper"
+      className="relative scroll-mt-[var(--header-h)] border-t border-hairline bg-paper overflow-hidden"
     >
-      <div className="mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:py-28 lg:px-10">
+      {/* ── Left Miniature Lily Plant ── */}
+      <div className="pointer-events-none absolute left-0 bottom-8 hidden xl:block w-32 2xl:w-40 opacity-75 z-0">
+        <Image
+          src="/miniatures/lily-plant.webp"
+          alt=""
+          width={160}
+          height={380}
+          className="object-contain"
+        />
+      </div>
+
+      {/* ── Right Miniature Peacock Perched on Flowering Branch ── */}
+      <div className="pointer-events-none absolute -right-6 top-10 hidden xl:block w-48 2xl:w-60 opacity-90 z-0">
+        <Image
+          src="/miniatures/peacock.webp"
+          alt=""
+          width={280}
+          height={340}
+          className="object-contain"
+        />
+      </div>
+
+      <div className="relative mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:py-28 lg:px-10 z-10">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="max-w-[18ch] text-section leading-[1.1]">
-              The salon archive
+            <p className="stamp text-faint">THE SALON ARCHIVE</p>
+            <h2 className="mt-2.5 max-w-[18ch] text-section leading-[1.1]">
+              A closer look at our world
             </h2>
-            <p className="prose-line mt-4 sm:mt-5 max-w-[52ch] text-soft">
+            <p className="prose-line mt-3 sm:mt-4 max-w-[52ch] text-soft">
               Every piece photographed as it left the workshop —{" "}
               {GALLERY_PHOTOS.length} of them, sorted by what they are, and each
               one still there to be seen in person.
@@ -34,7 +57,7 @@ export function GalleryIntro() {
           </div>
 
           <Link href="/gallery" className="rule-link script shrink-0">
-            All {GALLERY_PHOTOS.length} photographs
+            All {GALLERY_PHOTOS.length} photographs →
           </Link>
         </div>
 

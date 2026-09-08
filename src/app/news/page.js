@@ -76,7 +76,6 @@ export default async function NewsPage() {
                         <span className="font-mono text-[0.68rem] tracking-widest text-earth/80 uppercase">
                           Dispatch 01
                         </span>
-                        <span aria-hidden="true" className="h-1 w-1 rounded-full bg-earth/40" />
                         <time dateTime={entries[0].date} className="script figures text-soft">
                           {formatDate(entries[0].date)}
                         </time>
@@ -144,7 +143,6 @@ export default async function NewsPage() {
                               <span className="font-mono text-[0.65rem] tracking-widest text-earth/80 uppercase">
                                 Dispatch {dispatchNumber}
                               </span>
-                              <span aria-hidden="true" className="h-1 w-1 rounded-full bg-earth/40" />
                               <time dateTime={entry.date} className="script figures text-soft">
                                 {formatDate(entry.date)}
                               </time>

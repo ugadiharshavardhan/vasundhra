@@ -18,9 +18,31 @@ export function House() {
       />
 
       <div className="relative mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:py-28 lg:px-10">
+        {/* Left miniature lotus motif */}
+        <div className="pointer-events-none absolute left-0 bottom-12 hidden lg:block w-36 xl:w-44 opacity-85 z-0">
+          <Image
+            src="/miniatures/lotus-flower.webp"
+            alt=""
+            width={180}
+            height={220}
+            className="object-contain"
+          />
+        </div>
+
+        {/* Right miniature royal lady motif */}
+        <div className="pointer-events-none absolute right-0 bottom-4 hidden lg:block w-44 xl:w-52 opacity-85 z-0">
+          <Image
+            src="/miniatures/royal-lady.webp"
+            alt=""
+            width={220}
+            height={360}
+            className="object-contain"
+          />
+        </div>
+
         <FacetRule className="mx-auto max-w-[34rem] text-earth/45" />
 
-        <div className="mx-auto mt-8 sm:mt-12 lg:mt-14 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-16">
+        <div className="relative mx-auto mt-8 sm:mt-12 lg:mt-14 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-16 z-10">
           <div className="lg:col-span-7">
             <p className="stamp text-faint">The house</p>
 
@@ -40,12 +62,12 @@ export function House() {
             </p>
 
             <Link href="/our-story" className="rule-link script mt-6 sm:mt-10 inline-block">
-              Our story
+              Our story →
             </Link>
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan border border-hairline/60 shadow-[0_12px_30px_-15px_rgba(43,39,33,0.12)]">
+            <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan border-2 border-earth/30 rounded-t-[4.5rem] sm:rounded-t-[7rem] shadow-[0_18px_40px_-15px_rgba(154,106,62,0.25)]">
               <Image
                 src="/photos/web/full/VD_12.03.25_96666.webp"
                 alt="Vasundhara Royal Heirloom diamond craftsmanship"

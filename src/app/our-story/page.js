@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Crest } from "@/components/Logo";
 import { FacetRule } from "@/components/Ornaments";
+import { FamilySection } from "@/components/FamilySection";
 import { getFounders } from "@/lib/founders";
 import { PARTICULARS } from "@/data/house";
 
@@ -21,10 +22,6 @@ export default async function OurStoryPage() {
         <div className="mx-auto max-w-[84rem] px-4 pb-8 pt-12 sm:px-8 sm:pt-16 md:pt-20 lg:pt-24 lg:px-10">
           <p className="stamp text-faint">The Chronicle</p>
           <h1 className="mt-3 max-w-[16ch] text-display leading-[1.02]">Our story</h1>
-          <p className="prose-line mt-6 max-w-[48rem] text-lede text-soft">
-            A house built upon familial stewardship, unhurried craftsmanship, and
-            heirloom pieces engineered to endure across generations.
-          </p>
         </div>
       </section>
 
@@ -116,74 +113,7 @@ export default async function OurStoryPage() {
       {/* ══════════════════════════════════════════════════════════════════════
           2. THE FAMILY (Featuring Founders Family Photo)
           ══════════════════════════════════════════════════════════════════════ */}
-      <section
-        id="family"
-        aria-labelledby="family-heading"
-        className="relative overflow-hidden bg-paper border-b border-hairline"
-      >
-        <Crest
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-20 top-1/2 hidden h-[26rem] w-auto -translate-y-1/2 text-earth/[0.05] lg:block"
-        />
-
-        <div className="relative mx-auto max-w-[84rem] px-4 py-14 sm:px-8 sm:py-18 md:py-24 lg:px-10">
-          <div className="mx-auto max-w-[48rem] text-center">
-            <p className="stamp text-faint">2. The Family</p>
-            <h2
-              id="family-heading"
-              className="mt-4 sm:mt-6 text-section leading-[1.1]"
-            >
-              Generations Bound by Precious Artistry
-            </h2>
-            <p className="prose-line mt-6 text-lede text-soft text-center mx-auto">
-              Vasundhara is family-run, and the difference shows in what the
-              house refuses to do rather than in what it advertises. Nothing
-              enters a collection because it will sell quickly. Nothing is
-              finished to a standard that only survives the first wearing.
-            </p>
-          </div>
-
-          {/* ── The Family Founders Photograph ── */}
-          <div className="mt-10 sm:mt-14 max-w-[68rem] mx-auto">
-            <div className="relative overflow-hidden border border-hairline/80 bg-leaf p-3 sm:p-5 shadow-[0_18px_40px_-20px_rgba(43,39,33,0.15)]">
-              <div className="relative aspect-[3/2] w-full overflow-hidden bg-tan border border-hairline/50">
-                <Image
-                  src="/Vasundhara4977.webp"
-                  alt="The Kasaraneni family — founders of Vasundhara Diamond Roof"
-                  fill
-                  priority
-                  sizes="(min-width: 1280px) 68rem, (min-width: 1024px) 90vw, 100vw"
-                  className="object-cover transition-transform duration-700 hover:scale-[1.01]"
-                />
-              </div>
-
-              {/* Museum archival caption bar */}
-              <div className="mt-4 sm:mt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-hairline/60 pt-3 sm:pt-4 text-xs">
-                <div className="flex items-center gap-2.5">
-                  <span className="font-mono text-[0.68rem] uppercase tracking-widest text-earth bg-earth/10 px-2 py-0.5">
-                    Plate · The Custodians
-                  </span>
-                  <span className="font-medium text-ink">
-                    The Kasaraneni Family
-                  </span>
-                </div>
-                <p className="script text-soft text-xs sm:text-right">
-                  Photographed together at the Jubilee Hills Salon, Hyderabad
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mx-auto max-w-[48rem] mt-10 sm:mt-12 text-center">
-            <p className="prose-line text-soft">
-              The salons in Hyderabad, Vijayawada and Visakhapatnam are run by
-              the same people who commission the work, which is why a piece can
-              be brought back years later and be recognised — not from a record,
-              but by the person who watched it being made.
-            </p>
-          </div>
-        </div>
-      </section>
+      <FamilySection showIndex={true} />
 
       {/* ══════════════════════════════════════════════════════════════════════
           3. THE FOUNDERS

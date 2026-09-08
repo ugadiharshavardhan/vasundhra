@@ -576,4 +576,11 @@
       transform: none;
     }
   }
+
+  /* ── Mughal miniature parchment background with subtle warm grain ── */
+  .bg-mughal-parchment {
+    background-color: var(--color-paper);
+    background-image: radial-gradient(rgba(154, 106, 62, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
 }
