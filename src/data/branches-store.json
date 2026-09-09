@@ -1,0 +1,48 @@
+[
+  {
+    "id": "hyderabad",
+    "city": "Hyderabad",
+    "name": "Hyderabad Flagship Palace Salon",
+    "kind": "Flagship Store",
+    "address": "Plot No.- 1367/1, Rd Number 67, Jubilee Hills, Hyderabad, Telangana 500033",
+    "phone": "+91 98490 00000",
+    "email": "hyderabad@vasundharadiamondroof.com",
+    "timings": "10:30 AM – 8:30 PM (Mon – Sun)",
+    "hours": "Mon - Sat, 11am - 7pm\nSunday, 11:30am - 5:30pm",
+    "image": "/branches/hyderabad.jpg",
+    "alt": "Vasundhara flagship store in Jubilee Hills, Hyderabad",
+    "sort_order": 1,
+    "is_active": true,
+    "updated_at": "2026-09-09T14:26:37.500Z"
+  },
+  {
+    "id": "vijayawada",
+    "city": "Vijayawada",
+    "name": "Vijayawada Grand Salon",
+    "kind": "Store",
+    "address": "39-1-36, Opposite The Gateway Hotel, MG Road, Labbipet, Vijayawada, Andhra Pradesh 520010",
+    "phone": "+91 98490 11111",
+    "email": "vijayawada@vasundharadiamondroof.com",
+    "timings": "Mon - Sat, 11am - 7pm\nSunday, 11:30am - 5:30pm",
+    "hours": "Mon - Sat, 11am - 7pm\nSunday, 11:30am - 5:30pm",
+    "image": "/branches/vijayawada.jpeg",
+    "alt": "The Vasundhara grand jewellery salon on MG Road, Vijayawada",
+    "sort_order": 2,
+    "is_active": true
+  },
+  {
+    "id": "visakhapatnam",
+    "city": "Visakhapatnam",
+    "name": "Visakhapatnam Private Consultation Salon",
+    "kind": "Office and consultation",
+    "address": "Sri Nivasam, D.No. 10-27-1, 2nd Floor, Kailasametta, Facor Layout, Near Four Points Hotel, Visakhapatnam, Andhra Pradesh 530003",
+    "phone": "+91 98490 22222",
+    "email": "vizag@vasundharadiamondroof.com",
+    "timings": "By Appointment (10:30 AM – 7:30 PM)",
+    "hours": "By Appointment (10:30 AM – 7:30 PM)",
+    "image": "/branches/visakhapatnam.jpg",
+    "alt": "The Vasundhara private consultation salon in Facor Layout, Visakhapatnam",
+    "sort_order": 3,
+    "is_active": true
+  }
+]

@@ -6,9 +6,9 @@ const DEFAULT_IMAGE = "/photos/web/full/VD_12.03.25_96696.webp";
 const formatDate = (iso) => {
   if (!iso) return "";
   try {
-    return new Date(iso).toLocaleDateString("en-IN", {
-      day: "numeric",
+    return new Date(iso).toLocaleDateString("en-US", {
       month: "long",
+      day: "numeric",
       year: "numeric",
     });
   } catch {
@@ -19,90 +19,79 @@ const formatDate = (iso) => {
 export function NewsIntro({ news = [] }) {
   if (!news || news.length === 0) return null;
 
-  const leadItem = news[0];
-  const dateStr = formatDate(leadItem?.date);
-  const imageSrc = leadItem?.image || DEFAULT_IMAGE;
+  // Show only top 2 most recent news items matching the reference layout
+  const topNews = news.slice(0, 2);
 
   return (
     <section
       id="news-intro"
       aria-labelledby="news-intro-heading"
-      className="border-t border-hairline bg-paper py-8 sm:py-12 md:py-14"
+      className="border-t border-hairline bg-paper py-12 sm:py-16 md:py-20"
     >
-      <div className="mx-auto max-w-[84rem] px-4 sm:px-8 lg:px-10">
-        {/* Editorial Section Stamp */}
-        <div className="mb-4 sm:mb-6 flex items-center justify-between">
-          <p className="stamp text-faint">Atelier dispatches & exhibitions</p>
-          <Link
-            href="/news"
-            className="script text-xs sm:text-sm text-earth hover:text-bark transition-colors inline-flex items-center gap-1.5"
-          >
-            <span>All dispatches</span>
-            <span aria-hidden="true" className="font-mono text-xs">→</span>
-          </Link>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* Centered Minimal Header */}
+        <h2
+          id="news-intro-heading"
+          className="text-xs sm:text-[0.8rem] font-sans tracking-[0.32em] font-medium text-neutral-800 uppercase text-center mb-8 sm:mb-12 md:mb-14"
+        >
+          NEWSROOM
+        </h2>
+
+        {/* 2-Column Grid (Image, Date, Title only) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+          {topNews.map((item) => {
+            const dateStr = formatDate(item?.date);
+            const imageSrc = item?.image || DEFAULT_IMAGE;
+
+            return (
+              <article key={item.id || item.slug} className="group flex flex-col">
+                <Link
+                  href={`/news#${item.slug || item.id}`}
+                  className="block focus:outline-none focus:ring-1 focus:ring-earth/50"
+                  aria-label={item.title}
+                >
+                  {/* News Image */}
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-100 mb-4 sm:mb-5">
+                    <Image
+                      src={imageSrc}
+                      alt={item.title}
+                      fill
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      unoptimized={imageSrc.startsWith("http")}
+                    />
+                  </div>
+
+                  {/* Centered Date */}
+                  {dateStr && (
+                    <time
+                      dateTime={item.date}
+                      className="block text-center text-xs font-serif text-neutral-500 tracking-wide mb-2 sm:mb-2.5"
+                    >
+                      {dateStr}
+                    </time>
+                  )}
+
+                  {/* Centered Title */}
+                  <h3 className="font-serif text-base sm:text-lg md:text-xl text-neutral-900 text-center leading-snug group-hover:text-earth transition-colors max-w-lg mx-auto">
+                    {item.title}
+                  </h3>
+                </Link>
+              </article>
+            );
+          })}
         </div>
 
-        {/* ── Refined News Intro Teaser Card (Clickable to /news) ── */}
-        <Link
-          href="/news"
-          className="group block relative overflow-hidden rounded-2xl border border-hairline/90 bg-leaf/40 p-5 sm:p-7 md:p-8 transition-all duration-300 hover:border-earth/50 hover:bg-leaf/80 hover:shadow-lg hover:-translate-y-0.5"
-          aria-label={`Read house dispatch: ${leadItem.title}`}
-        >
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 lg:gap-10">
-            {/* Left Content / Intro Teaser */}
-            <div className="flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-soft">
-                {leadItem.category && (
-                  <span className="rounded-full bg-earth/15 px-2.5 py-0.5 text-[0.65rem] font-mono uppercase tracking-wider text-earth font-medium">
-                    {leadItem.category}
-                  </span>
-                )}
-                {dateStr && (
-                  <time dateTime={leadItem.date} className="script figures text-faint">
-                    {dateStr}
-                  </time>
-                )}
-                <span className="font-mono text-[0.68rem] tracking-wider text-earth/80 uppercase">
-                  Atelier Journal · Dispatch
-                </span>
-              </div>
-
-              <h2
-                id="news-intro-heading"
-                className="mt-2.5 sm:mt-3 text-lg sm:text-xl md:text-2xl font-serif text-earth group-hover:text-bark transition-colors leading-snug"
-              >
-                {leadItem.title}
-              </h2>
-
-              <p className="mt-2 text-xs sm:text-sm text-soft leading-relaxed line-clamp-2 max-w-[65ch]">
-                {leadItem.summary ||
-                  "Exhibitions, bridal curations, and dispatches from the workshop on historic gemstones and generational craftsmanship."}
-              </p>
-
-              <div className="mt-4 flex items-center gap-2 text-xs font-medium text-earth script group-hover:underline decoration-earth/50 underline-offset-4">
-                <span>Read full story on the news journal</span>
-                <span className="inline-block transition-transform duration-200 group-hover:translate-x-1 font-mono">
-                  →
-                </span>
-              </div>
-            </div>
-
-            {/* Right Teaser Thumbnail (compact) */}
-            {imageSrc && (
-              <div className="relative h-28 w-full md:h-32 md:w-52 shrink-0 overflow-hidden rounded-xl border border-hairline/80 bg-tan">
-                <Image
-                  src={imageSrc}
-                  alt={leadItem.title}
-                  fill
-                  sizes="(min-width: 768px) 210px, 100vw"
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  unoptimized={imageSrc.startsWith("http")}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent opacity-40 group-hover:opacity-10 transition-opacity" />
-              </div>
-            )}
-          </div>
-        </Link>
+        {/* Navigation button to the news page */}
+        <div className="mt-10 sm:mt-14 text-center">
+          <Link
+            href="/news"
+            className="inline-flex items-center justify-center px-5 py-2 sm:px-8 sm:py-3.5 border border-earth/80 text-earth font-sans text-[0.7rem] sm:text-xs tracking-[0.22em] uppercase font-medium hover:bg-earth hover:text-paper transition-all duration-300 group shadow-sm hover:shadow-md"
+          >
+            <span>Explore Newsroom</span>
+            <span className="ml-2 font-mono text-xs transition-transform duration-200 group-hover:translate-x-1">→</span>
+          </Link>
+        </div>
       </div>
     </section>
   );

@@ -30,17 +30,17 @@ export function CategoryTabs({ categories, active, onSelect, total, label }) {
                 type="button"
                 onClick={() => onSelect(tab.id)}
                 aria-current={current ? "true" : undefined}
-                className={`flex h-full items-baseline justify-center gap-2 border px-5 py-3 text-center transition-colors duration-200 sm:px-6 sm:py-3.5 ${
+                className={`flex h-full items-baseline justify-center gap-1.5 sm:gap-2 border px-3 py-1.5 sm:px-6 sm:py-3.5 text-center transition-colors duration-200 ${
                   current
                     ? "border-earth bg-earth text-paper"
                     : "border-hairline text-soft hover:border-earth/50 hover:text-ink"
                 }`}
               >
-                <span className="text-base leading-none sm:text-[1.15rem]">
+                <span className="text-xs sm:text-[1.15rem] leading-none">
                   {tab.label}
                 </span>
                 <span
-                  className={`script figures transition-colors ${
+                  className={`script figures text-[0.65rem] sm:text-xs transition-colors ${
                     current ? "text-paper/70" : "text-faint"
                   }`}
                 >

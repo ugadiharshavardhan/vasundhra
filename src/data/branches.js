@@ -11,28 +11,32 @@ export const BRANCHES = [
   {
     id: "hyderabad",
     city: "Hyderabad",
-    kind: "Main flagship store",
+    kind: "Flagship Store",
     lines: [
-      "Plot No. 775-F, Road No. 45",
-      "Near Pillar No. 32, Cable Bridge Flyover Road",
-      "Jubilee Hills, Hyderabad",
+      "Plot No.- 1367/1,",
+      "Rd Number 67, Jubilee Hills, Hyderabad,",
       "Telangana 500033",
     ],
-    hours: null,
+    hours: [
+      "Mon - Sat, 11am - 7pm",
+      "Sunday, 11:30am - 5:30pm",
+    ],
     image: "/branches/hyderabad.jpg",
-    alt: "The Vasundhara flagship palace salon in Jubilee Hills, Hyderabad",
+    alt: "Vasundhara flagship store in Jubilee Hills, Hyderabad",
   },
   {
     id: "vijayawada",
     city: "Vijayawada",
     kind: "Store",
     lines: [
-      "39-1-36, Opposite The Gateway Hotel",
-      "MG Road, Labbipet",
-      "Vijayawada",
+      "39-1-36, Opposite The Gateway Hotel,",
+      "MG Road, Labbipet, Vijayawada,",
       "Andhra Pradesh 520010",
     ],
-    hours: null,
+    hours: [
+      "Mon - Sat, 11am - 7pm",
+      "Sunday, 11:30am - 5:30pm",
+    ],
     image: "/branches/vijayawada.jpeg",
     alt: "The Vasundhara grand jewellery salon on MG Road, Vijayawada",
   },
@@ -41,29 +45,27 @@ export const BRANCHES = [
     city: "Visakhapatnam",
     kind: "Office and consultation",
     lines: [
-      "Sri Nivasam, D.No. 10-27-1, 2nd Floor",
-      "Kailasametta, Facor Layout",
-      "Near Four Points Hotel, Visakhapatnam",
-      "Andhra Pradesh 530003",
+      "Sri Nivasam, D.No. 10-27-1, 2nd Floor,",
+      "Kailasametta, Facor Layout,",
+      "Visakhapatnam, Andhra Pradesh 530003",
     ],
-    hours: null,
+    hours: [
+      "Mon - Sat, 11am - 7pm",
+      "Sunday, 11:30am - 5:30pm",
+    ],
     image: "/branches/visakhapatnam.jpg",
     alt: "The Vasundhara private consultation salon in Facor Layout, Visakhapatnam",
   },
 ];
 
-/* A directions route to the written address — still no invented coordinates
-   or place id for the destination.
-
-   Origin is deliberately optional. Passing the visitor's coordinates draws
-   the route straight away; omitting them leaves Google Maps to resolve the
-   start from the device itself, which is the right behaviour when the browser
-   cannot, or may not, say where they are. Either way the link lands on a
-   directions view rather than on a search result. */
+/* A directions route to the written address. */
 export const directionsUrl = (branch, origin) => {
+  const dest = Array.isArray(branch.lines)
+    ? branch.lines.join(" ").replace(/\s+/g, " ").trim()
+    : branch.address || branch.city;
   const params = new URLSearchParams({
     api: "1",
-    destination: `Vasundhara, ${branch.lines.join(", ")}`,
+    destination: `Vasundhara, ${dest}`,
     travelmode: "driving",
   });
 

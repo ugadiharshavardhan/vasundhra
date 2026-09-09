@@ -60,9 +60,13 @@
      own :root in public/landing-pages/archival-sketchbook.html carries the
      same three values, because the frame and the page around it have to be
      one continuous sheet. */
-  --color-paper: #faf7f2; /* the ground of every section on every page */
-  --color-leaf: #fffdfa; /* the raised sheet */
-  --color-tan: #efe8dd; /* a tinted panel, and the ground behind an image */
+  /* Background color set to #f1e8d7 from attached color swatch */
+  --color-paper: #f1e8d7; /* the ground of every section on every page */
+  --color-leaf: #f9f5ec; /* the raised sheet */
+  --color-tan: #e8decb; /* a tinted panel, and the ground behind an image */
+
+  /* The sixth value: authentic warm parchment */
+  --color-parchment: #efe4d2;
   --color-ink: #2b2721; /* --ink */
   --color-earth: #9a6a3e; /* --earth, the one accent */
   --color-bark: #6d4c2b; /* earth deepened — hover states only */
@@ -84,16 +88,13 @@
   --font-body: var(--font-futura);
   --font-lockup: var(--font-futura);
 
-  /* Futura's small x-height means a headline set at a serif's size looks
-     undersized, so the display steps sit a little above where they would
-     otherwise, and the body a little below — 17px of Futura fills a line
-     like 18px of a serif. */
-  --text-micro: clamp(0.68rem, 0.65rem + 0.12vw, 0.75rem);
-  --text-body: clamp(0.88rem, 0.84rem + 0.2vw, 1rem);
-  --text-lede: clamp(0.92rem, 0.82rem + 0.45vw, 1.25rem);
-  --text-title: clamp(1.02rem, 0.88rem + 0.75vw, 1.75rem);
-  --text-section: clamp(1.25rem, 0.92rem + 1.65vw, 2.85rem);
-  --text-display: clamp(1.65rem, 1.05rem + 2.8vw, 4.4rem);
+  /* Refined typography scale with compact mobile footprint */
+  --text-micro: clamp(0.62rem, 0.58rem + 0.12vw, 0.75rem);
+  --text-body: clamp(0.8rem, 0.76rem + 0.18vw, 1rem);
+  --text-lede: clamp(0.85rem, 0.76rem + 0.35vw, 1.25rem);
+  --text-title: clamp(0.92rem, 0.8rem + 0.6vw, 1.75rem);
+  --text-section: clamp(1.12rem, 0.86rem + 1.35vw, 2.85rem);
+  --text-display: clamp(1.35rem, 0.95rem + 2.2vw, 4.4rem);
 
   --tracking-caps: 0.24em;
 }
@@ -206,6 +207,42 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* ── Mobile view typography and button scale ─────────────────────── */
+  @media (max-width: 639px) {
+    body {
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    h1 {
+      font-size: clamp(1.2rem, 0.95rem + 1.8vw, 1.55rem);
+      line-height: 1.15;
+    }
+
+    h2 {
+      font-size: clamp(1.02rem, 0.85rem + 1.1vw, 1.28rem);
+      line-height: 1.2;
+    }
+
+    h3 {
+      font-size: clamp(0.88rem, 0.8rem + 0.7vw, 1.08rem);
+      line-height: 1.25;
+    }
+
+    p {
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    /* Globally compact buttons & interactive links on mobile */
+    button:not(.btn-fixed),
+    a[role="button"],
+    .rule-link,
+    .script.border {
+      font-size: 0.72rem;
     }
   }
 }
@@ -582,5 +619,74 @@
     background-color: var(--color-paper);
     background-image: radial-gradient(rgba(154, 106, 62, 0.04) 1px, transparent 1px);
     background-size: 28px 28px;
+  }
+
+  /* ── how the painted panel ends ──────────────────────────────────────
+     The miniature at the head of the Jewellery and Wedding pages is
+     width-locked, so its height is a third of the screen's width and the
+     type set on it does not shorten to match. One fade cannot serve both
+     ends of that range, which is why this is a class with a breakpoint in
+     it rather than a mask written at the call site.
+
+     On a phone the panel is about 130px and holds the title alone: the
+     painting is taken out early so the caption under it lands on paper
+     rather than in the middle of the fade. From sm there is room for the
+     whole title block and the row of categories under it, so the painting
+     is carried to 68% and the tabs stand on it, which is the last thing
+     that does.
+
+     Both properties are written: Safari only dropped the prefix at 15.4,
+     and an unprefixed-only mask there is not a soft edge, it is no mask
+     at all — the panel would end on a hard line across the page. */
+  .panel-mask {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 44%,
+      rgba(0, 0, 0, 0.45) 70%,
+      rgba(0, 0, 0, 0) 94%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 44%,
+      rgba(0, 0, 0, 0.45) 70%,
+      rgba(0, 0, 0, 0) 94%
+    );
+  }
+
+  /* The plate that closes the page, faded the other way up. It is a
+     shallower fade than the head's: that one has a title and a row of
+     categories standing on it and has to be gone before they start, while
+     this one carries nothing but the last rows of the index, which end
+     well above the hills. */
+  .foot-mask {
+    -webkit-mask-image: linear-gradient(
+      to top,
+      #000 62%,
+      rgba(0, 0, 0, 0.5) 86%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    mask-image: linear-gradient(
+      to top,
+      #000 62%,
+      rgba(0, 0, 0, 0.5) 86%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  }
+
+  @media (min-width: 640px) {
+    .panel-mask {
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        #000 68%,
+        rgba(0, 0, 0, 0.55) 86%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        #000 68%,
+        rgba(0, 0, 0, 0.55) 86%,
+        rgba(0, 0, 0, 0) 100%
+      );
+    }
   }
 }

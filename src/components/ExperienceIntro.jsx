@@ -1,63 +1,84 @@
 import Link from "next/link";
 
-/* Three things the house does for a visitor. They are not steps — you can
-   arrive at any of them first, and most people only ever want one — so the
-   01 / 02 / 03 markers that used to number them have gone, along with the
-   cards they were numbered inside. Three columns divided by a rule says the
-   same thing and claims less. */
-const OFFERINGS = [
-  {
-    title: "Visit the showroom",
-    body: "Pieces are best seen in person, under light that behaves like daylight. Handle them freely; nothing is kept behind glass that cannot be brought out.",
-  },
-  {
-    title: "Commission a piece",
-    body: "Bring a stone, an heirloom to rework, or an occasion and a vision. The design is drawn before anything is cut, and you approve it before work begins.",
-  },
-  {
-    title: "Care and restoration",
-    body: "Settings loosen and gold wears thin over generations — both are ordinary, and both are fixable. Bring a piece back whenever it needs checking.",
-  },
-];
+import { OFFERINGS } from "@/data/experience";
 
+/* The way in to the Experience page.
+
+   It stands between the arcade and the House, which are both full-bleed
+   miniature panels, so this one is deliberately quiet: rules and type, and
+   no third painting. Three painted panels in a row would read as wallpaper
+   and none of them would land.
+
+   It is not, however, a separate sheet. It carries the plates' own
+   `parchment` and there is no rule along its top, so the arcade's hills
+   run out of the painting and straight onto this section — one continuous
+   ground, with the picture occupying only the top of it.
+
+   The three offerings are set exactly as the Experience page sets them —
+   a hairline over each, the title, the body — so arriving there after
+   pressing the button feels like the same page continuing rather than a
+   different treatment of the same words. */
 export function ExperienceIntro() {
   return (
     <section
       id="experience"
-      className="scroll-mt-[var(--header-h)] border-t border-hairline bg-paper"
+      aria-labelledby="experience-heading"
+      className="scroll-mt-[var(--header-h)] bg-parchment"
     >
-      <div className="mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:py-28 lg:px-10">
+      <div className="mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:px-10 lg:py-28">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="max-w-[18ch] text-section leading-[1.1]">
-              How a piece is chosen
+            <p className="stamp text-faint">The experience</p>
+
+            <h2
+              id="experience-heading"
+              className="mt-2.5 max-w-[18ch] text-section leading-[1.1]"
+            >
+              From your side of the counter
             </h2>
-            <p className="mt-4 sm:mt-5 max-w-[52ch] prose-line text-soft">
-              Acquiring something of this weight is unhurried on purpose. Come
-              in for any of the three, or all of them, in any order.
+
+            <p className="prose-line mt-3 max-w-[52ch] text-soft sm:mt-4">
+              Buying jewellery of this kind is slow on purpose — seeing a piece,
+              commissioning one, and looking after it for as long as you have
+              it.
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-x-8 gap-y-3 sm:gap-x-10 sm:gap-y-4">
-            <Link href="/experience" className="rule-link script">
-              The full experience
-            </Link>
-            <Link href="/private-viewing" className="rule-link script">
-              Book a private viewing
-            </Link>
-          </div>
+          <Link
+            href="/experience"
+            className="script group inline-flex shrink-0 items-center gap-2.5 self-start border border-earth/55 px-4 py-2 text-xs sm:px-6 sm:py-3 sm:text-sm text-earth transition-colors duration-300 hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-earth md:self-auto"
+          >
+            What to expect
+            <svg
+              aria-hidden="true"
+              focusable="false"
+              viewBox="0 0 26 8"
+              className="h-2 w-[26px] transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+            >
+              <path
+                d="M0 4h20M16.6 1 20 4l-3.4 3"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeLinecap="square"
+              />
+            </svg>
+          </Link>
         </div>
 
-        <ul className="mt-8 sm:mt-14 grid gap-6 sm:gap-10 border-t border-hairline pt-8 sm:pt-12 sm:grid-cols-2 lg:mt-20 lg:grid-cols-3 lg:gap-14">
-          {OFFERINGS.map(({ title, body }) => (
-            <li key={title}>
-              <h3 className="text-title leading-tight">{title}</h3>
-              <p className="mt-4 max-w-[42ch] text-[0.95rem] prose-line text-soft">
-                {body}
+        <ol className="mt-8 grid gap-8 sm:mt-14 sm:gap-10 lg:mt-20 lg:grid-cols-3 lg:gap-12">
+          {OFFERINGS.map((offering) => (
+            <li
+              key={offering.id}
+              className="border-t border-hairline pt-6 sm:pt-8"
+            >
+              <h3 className="text-title leading-tight">{offering.title}</h3>
+              <p className="mt-3 max-w-[44ch] leading-relaxed text-soft sm:mt-4">
+                {offering.body}
               </p>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
     </section>
   );

@@ -19,13 +19,27 @@
   src:url(archival-sketchbook/jost.woff2) format('woff2')}
 
 :root{
-  --paper:#faf7f2;
-  --leaf:#fffdfa;
+  /* The desk the book lies on, and the sheet it is bound from.
+
+     Both were near-white — #faf7f2 and #fffdfa — which is right for the
+     site's own pages and wrong for an album. The Jewellery and Wedding
+     pages are painted folios now, on the parchment the miniatures
+     themselves are painted on, and a book of near-white leaves lying on
+     that read as a printout on a painting rather than as an album on a
+     table. The leaf is warmed to the album's own cream and the desk to
+     the page's parchment, so the whole thing is one document.
+
+     The leaf stays lighter than the desk. That difference is the only
+     thing lifting the book off the page — there is no drop shadow under
+     it — so it is a real interval, not a shade. */
+  --paper:#efe4d2;
+  --leaf:#faf3e4;
   --ink:#2b2721;
   --ink-soft:rgba(43,39,33,.58);
   --ink-faint:rgba(43,39,33,.36);
   --hairline:rgba(43,39,33,.14);
   --earth:#9a6a3e;
+  --label:rgba(154,106,62,.82); /* standing labels on the leaf */
   --display:'Futura House','Jost','Century Gothic','Avenir Next',Avenir,sans-serif;
   --font:'Futura House','Jost','Century Gothic','Avenir Next',Avenir,sans-serif;
   --track-caps:.24em;
@@ -44,6 +58,18 @@ body{
   font-family:var(--font);font-weight:400;background:var(--paper);color:var(--ink);
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
+/* Embedded, the document drops its own ground and lets the host page's
+   show through. The Jewellery and Wedding pages paint their margins, and
+   a frame that carries an opaque sheet of paper edge to edge cuts a band
+   straight through that painting at the book's own height. Only the
+   canvas is given up: the book, its leaves and the desk it lies on all
+   paint their own grounds and are untouched.
+
+   Opened on its own the document still wants its paper, which is why this
+   is hung off a class the script below only adds inside a frame rather
+   than written into body from the start. */
+html.is-embedded,
+html.is-embedded body{background:transparent}
 a{color:inherit;text-decoration:none}
 button{font:inherit}
 ::selection{background:rgba(43,39,33,.85);color:var(--paper)}
@@ -79,9 +105,19 @@ button{font:inherit}
    the desk, while only .sb-tilt leans and scales underneath it. */
 .sb-3d{
   position:relative;flex:1 1;min-width:0;
-  /* the book is 1.44 wide for 1 high, and ~150px below it belongs to the
-     counter, the tools and the hint */
-  max-width:min(940px, calc((100vh - 150px) * 1.44));
+  /* The book is 1.44 wide for 1 high. What is left of the height after it
+     goes to two things: about 110px of counter, tools and hint under the
+     book, and the hero's own padding above and below — and that padding is
+     4svh a side, not a constant.
+
+     It was written as a flat 150px, which is right at one height and wrong
+     either side of it. Embedded in the Jewellery page at a 736px frame the
+     real chrome is 159px, so the document came out 745px in a 736px frame
+     and the frame grew its own scrollbar — nine pixels of overflow, and a
+     scrollbar down the side of the painting that swallows the wheel before
+     the page can have it. Subtracting the padding as the percentage it
+     actually is keeps the sum right at every height. */
+  max-width:min(940px, calc((92svh - 110px) * 1.44));
   perspective:1750px;perspective-origin:50% 46%;
 }
 .sb-tilt{
@@ -158,6 +194,52 @@ button{font:inherit}
   box-shadow:inset 0 0 0 1px rgba(43,39,33,.05);
 }
 
+/* ---- the illumination round the sheet ----
+   The leaves were bare paper to the edge: a photograph on one, a record on
+   the other, and nothing to say the two of them are a page of a book rather
+   than two panels side by side. A ruled and cornered border is what an
+   album of plates has always had, and it is what makes the gutter read as
+   the middle of a spread instead of a seam between two sheets.
+
+   Both halves are drawn on .paper rather than on each leaf, so the frame
+   crosses the gutter top and bottom exactly as a border on a real spread
+   does, and every face gets it — the two showing, the two behind, and the
+   leaf in the middle of a turn — without a line of it in the builder.
+
+   The rule is doubled, wide line outside and hairline inside, and set in
+   the accent at low strength: at the size a spread is actually read, one
+   line at full strength is a box round the page and two at a quarter are a
+   border. Insets are percentages so the border holds its proportion as the
+   book scales with the frame.
+
+   The corners are one drawing rotated into each position: a cusped sweep
+   with a bud on each arm and a seed where the tendrils cross. They sit in
+   the paper's own margin, inside the rule and outside the leaf's padding,
+   which is what the padding under them was widened to guarantee. */
+.paper::before,
+.paper::after{content:"";position:absolute;pointer-events:none;z-index:1}
+
+.paper::before{
+  inset:2.4% 2.8%;
+  border:1px solid rgba(154,106,62,.38);
+  /* Two rules, seven pixels apart. The inner one is drawn by a pair of
+     inset shadows rather than a second element: the earth ring fills
+     eight pixels in, the leaf ring covers seven of them, and the pixel
+     left between them is the rule. The leaf ring is flat where the sheet
+     under it has a tooth, which at 5.5% opacity over seven pixels is not
+     a thing the eye can find. */
+  box-shadow:inset 0 0 0 7px var(--leaf), inset 0 0 0 8px rgba(154,106,62,.22);
+}
+
+.paper::after{
+  inset:2.4% 2.8%;
+  background-repeat:no-repeat;
+  background-position:left top,right top,left bottom,right bottom;
+  background-size:8% auto,8% auto,8% auto,8% auto;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(0 32 32)'%3E%3Cg fill='none' stroke='%239a6a3e' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2 36C2 17 17 2 36 2'/%3E%3Cpath d='M7.5 36C7.5 20 20 7.5 36 7.5'/%3E%3Cpath d='M36 7.5c6 0 9-3 9-6.5'/%3E%3Cpath d='M7.5 36c0 6-3 9-6.5 9'/%3E%3Cpath d='M17 17c5-4 12-5 17-3'/%3E%3Cpath d='M17 17c-4 5-5 12-3 17'/%3E%3C/g%3E%3Cg fill='%239a6a3e'%3E%3Cpath d='M34 12.5c3 2.4 3 5.6 0 8-3-2.4-3-5.6 0-8Z'/%3E%3Cpath d='M12.5 34c2.4 3 5.6 3 8 0-2.4-3-5.6-3-8 0Z'/%3E%3Ccircle cx='17' cy='17' r='1.7'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(90 32 32)'%3E%3Cg fill='none' stroke='%239a6a3e' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2 36C2 17 17 2 36 2'/%3E%3Cpath d='M7.5 36C7.5 20 20 7.5 36 7.5'/%3E%3Cpath d='M36 7.5c6 0 9-3 9-6.5'/%3E%3Cpath d='M7.5 36c0 6-3 9-6.5 9'/%3E%3Cpath d='M17 17c5-4 12-5 17-3'/%3E%3Cpath d='M17 17c-4 5-5 12-3 17'/%3E%3C/g%3E%3Cg fill='%239a6a3e'%3E%3Cpath d='M34 12.5c3 2.4 3 5.6 0 8-3-2.4-3-5.6 0-8Z'/%3E%3Cpath d='M12.5 34c2.4 3 5.6 3 8 0-2.4-3-5.6-3-8 0Z'/%3E%3Ccircle cx='17' cy='17' r='1.7'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(180 32 32)'%3E%3Cg fill='none' stroke='%239a6a3e' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2 36C2 17 17 2 36 2'/%3E%3Cpath d='M7.5 36C7.5 20 20 7.5 36 7.5'/%3E%3Cpath d='M36 7.5c6 0 9-3 9-6.5'/%3E%3Cpath d='M7.5 36c0 6-3 9-6.5 9'/%3E%3Cpath d='M17 17c5-4 12-5 17-3'/%3E%3Cpath d='M17 17c-4 5-5 12-3 17'/%3E%3C/g%3E%3Cg fill='%239a6a3e'%3E%3Cpath d='M34 12.5c3 2.4 3 5.6 0 8-3-2.4-3-5.6 0-8Z'/%3E%3Cpath d='M12.5 34c2.4 3 5.6 3 8 0-2.4-3-5.6-3-8 0Z'/%3E%3Ccircle cx='17' cy='17' r='1.7'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(270 32 32)'%3E%3Cg fill='none' stroke='%239a6a3e' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2 36C2 17 17 2 36 2'/%3E%3Cpath d='M7.5 36C7.5 20 20 7.5 36 7.5'/%3E%3Cpath d='M36 7.5c6 0 9-3 9-6.5'/%3E%3Cpath d='M7.5 36c0 6-3 9-6.5 9'/%3E%3Cpath d='M17 17c5-4 12-5 17-3'/%3E%3Cpath d='M17 17c-4 5-5 12-3 17'/%3E%3C/g%3E%3Cg fill='%239a6a3e'%3E%3Cpath d='M34 12.5c3 2.4 3 5.6 0 8-3-2.4-3-5.6 0-8Z'/%3E%3Cpath d='M12.5 34c2.4 3 5.6 3 8 0-2.4-3-5.6-3-8 0Z'/%3E%3Ccircle cx='17' cy='17' r='1.7'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  opacity:1;
+}
+
 /* ---- what is on each leaf ---- */
 .leaf{position:relative;width:50%;height:100%;display:flex;flex-direction:column}
 
@@ -175,7 +257,7 @@ button{font:inherit}
    and paper are continuous, and a breath of the leaf's colour at the border
    where ink meets paper. The plate is also pulled fractionally off a screen
    image, because ink on rag never holds a monitor's saturation. */
-.leaf.recto{padding:7.5% 6% 7.5% 8.5%}
+.leaf.recto{padding:9.5% 7% 9.5% 10.5%}
 .plate-photo{
   position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
   background:rgba(43,39,33,.05);
@@ -200,11 +282,18 @@ button{font:inherit}
 }
 
 /* right: everything the house knows about the piece */
-.leaf.verso{padding:9% 8.5% 8% 6%;justify-content:flex-start}
+.leaf.verso{padding:10.5% 10.5% 9% 7%;justify-content:flex-start}
 .spread{font-size:calc(var(--bw,880px) * .0168)}
+/* The standing labels on the leaf — this line and the five in the form
+   below — were set in ink at 36%, which is the tint the site uses for a
+   caption on paper. On the leaf it was too little: the sheet is lighter
+   than the page, the type is small and tracked wide, and at reading
+   distance the labels had gone. They are warm now rather than merely
+   darker, which is what the leaf wants — a ledger ruled in the accent
+   reads as illumination, the same grey read as a fault in the print. */
 .plate-no{
   font-size:.72em;font-weight:500;letter-spacing:var(--track-caps);text-transform:uppercase;
-  color:var(--ink-faint);margin:0;
+  color:var(--earth);margin:0;
 }
 .plate-title{
   font-family:var(--display);font-weight:500;font-size:1.95em;line-height:1.12;
@@ -240,9 +329,11 @@ button{font:inherit}
    third grid column because a colon is punctuation, not data: it should not
    be selected with the text or read out by a screen reader. */
 .plate-spec dt{font-weight:400;letter-spacing:.12em;text-transform:uppercase;
-  font-size:.82em;color:var(--ink-faint);align-self:baseline;white-space:nowrap;
+  font-size:.82em;color:var(--label);align-self:baseline;white-space:nowrap;
   display:flex;justify-content:space-between;gap:1.4em;min-width:9.4em}
-.plate-spec dt::after{content:":";color:var(--ink-faint)}
+/* Held just under the plate line, so the form reads as subordinate to the
+   heading above it rather than as a second heading. */
+.plate-spec dt::after{content:":";color:var(--label)}
 /* Values left-aligned against a common edge, as on the house's own spec
    sheet. Ranged right they were ragged down the left, which on five rows of
    very different lengths — "Gold" against "Polkies, Pearls And Emeralds" —
@@ -500,6 +591,10 @@ button{font:inherit}
   }
 }
 </style>
+<script>
+/* Set before first paint, so the frame is never opaque for a frame. */
+if (window.self !== window.top) document.documentElement.classList.add('is-embedded');
+</script>
 </head>
 <body>
 <main class="page home">
@@ -866,7 +961,13 @@ function tick(now){
 function kick(){ if(raf===null){last=performance.now();raf=requestAnimationFrame(tick);} }
 
 /* ------------------------------------------- tilt + zoom of the book */
-const TILT_X=4.5, TILT_Y=7;      /* degrees — deliberately restrained   */
+/* Degrees the book leans toward the cursor. It was 4.5 and 7, and at that
+   size the lean stopped being a response and became the page's behaviour:
+   crossing a corner threw the whole spread over far enough that the type
+   on the far leaf moved while you were reading it. Halved and a little
+   more, it does what it is for — the book acknowledges the pointer — and
+   nothing else. */
+const TILT_X=1.8, TILT_Y=2.6;
 const ZOOM_MIN=0.9, ZOOM_MAX=1.5;
 const view={rx:0,ry:0,z:1, trx:0,try_:0,tz:1};
 let viewActive=false;

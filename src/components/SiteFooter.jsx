@@ -57,9 +57,9 @@ export function SiteFooter() {
   return (
     <footer id="visit" className="border-t border-hairline bg-paper">
       {/* ── Top Navigation Strip ── */}
-      <div className="border-b border-hairline/80 py-5 sm:py-6">
+      <div className="border-b border-hairline/80 py-3.5 sm:py-6">
         <div className="mx-auto max-w-[84rem] px-4 sm:px-8 lg:px-10">
-          <nav aria-label="Quick links" className="flex flex-col sm:flex-row items-center justify-center gap-y-3.5 gap-x-8 lg:gap-x-11 text-xs sm:text-sm tracking-wide text-soft/90">
+          <nav aria-label="Quick links" className="flex flex-col sm:flex-row items-center justify-center gap-y-2.5 gap-x-8 lg:gap-x-11 text-[0.7rem] sm:text-sm tracking-wide text-soft/90">
             {/* First line on mobile: Search, About Us, Stockists */}
             <ul className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 lg:gap-11">
               <li>

@@ -1,3 +1,5 @@
+import { CatalogueIntro } from "@/components/CatalogueIntro";
+import { PaintedPage } from "@/components/MiniatureBackdrop";
 import { PlateBrowser } from "@/components/PlateBrowser";
 import { categoriesFor, getPlatesByGroup } from "@/lib/jewellery";
 
@@ -12,32 +14,50 @@ export const metadata = {
    It is the Jewellery page with a different three categories in it, and
    deliberately the same page rather than a variation on it: a visitor who
    learns how to read the book on one should not have to learn it again on
-   the other, and one PlateBrowser means the two can never drift apart. */
-export default async function WeddingPage() {
+   the other, and one PlateBrowser means the two can never drift apart. The
+   painted margins and the title block are shared for the same reason. */
+export default async function WeddingPage({ searchParams }) {
+  /* See the note on the Jewellery page: same parameter, same reason. */
+  const { category } = await searchParams;
   const plates = await getPlatesByGroup("wedding");
   const categories = categoriesFor(plates);
 
   return (
-    <main>
-      <section className="bg-paper">
-        <div className="mx-auto max-w-[84rem] px-4 pb-2 pt-12 sm:px-8 sm:pt-16 md:pt-20 lg:pt-28 lg:px-10">
-          <h1 className="max-w-[16ch] text-display leading-[1.02]">Wedding</h1>
-        </div>
-      </section>
+    <main className="relative overflow-hidden bg-parchment">
+      {/* The painting, drawn once for the whole page: the head of it
+          has to carry on under the row of categories and the foot of it
+          has to reach the footer's rule, and neither fits inside any one
+          of the sections below.
 
-      {/* Named for a screen reader only — see the note on the same section in
-          the Jewellery page. */}
+          `overflow-hidden` is what lets the bands be laid edge to edge
+          without opening a horizontal scrollbar. It is safe over the
+          plate dialog, which is fixed: only a transform on an ancestor
+          would clip that, and nothing here carries one. */}
+      <PaintedPage />
+
+      <CatalogueIntro
+        title="Wedding"
+        caption="Jewels for the days a family remembers"
+        blurb="Bridal, groom and engagement pieces, made for the ceremonies they are worn to and kept long after."
+      />
+
+      {/* Named for a screen reader only — see the note on the same section
+          in the Jewellery page, which also covers what the cutouts measure
+          themselves against. */}
       <section
         id="sketchbook"
         aria-label="The wedding sketchbook"
-        className="scroll-mt-[var(--header-h)] bg-paper pb-12 pt-6 sm:pb-16 sm:pt-10 lg:pb-28 lg:pt-16"
+        className="relative scroll-mt-[var(--header-h)] pb-12 pt-2 sm:pb-[22vw] sm:pt-4 lg:pb-[24vw] lg:pt-6"
       >
-        <PlateBrowser
-          plates={plates}
-          group="wedding"
-          categories={categories}
-          tabsLabel="Choose a wedding collection"
-        />
+        <div className="relative">
+          <PlateBrowser
+            plates={plates}
+            group="wedding"
+            categories={categories}
+            tabsLabel="Choose a wedding collection"
+            initialCategory={category}
+          />
+        </div>
       </section>
     </main>
   );

@@ -242,7 +242,7 @@ export function SiteHeader() {
                 href={item.href}
                 onClick={() => setOpen(false)}
                 aria-current={pathname === item.href ? "page" : undefined}
-                className="block py-3.5 text-ink transition-colors hover:text-bark"
+                className="block py-2.5 text-xs sm:py-3.5 sm:text-sm text-ink transition-colors hover:text-bark"
               >
                 {item.label}
               </Link>

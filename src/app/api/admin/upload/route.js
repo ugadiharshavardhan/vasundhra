@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getAdminSession } from "@/lib/adminAuth";
+import fs from "node:fs/promises";
+import path from "node:path";
 
 const BUCKET_NAME = "jewellery-images";
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -62,19 +64,7 @@ export async function POST(request) {
       );
     }
 
-    const supabase = getSupabaseClient();
-
-    // 3. Ensure bucket exists
-    const { data: bucket, error: bucketError } = await supabase.storage.getBucket(BUCKET_NAME);
-    if (bucketError || !bucket) {
-      await supabase.storage.createBucket(BUCKET_NAME, {
-        public: true,
-        allowedMimeTypes: ["image/*"],
-        fileSizeLimit: MAX_FILE_SIZE,
-      });
-    }
-
-    // 4. Generate clean sanitized filename
+    // 3. Generate clean sanitized filename
     const ext = file.name.split(".").pop()?.toLowerCase() || "webp";
     const cleanBase = file.name
       .replace(/\.[^/.]+$/, "")
@@ -85,36 +75,64 @@ export async function POST(request) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // 5. Upload file buffer to Supabase Storage
-    const { data: uploadData, error: uploadError } = await supabase.storage
-      .from(BUCKET_NAME)
-      .upload(fileName, buffer, {
-        contentType: file.type,
-        cacheControl: "3600",
-        upsert: true,
-      });
+    let publicUrl = null;
+    let filePath = null;
 
-    if (uploadError) {
-      console.error("[upload] Supabase upload failed:", uploadError);
-      throw uploadError;
+    // 4. Try Supabase Storage first
+    try {
+      const supabase = getSupabaseClient();
+
+      // Ensure bucket exists (best-effort)
+      try {
+        const { data: bucket, error: bucketError } = await supabase.storage.getBucket(BUCKET_NAME);
+        if (bucketError || !bucket) {
+          await supabase.storage.createBucket(BUCKET_NAME, {
+            public: true,
+            allowedMimeTypes: ["image/*"],
+            fileSizeLimit: MAX_FILE_SIZE,
+          });
+        }
+      } catch {
+        // bucket might already exist or permission restricted
+      }
+
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from(BUCKET_NAME)
+        .upload(fileName, buffer, {
+          contentType: file.type,
+          cacheControl: "3600",
+          upsert: true,
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage
+        .from(BUCKET_NAME)
+        .getPublicUrl(uploadData.path);
+
+      publicUrl = urlData.publicUrl;
+      filePath = uploadData.path;
+    } catch (storageErr) {
+      console.warn("[upload] Supabase storage upload failed, saving to local public/uploads:", storageErr.message);
+      // Fallback: save to local /public/uploads directory
+      const localDir = path.join(process.cwd(), "public", "uploads");
+      await fs.mkdir(localDir, { recursive: true });
+      await fs.writeFile(path.join(localDir, fileName), buffer);
+      publicUrl = `/uploads/${fileName}`;
+      filePath = `uploads/${fileName}`;
     }
-
-    // 6. Generate permanent public URL
-    const { data: urlData } = supabase.storage
-      .from(BUCKET_NAME)
-      .getPublicUrl(uploadData.path);
 
     return NextResponse.json({
       success: true,
-      url: urlData.publicUrl,
-      path: uploadData.path,
+      url: publicUrl,
+      path: filePath,
       name: file.name,
       size: file.size,
     });
   } catch (err) {
     console.error("[upload] Error uploading image:", err);
     return NextResponse.json(
-      { error: err.message || "Failed to upload image to Supabase Storage." },
+      { error: err.message || "Failed to upload image." },
       { status: 500 }
     );
   }

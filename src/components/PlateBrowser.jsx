@@ -39,12 +39,40 @@ import { RequestDetailsModal } from "./RequestDetailsModal";
    off rather than back where it started. */
 const NARROW = "(max-width: 767px)";
 
-export function PlateBrowser({ plates, group, categories, tabsLabel }) {
-  const [activeCategory, setActiveCategory] = useState("all");
+export function PlateBrowser({
+  plates,
+  group,
+  categories,
+  tabsLabel,
+  initialCategory,
+}) {
+  /* The shelf the link asked for, resolved before any state exists.
+
+     The home page's arcade is seven links into this browser, and without
+     this each of them arrived on "all" — the same page seven times. It is
+     a prop rather than something read off window.location in an effect:
+     the page can read the parameter during its own render, so the first
+     paint is already the right shelf, and there is no mount-time setState
+     cascading a second render past the one React just did.
+
+     Only a category this group actually stocks is honoured, so
+     /jewellery?category=bride opens on "all" rather than filtering the
+     book down to nothing. */
+  const arriving =
+    categories.find(
+      (item) => item.id.toLowerCase() === String(initialCategory).toLowerCase()
+    )?.id ?? "all";
+
+  const openingSet =
+    arriving === "all"
+      ? plates
+      : plates.filter((plate) => plate.category === arriving);
+
+  const [activeCategory, setActiveCategory] = useState(arriving);
   const [shown, setShown] = useState(PLATE_INDEX_PAGE);
   const [openId, setOpenId] = useState(null);
   const [enquiryId, setEnquiryId] = useState(null);
-  const [currentId, setCurrentId] = useState(plates[0]?.id ?? null);
+  const [currentId, setCurrentId] = useState(openingSet[0]?.id ?? null);
 
   const frameRef = useRef(null);
   const lastFocused = useRef(null);
@@ -60,7 +88,7 @@ export function PlateBrowser({ plates, group, categories, tabsLabel }) {
 
      The book is the authority on where it is. The page only speaks when it
      wants something, and stops the moment it gets it. */
-  const category = useRef("all");
+  const category = useRef(arriving);
   const pendingPlate = useRef(null);
 
   const visible = useMemo(
@@ -276,7 +304,10 @@ export function PlateBrowser({ plates, group, categories, tabsLabel }) {
             className="animate-fadeIn my-auto w-full max-w-[74rem] bg-paper outline-none"
           >
             <div className="flex items-baseline justify-between gap-6 border-b border-hairline px-5 py-4 sm:px-8">
-              <p className="stamp text-faint">
+              {/* Set in the accent, as it is on the leaf. The dialog and the
+                  book show the same record, so a label that is warm in one
+                  and grey in the other reads as two different documents. */}
+              <p className="stamp text-earth">
                 Plate {plate.id} · {plate.categoryLabel}
               </p>
               <button
@@ -310,7 +341,7 @@ export function PlateBrowser({ plates, group, categories, tabsLabel }) {
                           is a pseudo-element because a colon is punctuation,
                           not data: it should not be selected with the text
                           or read out. */}
-                      <dt className="stamp flex min-w-[9.5rem] justify-between gap-6 whitespace-nowrap text-faint after:content-[':']">
+                      <dt className="stamp flex min-w-[9.5rem] justify-between gap-6 whitespace-nowrap text-earth/85 after:content-[':']">
                         {label}
                       </dt>
                       <dd className="script figures text-ink">{value}</dd>
@@ -321,7 +352,7 @@ export function PlateBrowser({ plates, group, categories, tabsLabel }) {
                 <button
                   type="button"
                   onClick={() => setEnquiryId(plate.id)}
-                  className="mt-8 bg-earth px-7 py-3.5 text-paper transition-colors hover:bg-bark"
+                  className="mt-6 bg-earth px-5 py-2.5 text-xs sm:mt-8 sm:px-7 sm:py-3.5 sm:text-sm text-paper transition-colors hover:bg-bark"
                 >
                   Request Details
                 </button>

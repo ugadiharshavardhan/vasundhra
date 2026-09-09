@@ -37,13 +37,13 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#faf7f2",
+  themeColor: "#f1e8d7",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${jost.variable} h-full`}>
-      <body className="min-h-full">
+      <body className="min-h-full bg-paper">
         <SmoothScroll />
         <SearchModalProvider>
           <ContactModalProvider>

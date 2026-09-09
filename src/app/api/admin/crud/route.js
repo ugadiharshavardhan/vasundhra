@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getAdminSession } from "@/lib/adminAuth";
 import { BRANCHES } from "@/data/branches";
+import fs from "node:fs/promises";
+import path from "node:path";
 
 const ALLOWED_TABLES = [
   "jewellery_items",
@@ -11,6 +13,13 @@ const ALLOWED_TABLES = [
   "branches",
   "item_enquiries",
 ];
+
+const BRANCHES_STORE_FILE = path.join(
+  process.cwd(),
+  "src",
+  "data",
+  "branches-store.json"
+);
 
 function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -25,6 +34,55 @@ function getSupabaseClient() {
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+}
+
+function isBranchesMissingError(table, err) {
+  if (table !== "branches") return false;
+  const msg = (err?.message || "").toLowerCase();
+  const code = err?.code || "";
+  return (
+    code === "PGRST205" ||
+    msg.includes("branches") ||
+    msg.includes("schema cache") ||
+    msg.includes("does not exist") ||
+    msg.includes("relation")
+  );
+}
+
+async function readBranchesStore() {
+  try {
+    const raw = await fs.readFile(BRANCHES_STORE_FILE, "utf-8");
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch (err) {
+    // ignore read error and fall back to BRANCHES
+  }
+
+  return BRANCHES.map((b, i) => ({
+    id: b.id || b.city.toLowerCase(),
+    city: b.city,
+    name: b.name || `Vasundhara ${b.city} Salon`,
+    kind: b.kind || "Store",
+    address: (b.lines || []).join("\n"),
+    phone: b.phone || "+91 98490 00000",
+    email: b.email || `${b.city.toLowerCase()}@vasundharadiamondroof.com`,
+    timings: b.timings || b.hours || "10:30 AM – 8:30 PM (Mon – Sun)",
+    hours: b.hours || b.timings || "10:30 AM – 8:30 PM (Mon – Sun)",
+    image: b.image || `/branches/${b.city.toLowerCase()}.jpg`,
+    alt: b.alt || `The Vasundhara salon in ${b.city}`,
+    is_active: true,
+    sort_order: i + 1,
+  }));
+}
+
+async function writeBranchesStore(data) {
+  try {
+    await fs.writeFile(BRANCHES_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
+  } catch (err) {
+    console.error("[admin-crud] Failed to write branches store:", err);
+  }
 }
 
 // ── GET: Read records with search, filter, and pagination ──────────────
@@ -109,31 +167,38 @@ export async function GET(request) {
       limit,
     });
   } catch (err) {
-    console.error(`[admin-crud] Error reading from ${table}:`, err);
+    if (isBranchesMissingError(table, err)) {
+      let list = await readBranchesStore();
 
-    if (table === "branches") {
-      const fallback = BRANCHES.map((b, i) => ({
-        id: b.id,
-        city: b.city,
-        name: `Vasundhara ${b.city} Salon`,
-        kind: b.kind,
-        address: (b.lines || []).join("\n"),
-        phone: "+91 98490 00000",
-        email: "concierge@vasundharadiamondroof.com",
-        hours: "10:30 AM – 8:00 PM (Daily)",
-        image: b.image,
-        alt: b.alt,
-        is_active: true,
-        sort_order: i + 1,
-      }));
+      if (status && status !== "all") {
+        const isActive = status === "active";
+        list = list.filter((b) => b.is_active === isActive);
+      }
+
+      if (search) {
+        const q = search.toLowerCase();
+        list = list.filter(
+          (b) =>
+            (b.city && b.city.toLowerCase().includes(q)) ||
+            (b.name && b.name.toLowerCase().includes(q)) ||
+            (b.address && b.address.toLowerCase().includes(q)) ||
+            (b.phone && b.phone.toLowerCase().includes(q))
+        );
+      }
+
+      list.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+      const total = list.length;
+      const paginated = list.slice(from, to + 1);
+
       return NextResponse.json({
-        data: fallback,
-        count: fallback.length,
-        page: 1,
+        data: paginated,
+        count: total,
+        page,
         limit,
       });
     }
 
+    console.error(`[admin-crud] Error reading from ${table}:`, err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
@@ -159,7 +224,7 @@ export async function POST(request) {
 
     // Clean up empty strings or cast numbers where appropriate
     const payload = { ...record };
-    delete payload.id; // allow DB to gen_random_uuid()
+    delete payload.id; // allow DB to gen_random_uuid() or fallback store to generate
     delete payload.created_at;
     delete payload.updated_at;
 
@@ -177,11 +242,33 @@ export async function POST(request) {
     }
 
     const db = getSupabaseClient();
-    const { data, error } = await db.from(table).insert(payload).select().single();
+    try {
+      const { data, error } = await db.from(table).insert(payload).select().single();
+      if (error) throw error;
+      return NextResponse.json({ success: true, data });
+    } catch (insertErr) {
+      if (isBranchesMissingError(table, insertErr)) {
+        const list = await readBranchesStore();
+        const genId =
+          (payload.city || "branch")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "") || `branch-${Date.now()}`;
 
-    if (error) throw error;
+        const newRecord = {
+          id: genId,
+          ...payload,
+          sort_order: payload.sort_order ?? list.length + 1,
+          is_active: payload.is_active !== undefined ? payload.is_active : true,
+          created_at: new Date().toISOString(),
+        };
 
-    return NextResponse.json({ success: true, data });
+        list.push(newRecord);
+        await writeBranchesStore(list);
+        return NextResponse.json({ success: true, data: newRecord });
+      }
+      throw insertErr;
+    }
   } catch (err) {
     console.error("[admin-crud] Insert error:", err);
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -226,16 +313,48 @@ export async function PUT(request) {
     }
 
     const db = getSupabaseClient();
-    const { data, error } = await db
-      .from(table)
-      .update(payload)
-      .eq("id", id)
-      .select()
-      .single();
+    try {
+      const { data, error } = await db
+        .from(table)
+        .update(payload)
+        .eq("id", id)
+        .select()
+        .single();
 
-    if (error) throw error;
+      if (error) throw error;
+      return NextResponse.json({ success: true, data });
+    } catch (updateErr) {
+      if (isBranchesMissingError(table, updateErr)) {
+        const list = await readBranchesStore();
+        const strId = String(id).toLowerCase();
+        const idx = list.findIndex(
+          (b) =>
+            String(b.id || "").toLowerCase() === strId ||
+            String(b.city || "").toLowerCase() === strId
+        );
 
-    return NextResponse.json({ success: true, data });
+        let updatedRecord;
+        if (idx !== -1) {
+          list[idx] = {
+            ...list[idx],
+            ...payload,
+            updated_at: new Date().toISOString(),
+          };
+          updatedRecord = list[idx];
+        } else {
+          updatedRecord = {
+            id,
+            ...payload,
+            updated_at: new Date().toISOString(),
+          };
+          list.push(updatedRecord);
+        }
+
+        await writeBranchesStore(list);
+        return NextResponse.json({ success: true, data: updatedRecord });
+      }
+      throw updateErr;
+    }
   } catch (err) {
     console.error("[admin-crud] Update error:", err);
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -273,11 +392,24 @@ export async function DELETE(request) {
     }
 
     const db = getSupabaseClient();
-    const { error } = await db.from(table).delete().eq("id", id);
-
-    if (error) throw error;
-
-    return NextResponse.json({ success: true, id });
+    try {
+      const { error } = await db.from(table).delete().eq("id", id);
+      if (error) throw error;
+      return NextResponse.json({ success: true, id });
+    } catch (deleteErr) {
+      if (isBranchesMissingError(table, deleteErr)) {
+        let list = await readBranchesStore();
+        const strId = String(id).toLowerCase();
+        list = list.filter(
+          (b) =>
+            String(b.id || "").toLowerCase() !== strId &&
+            String(b.city || "").toLowerCase() !== strId
+        );
+        await writeBranchesStore(list);
+        return NextResponse.json({ success: true, id });
+      }
+      throw deleteErr;
+    }
   } catch (err) {
     console.error("[admin-crud] Delete error:", err);
     return NextResponse.json({ error: err.message }, { status: 500 });

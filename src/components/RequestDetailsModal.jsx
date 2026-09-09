@@ -262,7 +262,7 @@ export function RequestDetailsModal({ plate, onClose }) {
             <button
               type="submit"
               disabled={submitting}
-              className="bg-earth px-7 py-3.5 text-paper transition-colors hover:bg-bark disabled:opacity-60"
+              className="bg-earth px-5 py-2.5 text-xs sm:px-7 sm:py-3.5 sm:text-sm text-paper transition-colors hover:bg-bark disabled:opacity-60"
             >
               {submitting ? "Sending…" : "Request Details"}
             </button>
