@@ -59,7 +59,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [inHero, setInHero] = useState(pathname === "/");
+  const [inHero, setInHero] = useState(true);
   const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
 
@@ -67,13 +67,22 @@ export function SiteHeader() {
     let accumulatedUp = 0;
 
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      const heroEl = document.getElementById("top");
-      const heroBottom = heroEl
-        ? heroEl.getBoundingClientRect().bottom
-        : (window.innerHeight || 800) - 80;
-      const isOverHero = pathname === "/" && heroBottom > 80;
-      setInHero(isOverHero);
+      const currentScrollY = window.scrollY || 0;
+
+      // Determine if we are still over the hero section
+      if (pathname === "/") {
+        if (currentScrollY <= 10) {
+          setInHero(true);
+        } else {
+          const heroEl = document.getElementById("top");
+          const heroBottom = heroEl
+            ? heroEl.getBoundingClientRect().bottom
+            : ((window.innerHeight || 800) - currentScrollY);
+          setInHero(heroBottom > 60);
+        }
+      } else {
+        setInHero(false);
+      }
 
       if (currentScrollY <= 10) {
         setScrolled(false);
@@ -109,21 +118,33 @@ export function SiteHeader() {
 
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, [open, pathname]);
 
-  /* A new route arrives with the header showing and the drawer shut. */
-  const [renderedPath, setRenderedPath] = useState(pathname);
-  if (pathname !== renderedPath) {
-    setRenderedPath(pathname);
-    setVisible(true);
-    setOpen(false);
-    setInHero(pathname === "/");
-  }
-
-  // The scroll baseline is a ref, so it belongs after paint rather than during.
+  /* Reset header state cleanly on route transitions without frame glitches */
   useEffect(() => {
-    lastScrollY.current = window.scrollY;
+    const scrollY = typeof window !== "undefined" ? window.scrollY || 0 : 0;
+    lastScrollY.current = scrollY;
+    setOpen(false);
+    setVisible(true);
+    setScrolled(scrollY > 10);
+    if (pathname === "/") {
+      if (scrollY <= 10) {
+        setInHero(true);
+      } else {
+        const heroEl = document.getElementById("top");
+        const heroBottom = heroEl
+          ? heroEl.getBoundingClientRect().bottom
+          : ((window.innerHeight || 800) - scrollY);
+        setInHero(heroBottom > 60);
+      }
+    } else {
+      setInHero(false);
+    }
   }, [pathname]);
 
   // Escape is the expected way out of an open menu.
@@ -134,7 +155,16 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const isHero = pathname === "/" && inHero && !open;
+  // Hero mode: home page has a dark video hero section requiring white typography
+  const isHero =
+    pathname === "/" &&
+    !open &&
+    (inHero || (typeof window !== "undefined" && (window.scrollY || 0) <= 10));
+
+  // Transparent header: over home hero or at top of Our Story hero
+  const isTransparent =
+    !open &&
+    (isHero || (pathname === "/our-story" && !scrolled));
 
   if (pathname?.startsWith("/admin")) return null;
 
@@ -146,7 +176,7 @@ export function SiteHeader() {
           "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, border-color 0.3s ease",
       }}
       className={`fixed inset-x-0 top-0 z-50 ${visible ? "" : "pointer-events-none"} ${
-        isHero
+        isTransparent
           ? "bg-transparent border-b border-transparent shadow-none"
           : `bg-paper ${
               scrolled || open
