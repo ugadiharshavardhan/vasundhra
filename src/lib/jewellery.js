@@ -33,6 +33,11 @@ const WEB = "/photos/web";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+/* The tag /api/admin/crud expires when the dashboard saves a piece in either
+   table, so the change is in the book at the next visit, not when the hour
+   runs out. */
+export const JEWELLERY_TAG = "jewellery";
+
 const COLUMNS =
   "code, plate_no, category, title, alt, image, metal_type, gold_quality, " +
   "gross_weight_g, net_weight_g, stones, price_inr, sort_order";
@@ -119,7 +124,8 @@ function warnOnce(reason) {
 
    Next caches this for an hour: a catalogue changes when someone edits a row
    in the dashboard, not between two requests, and an uncached read would put
-   two round trips in front of every visitor to the Jewellery page. */
+   two round trips in front of every visitor to the Jewellery page. The edit
+   itself expires JEWELLERY_TAG, so it does not wait out the hour. */
 export async function getPlates() {
   if (!url || !anonKey) {
     warnOnce("Supabase is not configured");
@@ -129,7 +135,8 @@ export async function getPlates() {
   const db = createClient(url, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: {
-      fetch: (input, init) => fetch(input, { ...init, next: { revalidate: 3600 } }),
+      fetch: (input, init) =>
+        fetch(input, { ...init, next: { revalidate: 3600, tags: [JEWELLERY_TAG] } }),
     },
   });
 

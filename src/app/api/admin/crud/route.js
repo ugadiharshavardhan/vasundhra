@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { getAdminSession } from "@/lib/adminAuth";
 import { BRANCHES } from "@/data/branches";
 import { ACHIEVEMENTS } from "@/data/achievements";
+import { ACHIEVEMENTS_TAG } from "@/lib/achievements";
+import { BRANCHES_TAG } from "@/lib/branches";
+import { FOUNDERS_TAG } from "@/lib/founders";
+import { JEWELLERY_TAG } from "@/lib/jewellery";
+import { NEWS_TAG } from "@/lib/news";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -27,6 +33,24 @@ const CUSTOMER_SUBMITTED = {
   item_enquiries: ["status"],
   private_viewings: ["status"],
 };
+
+/* The cache tag each table's public read carries. The site caches those
+   reads for up to an hour, so every save expires its table's tag and the
+   next visit reads the new row — a replaced photograph shows at once, not
+   an hour later. Enquiries and bookings are never shown publicly. */
+const PUBLIC_TAGS = {
+  jewellery_items: JEWELLERY_TAG,
+  wedding_jewellery_items: JEWELLERY_TAG,
+  news: NEWS_TAG,
+  founders: FOUNDERS_TAG,
+  branches: BRANCHES_TAG,
+  achievements: ACHIEVEMENTS_TAG,
+};
+
+function refreshPublicSite(table) {
+  const tag = PUBLIC_TAGS[table];
+  if (tag) revalidateTag(tag, { expire: 0 });
+}
 
 const BRANCHES_STORE_FILE = path.join(
   process.cwd(),
@@ -57,17 +81,17 @@ function getSupabaseClient() {
   });
 }
 
+/* True only when the table itself is not there: PostgREST's PGRST205, or
+   Postgres's 42P01. Any other error is a real table refusing a real write —
+   a missing column, a null in a required field — and has to reach the
+   dashboard. Treating those as "missing" wrote the save to a local file the
+   site never reads and reported success. */
+function isMissingTable(err) {
+  return err?.code === "PGRST205" || err?.code === "42P01";
+}
+
 function isBranchesMissingError(table, err) {
-  if (table !== "branches") return false;
-  const msg = (err?.message || "").toLowerCase();
-  const code = err?.code || "";
-  return (
-    code === "PGRST205" ||
-    msg.includes("branches") ||
-    msg.includes("schema cache") ||
-    msg.includes("does not exist") ||
-    msg.includes("relation")
-  );
+  return table === "branches" && isMissingTable(err);
 }
 
 async function readBranchesStore() {
@@ -98,17 +122,14 @@ async function readBranchesStore() {
   }));
 }
 
+/* A failed write throws, so the dashboard is told the save did not happen
+   rather than shown "Record updated" over an unchanged record. */
 async function writeBranchesStore(data) {
-  try {
-    await fs.writeFile(BRANCHES_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
-  } catch (err) {
-    console.error("[admin-crud] Failed to write branches store:", err);
-  }
+  await fs.writeFile(BRANCHES_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
 }
 
 function isAchievementsMissingError(table, err) {
-  if (table !== "achievements") return false;
-  return true;
+  return table === "achievements" && isMissingTable(err);
 }
 
 async function readAchievementsStore() {
@@ -136,11 +157,7 @@ async function readAchievementsStore() {
 }
 
 async function writeAchievementsStore(data) {
-  try {
-    await fs.writeFile(ACHIEVEMENTS_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
-  } catch (err) {
-    console.error("[admin-crud] Failed to write achievements store:", err);
-  }
+  await fs.writeFile(ACHIEVEMENTS_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
 }
 
 // ── GET: Read records with search, filter, and pagination ──────────────
@@ -338,6 +355,7 @@ export async function POST(request) {
     try {
       const { data, error } = await db.from(table).insert(payload).select().single();
       if (error) throw error;
+      refreshPublicSite(table);
       return NextResponse.json({ success: true, data });
     } catch (insertErr) {
       if (isBranchesMissingError(table, insertErr)) {
@@ -358,6 +376,7 @@ export async function POST(request) {
 
         list.push(newRecord);
         await writeBranchesStore(list);
+        refreshPublicSite(table);
         return NextResponse.json({ success: true, data: newRecord });
       }
 
@@ -375,6 +394,7 @@ export async function POST(request) {
 
         list.push(newRecord);
         await writeAchievementsStore(list);
+        refreshPublicSite(table);
         return NextResponse.json({ success: true, data: newRecord });
       }
       throw insertErr;
@@ -445,6 +465,7 @@ export async function PUT(request) {
         .single();
 
       if (error) throw error;
+      refreshPublicSite(table);
       return NextResponse.json({ success: true, data });
     } catch (updateErr) {
       if (isBranchesMissingError(table, updateErr)) {
@@ -474,6 +495,7 @@ export async function PUT(request) {
         }
 
         await writeBranchesStore(list);
+        refreshPublicSite(table);
         return NextResponse.json({ success: true, data: updatedRecord });
       }
 
@@ -502,6 +524,7 @@ export async function PUT(request) {
         }
 
         await writeAchievementsStore(list);
+        refreshPublicSite(table);
         return NextResponse.json({ success: true, data: updatedRecord });
       }
       throw updateErr;
@@ -546,6 +569,7 @@ export async function DELETE(request) {
     try {
       const { error } = await db.from(table).delete().eq("id", id);
       if (error) throw error;
+      refreshPublicSite(table);
       return NextResponse.json({ success: true, id });
     } catch (deleteErr) {
       if (isBranchesMissingError(table, deleteErr)) {
@@ -557,6 +581,7 @@ export async function DELETE(request) {
             String(b.city || "").toLowerCase() !== strId
         );
         await writeBranchesStore(list);
+        refreshPublicSite(table);
         return NextResponse.json({ success: true, id });
       }
 
@@ -565,6 +590,7 @@ export async function DELETE(request) {
         const strId = String(id).toLowerCase();
         list = list.filter((a) => String(a.id || "").toLowerCase() !== strId);
         await writeAchievementsStore(list);
+        refreshPublicSite(table);
         return NextResponse.json({ success: true, id });
       }
       throw deleteErr;

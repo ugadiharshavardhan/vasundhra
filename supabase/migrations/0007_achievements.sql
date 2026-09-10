@@ -39,42 +39,42 @@ begin
   end if;
 end $$;
 
--- Seed the 4 foundational achievements
+-- Seed the house's four honours, from its brochure, in the order earned
 insert into public.achievements (title, subtitle, highlight, description, image, sort_order, is_active)
 values
   (
-    'Three Decades of Haute Joaillerie',
-    'Artisanal Legacy & Heritage',
-    '30+ Years',
-    'Over thirty years of continuous mastery in crafting bespoke syndicate polki, solitaire diamond creations, and heirloom South Indian bridal jewellery.',
-    '/photos/web/full/VD_12.03.25_96696.webp',
+    'First Woman Entrepreneur in the South of India to initiate a Jewellery Business',
+    'A Pioneering First',
+    '1997',
+    'A step of courage in the formerly male-dominated industry, Ms. Vasundhara Kasaraneni has become a beacon to many aspirational entrepreneurs since her initiation.',
+    '/Vasundhara4977.webp',
     1,
     true
   ),
   (
-    'Excellence in Heritage Jewellery Design',
-    'Industry Acclaim & Innovation',
-    'National Award',
-    'Honoured at the National Jewellery Awards for architectural design innovation and timeless preservation of traditional closed-setting Jadau craftsmanship.',
-    '/photos/web/full/VD_12.03.25_96762.webp',
+    'The Woman Entrepreneur of the Year Title',
+    'Industry Recognition',
+    '2016',
+    'A special jury recognition powered by Telangana & AP Retail Jewellers Association.',
+    '/photos/Vasundhara1544 1 1.jpg',
     2,
     true
   ),
   (
-    'Trusted by Generations of Brides',
-    'Generational Trust & Lineage',
-    '50,000+ Patrons',
-    'Proudly adorning royal lineages, distinguished families, and over fifty thousand celebratory moments across South India and the global diaspora.',
-    '/photos/web/full/VD_12.03.25_96819.webp',
+    'Best Designer Jewellery Award',
+    'Design Excellence',
+    '2019',
+    'A prestigious recognition earned from the Merit Awards and Market Research.',
+    '/photos/web/full/VD_12.03.25_97267.webp',
     3,
     true
   ),
   (
-    'Ethically Sourced & Certified Solitaires',
-    'Integrity & Kimberley Compliance',
-    '100% Certified',
-    'Every solitaire diamond and uncut syndicate polki gem is ethically sourced, conflict-free compliant, and certified by premier international gemological laboratories.',
-    '/photos/web/full/VD_12.03.25_96842.webp',
+    'India''s Coolest Store Award',
+    'Store Experience',
+    '2022',
+    'Backed by the renowned HRD, Antwerp and the Couture Show 2022.',
+    '/branches/hyderabad.jpg',
     4,
     true
   )

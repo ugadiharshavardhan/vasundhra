@@ -4,6 +4,10 @@ import { NEWS_ENTRIES } from "@/data/news";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+/* The tag /api/admin/crud expires when the dashboard saves a dispatch, so
+   the change is on the site at the next visit, not when the cache runs out. */
+export const NEWS_TAG = "news";
+
 /* Newest dispatch first, by the date the dashboard sets on each article.
    sort_order only breaks a tie between two dispatches of the same day. */
 const byNewest = (a, b) =>
@@ -22,7 +26,7 @@ export async function getNews() {
       auth: { persistSession: false, autoRefreshToken: false },
       global: {
         fetch: (input, init) =>
-          fetch(input, { ...init, next: { revalidate: 1800 } }),
+          fetch(input, { ...init, next: { revalidate: 1800, tags: [NEWS_TAG] } }),
       },
     });
 

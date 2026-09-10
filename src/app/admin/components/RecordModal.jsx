@@ -34,11 +34,22 @@ export function RecordModal({
   const [formData, setFormData] = useState({});
   const [error, setError] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadName, setUploadName] = useState("");
   const [uploadError, setUploadError] = useState(null);
   const [dragActive, setDragActive] = useState(false);
+  /* Which photograph the preview has finished drawing, or failed to. Until
+     it matches the current one, the preview shows it is still loading. */
+  const [previewStatus, setPreviewStatus] = useState({ src: null, state: "loading" });
   const fileInputRef = useRef(null);
+  /* Bumped by every upload and every change of record. An upload that comes
+     back after a newer one, or after the dialog moved to another record, is
+     dropped instead of writing its photograph into the wrong form. */
+  const uploadSeq = useRef(0);
 
   useEffect(() => {
+    uploadSeq.current += 1;
+    setIsUploading(false);
+    setUploadName("");
     if (record) {
       setFormData({ ...record });
     } else {
@@ -103,8 +114,8 @@ export function RecordModal({
       } else if (table === "achievements") {
         setFormData({
           title: "",
-          subtitle: "Artisanal Legacy & Heritage",
-          highlight: "30+ Years",
+          subtitle: "",
+          highlight: String(new Date().getFullYear()),
           description: "",
           image: "",
           is_active: true,
@@ -157,7 +168,9 @@ export function RecordModal({
       return;
     }
 
+    const seq = ++uploadSeq.current;
     setIsUploading(true);
+    setUploadName(file.name);
     setUploadError(null);
 
     try {
@@ -169,7 +182,9 @@ export function RecordModal({
         body: data,
       });
 
-      const json = await res.json();
+      // A proxy's error page is not JSON; say the upload failed, not "Unexpected token".
+      const json = await res.json().catch(() => ({}));
+      if (seq !== uploadSeq.current) return;
       if (!res.ok || json.error) {
         throw new Error(json.error || "Failed to upload image to Supabase Storage");
       }
@@ -177,9 +192,10 @@ export function RecordModal({
       // Store the Supabase Storage public CDN URL into record
       handleChange("image", json.url);
     } catch (err) {
+      if (seq !== uploadSeq.current) return;
       setUploadError(err.message || "Upload failed");
     } finally {
-      setIsUploading(false);
+      if (seq === uploadSeq.current) setIsUploading(false);
     }
   };
 
@@ -258,6 +274,13 @@ export function RecordModal({
   const isEditing = Boolean(record?.id);
   const isSupabaseImage = formData.image?.includes("supabase.co/storage");
 
+  /* The preview stays under a spinner from the moment a file is chosen until
+     the new photograph has actually drawn — the upload takes a moment, and
+     the hosted copy, often a 2 MB original, takes another to arrive. */
+  const previewSrc = resolveImageUrl(formData.image);
+  const previewState = previewStatus.src === previewSrc ? previewStatus.state : "loading";
+  const previewBusy = isUploading || previewState === "loading";
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/85 backdrop-blur-md p-4 sm:p-6">
       <div className="relative w-full max-w-2xl rounded-2xl border border-[#262c36] bg-[#13161c] p-6 shadow-2xl sm:p-8 text-neutral-200 animate-fadeIn">
@@ -319,34 +342,70 @@ export function RecordModal({
               {formData.image ? (
                 <div className="flex items-center gap-4 rounded-xl border border-[#2b323e] bg-[#1a1f28] p-3.5">
                   <div className="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-xl border border-[#2f3645] bg-[#141720] shadow-md">
+                    {/* Keyed on the address, so a replaced photograph gets a
+                        fresh element and its own load event. */}
                     <Image
-                      src={resolveImageUrl(formData.image)}
+                      key={previewSrc}
+                      src={previewSrc}
                       alt="Uploaded image"
                       fill
-                      className="object-cover"
+                      className={`object-cover transition-opacity duration-300 ${
+                        previewBusy ? "opacity-40" : "opacity-100"
+                      }`}
                       unoptimized
+                      onLoad={() => setPreviewStatus({ src: previewSrc, state: "loaded" })}
+                      onError={() => setPreviewStatus({ src: previewSrc, state: "error" })}
                     />
+                    {previewBusy && (
+                      <div
+                        role="status"
+                        className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/55"
+                      >
+                        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#9a6a3e] border-t-transparent" />
+                        <span className="text-[0.6rem] uppercase tracking-wider text-[#e3bb93]">
+                          {isUploading ? "Uploading" : "Loading"}
+                        </span>
+                      </div>
+                    )}
+                    {!previewBusy && previewState === "error" && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/70 p-1.5 text-center text-[0.6rem] leading-tight text-red-300">
+                        Could not load this photograph
+                      </div>
+                    )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white truncate">
-                      {formData.image.split("/").pop()}
-                    </p>
-                    <p className="mt-0.5 text-xs text-neutral-400 truncate">
-                      {formData.image}
-                    </p>
+                    {isUploading ? (
+                      <>
+                        <p className="text-sm font-medium text-[#e3bb93] truncate">
+                          Uploading new photograph…
+                        </p>
+                        <p className="mt-0.5 text-xs text-neutral-400 truncate">{uploadName}</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-sm font-medium text-white truncate">
+                          {formData.image.split("/").pop()}
+                        </p>
+                        <p className="mt-0.5 text-xs text-neutral-400 truncate">
+                          {previewState === "loading" ? "Loading preview…" : formData.image}
+                        </p>
+                      </>
+                    )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
+                      disabled={isUploading}
                       onClick={() => fileInputRef.current?.click()}
-                      className="rounded border border-[#333a47] bg-[#222733] px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white transition-colors"
+                      className="rounded border border-[#333a47] bg-[#222733] px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white transition-colors disabled:pointer-events-none disabled:opacity-40"
                     >
                       Replace
                     </button>
                     <button
                       type="button"
+                      disabled={isUploading}
                       onClick={() => handleChange("image", "")}
-                      className="rounded border border-red-900/40 bg-red-950/30 px-2.5 py-1.5 text-xs text-red-400 hover:text-red-200 transition-colors"
+                      className="rounded border border-red-900/40 bg-red-950/30 px-2.5 py-1.5 text-xs text-red-400 hover:text-red-200 transition-colors disabled:pointer-events-none disabled:opacity-40"
                     >
                       Remove
                     </button>
@@ -358,7 +417,9 @@ export function RecordModal({
                   onDragLeave={handleDrag}
                   onDragOver={handleDrag}
                   onDrop={handleDrop}
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={() => {
+                    if (!isUploading) fileInputRef.current?.click();
+                  }}
                   className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-all ${
                     dragActive
                       ? "border-[#9a6a3e] bg-[#9a6a3e]/10"
@@ -366,11 +427,12 @@ export function RecordModal({
                   }`}
                 >
                   {isUploading ? (
-                    <div className="flex flex-col items-center gap-2">
+                    <div role="status" className="flex flex-col items-center gap-2">
                       <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#9a6a3e] border-t-transparent" />
                       <p className="text-xs text-[#e3bb93]">
                         Uploading directly to Supabase Storage...
                       </p>
+                      <p className="max-w-full truncate text-[0.68rem] text-neutral-400">{uploadName}</p>
                     </div>
                   ) : (
                     <>
@@ -393,9 +455,10 @@ export function RecordModal({
                 type="file"
                 accept="image/*"
                 onChange={(e) => {
-                  if (e.target.files && e.target.files[0]) {
-                    handleFileUpload(e.target.files[0]);
-                  }
+                  const file = e.target.files?.[0];
+                  // Cleared, so choosing the same file again still fires a change.
+                  e.target.value = "";
+                  if (file) handleFileUpload(file);
                 }}
                 className="hidden"
               />
@@ -839,7 +902,7 @@ export function RecordModal({
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Three Decades of Haute Joaillerie"
+                  placeholder="e.g. Best Designer Jewellery Award"
                   value={formData.title || ""}
                   onChange={(e) => handleChange("title", e.target.value)}
                   className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
@@ -854,7 +917,7 @@ export function RecordModal({
                   <input
                     type="text"
                     required
-                    placeholder="e.g. 30+ Years, National Award, 50,000+ Patrons"
+                    placeholder="e.g. 2019 — the year, shown as the card's badge"
                     value={formData.highlight || ""}
                     onChange={(e) => handleChange("highlight", e.target.value)}
                     className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
@@ -867,7 +930,7 @@ export function RecordModal({
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Artisanal Legacy & Heritage"
+                    placeholder="e.g. Design Excellence"
                     value={formData.subtitle || ""}
                     onChange={(e) => handleChange("subtitle", e.target.value)}
                     className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
@@ -1147,7 +1210,13 @@ export function RecordModal({
                 disabled={isSaving || isUploading}
                 className="rounded-lg bg-[#9a6a3e] px-5 py-2 text-sm font-medium text-white hover:bg-[#855931] disabled:opacity-50 transition-colors shadow-md"
               >
-                {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Create Record"}
+                {isSaving
+                  ? "Saving..."
+                  : isUploading
+                    ? "Uploading image…"
+                    : isEditing
+                      ? "Save Changes"
+                      : "Create Record"}
               </button>
             )}
           </div>

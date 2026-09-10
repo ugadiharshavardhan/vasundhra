@@ -5,6 +5,11 @@ import branchesStore from "@/data/branches-store.json";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+/* The tag /api/admin/crud expires when the dashboard saves a branch, so a
+   new photograph or address is on the site at the next visit, not when the
+   cache runs out. */
+export const BRANCHES_TAG = "branches";
+
 function formatBranch(b) {
   const addressLines = b.lines
     ? b.lines
@@ -46,7 +51,13 @@ export async function getBranches() {
   if (!url || !anonKey) return fallback;
 
   try {
-    const supabase = createClient(url, anonKey);
+    const supabase = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) =>
+          fetch(input, { ...init, next: { revalidate: 3600, tags: [BRANCHES_TAG] } }),
+      },
+    });
     const { data, error } = await supabase
       .from("branches")
       .select("*")

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Lockup } from "@/components/Logo";
@@ -193,8 +193,15 @@ export function AdminDashboard({ user }) {
   const isSettings = activeTable === SETTINGS.id;
   const [loggingOut, setLoggingOut] = useState(false);
 
+  /* Only the latest request may fill the table. Switching sections while
+     the previous section's fetch was still out let its rows land under the
+     new heading, and opening one of them gave the new section's form with
+     every field blank — a save that could never go through. */
+  const fetchSeq = useRef(0);
+
   // Fetch Table Data
   const fetchData = useCallback(async () => {
+    const seq = ++fetchSeq.current;
     // Site Settings loads its own row; it is not one of the crud tables.
     if (activeTable === SETTINGS.id) return;
     setLoading(true);
@@ -213,14 +220,16 @@ export function AdminDashboard({ user }) {
         return;
       }
       const json = await res.json();
+      if (seq !== fetchSeq.current) return;
       if (json.error) throw new Error(json.error);
 
       setData(json.data || []);
       setTotalCount(json.count || 0);
     } catch (err) {
+      if (seq !== fetchSeq.current) return;
       showToast(err.message || "Failed to load records", "error");
     } finally {
-      setLoading(false);
+      if (seq === fetchSeq.current) setLoading(false);
     }
   }, [activeTable, search, categoryFilter, statusFilter, router]);
 
@@ -331,6 +340,12 @@ export function AdminDashboard({ user }) {
   };
 
   const selectSection = (id) => {
+    if (id !== activeTable) {
+      // The rows on screen belong to the section being left.
+      setData([]);
+      setTotalCount(0);
+      setLoading(true);
+    }
     setActiveTable(id);
     setSearch("");
     setCategoryFilter("all");

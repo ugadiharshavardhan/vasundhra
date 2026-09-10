@@ -276,8 +276,13 @@ function PhotoField({
 }) {
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
+  /* Which photograph the preview has finished drawing. The spinner stays
+     until it is the one now shown: an upload returns before the new copy
+     has arrived, and the frame would otherwise sit blank meanwhile. */
+  const [drawn, setDrawn] = useState(null);
   const shown = value || fallback;
   const isOriginal = !value || value === fallback;
+  const busy = uploading || Boolean(shown && drawn !== shown);
 
   const upload = async (file) => {
     if (!file) return;
@@ -295,7 +300,7 @@ function PhotoField({
       const body = new FormData();
       body.append("file", file);
       const res = await fetch("/api/admin/upload", { method: "POST", body });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) throw new Error(json.error || "Upload failed");
       onChange(json.url);
     } catch (err) {
@@ -316,18 +321,22 @@ function PhotoField({
       <div className="relative mt-3 aspect-[3/2] w-full overflow-hidden rounded-md border border-neutral-800 bg-neutral-900">
         {shown && (
           <Image
+            key={shown}
             src={shown}
             alt={alt || fallbackAlt || label}
             fill
             sizes="(min-width: 768px) 26rem, 90vw"
             className="object-cover"
             unoptimized={shown.startsWith("http")}
+            onLoad={() => setDrawn(shown)}
+            // A broken address is not left spinning forever.
+            onError={() => setDrawn(shown)}
           />
         )}
-        {uploading && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/70">
+        {busy && (
+          <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/70">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#9a6a3e] border-t-transparent" />
-            <p className="text-xs text-[#e3bb93]">Uploading…</p>
+            <p className="text-xs text-[#e3bb93]">{uploading ? "Uploading…" : "Loading photograph…"}</p>
           </div>
         )}
         <span className="absolute left-2 top-2 rounded-full border border-white/10 bg-black/60 px-2 py-0.5 text-[0.62rem] text-neutral-200">
