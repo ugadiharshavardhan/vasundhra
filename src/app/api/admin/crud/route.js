@@ -12,7 +12,19 @@ const ALLOWED_TABLES = [
   "founders",
   "branches",
   "item_enquiries",
+  "private_viewings",
 ];
+
+/* Tables that are worked as a queue — newest first, filtered by `status`. */
+const LEAD_TABLES = ["item_enquiries", "private_viewings"];
+
+/* Tables whose rows are written by customers, and the columns the admin may
+   still change on them. The admin works an enquiry — moves its status from
+   new to contacted to closed — but does not rewrite what the customer said. */
+const CUSTOMER_SUBMITTED = {
+  item_enquiries: ["status"],
+  private_viewings: ["status"],
+};
 
 const BRANCHES_STORE_FILE = path.join(
   process.cwd(),
@@ -115,7 +127,7 @@ export async function GET(request) {
     let query = db.from(table).select("*", { count: "exact" });
 
     // Apply table-specific sort orders
-    if (table === "item_enquiries") {
+    if (LEAD_TABLES.includes(table)) {
       query = query.order("created_at", { ascending: false });
     } else if (table === "news") {
       query = query.order("date", { ascending: false });
@@ -130,7 +142,7 @@ export async function GET(request) {
 
     // Status filter
     if (status && status !== "all") {
-      if (table === "item_enquiries") {
+      if (LEAD_TABLES.includes(table)) {
         query = query.eq("status", status);
       } else if (table === "news") {
         query = query.eq("published", status === "published");
@@ -151,6 +163,8 @@ export async function GET(request) {
         query = query.or(`city.ilike.%${search}%,name.ilike.%${search}%,address.ilike.%${search}%,phone.ilike.%${search}%`);
       } else if (table === "item_enquiries") {
         query = query.or(`name.ilike.%${search}%,item_code.ilike.%${search}%,phone.ilike.%${search}%,email.ilike.%${search}%`);
+      } else if (table === "private_viewings") {
+        query = query.or(`name.ilike.%${search}%,phone.ilike.%${search}%,reference.ilike.%${search}%,branch_city.ilike.%${search}%,viewing_type.ilike.%${search}%`);
       }
     }
 
@@ -298,6 +312,19 @@ export async function PUT(request) {
     delete payload.id;
     delete payload.created_at;
     delete payload.updated_at;
+
+    /* Refused rather than quietly dropped, so a form that tries it is told
+       why nothing changed. */
+    const editable = CUSTOMER_SUBMITTED[table];
+    if (editable) {
+      const blocked = Object.keys(payload).filter((key) => !editable.includes(key));
+      if (blocked.length) {
+        return NextResponse.json(
+          { error: "This record was submitted by a customer and can't be edited. Only its status can change." },
+          { status: 403 }
+        );
+      }
+    }
 
     if (payload.gross_weight_g !== undefined) {
       payload.gross_weight_g = payload.gross_weight_g === "" ? null : parseFloat(payload.gross_weight_g);

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getSiteSettings } from "@/lib/siteSettings";
 
 import { ARCH } from "./CollectionArches";
 
@@ -85,7 +86,9 @@ function Floret({ className = "" }) {
   );
 }
 
-export function House() {
+export async function House() {
+  const settings = await getSiteSettings();
+
   return (
     <section
       id="our-story"
@@ -136,18 +139,16 @@ export function House() {
             <span className="italic text-earth">Story</span>
           </h2>
 
-          <p className="prose-line mt-4 max-w-[46ch] text-sm text-soft sm:mt-5">
+          {/* Two lines and no more, as every description on the site is.
+              "unset and set again" was a link to the jewellery once; clamped,
+              it would sit hidden past the second line and still take a tab
+              stop, so it is plain text now. The navigation goes there. */}
+          <p className="prose-line mt-4 line-clamp-2 max-w-[46ch] text-sm text-soft sm:mt-5">
             The house takes its subjects from the places jewellery has always
             come from in India — the temple, the court, the village workshop.
-            Stones are set so they can be{" "}
-            <Link
-              href="/jewellery"
-              className="underline decoration-hairline underline-offset-4 transition-colors hover:decoration-earth"
-            >
-              unset and set again
-            </Link>
-            . Mounts are finished on the side no one sees. Nothing is glued, and
-            nothing is built to be worn only once.
+            Stones are set so they can be unset and set again. Mounts are
+            finished on the side no one sees. Nothing is glued, and nothing is
+            built to be worn only once.
           </p>
 
           <Link
@@ -225,8 +226,8 @@ export function House() {
               style={{ clipPath: `url(#${ARCH_CLIP})` }}
             >
               <Image
-                src="/photos/Vasundhara1544 1 1.jpg"
-                alt="Vasundhara royal heirloom diamond craftsmanship"
+                src={settings.veena_photo || "/photos/Vasundhara1544 1 1.jpg"}
+                alt={settings.veena_photo_alt || "Vasundhara royal heirloom diamond craftsmanship"}
                 fill
                 sizes="(min-width: 1024px) 28vw, 80vw"
                 className="object-cover object-center"

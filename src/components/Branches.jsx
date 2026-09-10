@@ -210,7 +210,7 @@ export function Branches({
       {/* Address & Timings with smooth fade */}
       <div
         key={branch.id}
-        className={`text-center font-sans font-normal leading-[1.55] transition-opacity duration-500 animate-fadeIn ${
+        className={`text-center leading-[1.55] transition-opacity duration-500 animate-fadeIn ${
           isMobile
             ? "mt-2.5 text-[0.82rem] text-slate-600 space-y-0.5"
             : "mt-4 sm:mt-5 text-[0.9rem] sm:text-[0.95rem] text-slate-600 space-y-1"
@@ -249,7 +249,7 @@ export function Branches({
         {!hideBooking && (
           <Link
             href={`/private-viewing?branch=${branch.id}`}
-            className="mt-3 sm:mt-4 text-[0.7rem] sm:text-xs tracking-wider text-earth hover:text-bark underline underline-offset-4 transition-colors font-sans"
+            className="mt-3 sm:mt-4 text-[0.7rem] sm:text-xs tracking-wider text-earth hover:text-bark underline underline-offset-4 transition-colors"
           >
             Book a viewing in {branch.city} →
           </Link>
@@ -280,13 +280,13 @@ export function Branches({
         <div className="pt-6 pb-3 px-4 text-center">
           <h2
             id={`${id}-heading-mobile`}
-            className="text-xl sm:text-2xl font-sans font-normal tracking-[0.02em] text-earth leading-tight"
+            className="text-xl sm:text-2xl tracking-[0.02em] text-earth leading-tight"
           >
             {heading}
           </h2>
 
           {intro && (
-            <p className="mt-1.5 max-w-[42ch] mx-auto text-[0.75rem] text-slate-500 leading-relaxed font-sans">
+            <p className="line-clamp-2 mt-1.5 max-w-[42ch] mx-auto text-[0.75rem] text-slate-500 leading-relaxed">
               {intro}
             </p>
           )}
@@ -318,13 +318,13 @@ export function Branches({
             {/* Store Heading in brand earth color */}
             <h2
               id={`${id}-heading`}
-              className="text-2xl sm:text-3xl lg:text-[1.95rem] font-sans font-normal tracking-[0.02em] text-earth leading-tight"
+              className="text-2xl sm:text-3xl lg:text-[1.95rem] tracking-[0.02em] text-earth leading-tight"
             >
               {heading}
             </h2>
 
             {intro && (
-              <p className="mt-2 max-w-[42ch] text-xs sm:text-sm text-slate-500 leading-relaxed font-sans">
+              <p className="line-clamp-2 mt-2 max-w-[42ch] text-xs sm:text-sm text-slate-500 leading-relaxed">
                 {intro}
               </p>
             )}

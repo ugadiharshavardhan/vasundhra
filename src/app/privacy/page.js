@@ -183,7 +183,7 @@ export default function PrivacyPolicyPage() {
                     Section {sec.number}
                   </span>
                 </div>
-                <h2 className="mt-2 text-title text-ink font-serif">
+                <h2 className="mt-2 text-title text-earth font-display">
                   {sec.title}
                 </h2>
                 <div className="mt-5 text-sm sm:text-base leading-relaxed">

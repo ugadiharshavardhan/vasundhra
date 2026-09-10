@@ -1,111 +1,138 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Crest } from "@/components/Logo";
 import { FacetRule } from "@/components/Ornaments";
 import { FamilySection } from "@/components/FamilySection";
+import { FoundersSection } from "@/components/FoundersSection";
 import { getFounders } from "@/lib/founders";
 import { PARTICULARS } from "@/data/house";
 
 export const metadata = {
   title: "Our Story",
   description:
-    "The business philosophy, the founding family, the leadership roster, and the archival craftsmanship particulars of Vasundhara Diamond Roof.",
+    "The founding family, three decades of heirloom legacy, leadership directors, and archival craftsmanship particulars of Vasundhara Diamond Roof.",
 };
+
+const PILLARS = [
+  {
+    num: "I",
+    tag: "Integrity of Gems",
+    title: "Certified Natural Gemstones",
+    body: "Every solitaire, uncut syndicate polki diamond, Zambian emerald, and Burmese ruby is ethically sourced, measured for authentic color and clarity, and accompanied by transparent documentation from premier gemmological laboratories.",
+  },
+  {
+    num: "II",
+    tag: "Direct Patronage",
+    title: "Master Benchwork Without Intermediaries",
+    body: "Patrons commission bespoke heirlooms directly from the directors and master karigars. What is agreed upon in archival gouache on paper is exactly what emerges from the gold flame — unadulterated craftsmanship built to endure generations.",
+  },
+  {
+    num: "III",
+    tag: "Regional Presence",
+    title: "Private Sanctuaries Across the South",
+    body: "Flagship spaces built as quiet private viewing sanctuaries in Hyderabad (Jubilee Hills), Vijayawada, and Visakhapatnam, welcoming families for bespoke bridal suites, archival sketchbook consultations, and generational redesigns.",
+  },
+];
 
 export default async function OurStoryPage() {
   const founders = await getFounders();
 
   return (
     <main className="bg-paper min-h-screen">
-      {/* ── Masthead ── */}
-      <section className="bg-paper border-b border-hairline/60">
-        <div className="mx-auto max-w-[84rem] px-4 pb-8 pt-12 sm:px-8 sm:pt-16 md:pt-20 lg:pt-24 lg:px-10">
-          <p className="stamp text-faint">The Chronicle</p>
-          <h1 className="mt-3 max-w-[16ch] text-display leading-[1.02]">Our story</h1>
+      {/* ══════════════════════════════════════════════════════════════════════
+          THE CHRONICLE MASTHEAD
+          ══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden border-b border-hairline/70 bg-paper">
+        <div className="mx-auto max-w-[84rem] px-4 pb-12 pt-14 sm:px-8 sm:pb-16 sm:pt-20 md:pt-24 lg:px-10">
+          <div className="max-w-[54rem]">
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[0.68rem] uppercase tracking-[0.25em] text-earth bg-earth/10 px-2.5 py-0.5 border border-earth/20">
+                Plate · The Archive
+              </span>
+              <span className="h-px w-8 bg-earth/40" />
+              <span className="script text-xs text-soft">Chronicle of a House</span>
+            </div>
+
+            <h1 className="mt-4 text-display leading-[1.04] text-ink font-medium">
+              Our Story
+            </h1>
+            <p className="mt-2 text-title text-[#9a6a3e] font-serif italic">
+              Three Decades of Living Heirloom Craft
+            </p>
+
+            <p className="font-description text-base sm:text-lg text-soft mt-6 leading-relaxed max-w-[62ch]">
+              For three decades, Vasundhara Diamond Roof has stood as an uncompromising
+              sanctuary of royal heirloom craftsmanship across Andhra Pradesh and Telangana.
+              Founded on the belief that jewelry is a living chronicle of family history rather
+              than a transient adornment, every creation is drawn in gouache, shaped by
+              master karigars, and certified with absolute gemstone integrity.
+            </p>
+          </div>
+
+          {/* Archival Provenance Metric Ribbon */}
+          <div className="mt-12 grid grid-cols-2 gap-4 border-t border-hairline/80 pt-8 sm:grid-cols-4 sm:gap-6 lg:mt-16">
+            <div className="border-l-2 border-earth/50 pl-4">
+              <p className="font-mono text-xl sm:text-2xl text-ink font-medium">1996</p>
+              <p className="script text-xs text-soft mt-1">Founded in Hyderabad</p>
+            </div>
+            <div className="border-l-2 border-earth/50 pl-4">
+              <p className="font-mono text-xl sm:text-2xl text-ink font-medium">03</p>
+              <p className="script text-xs text-soft mt-1">Regional Private Salons</p>
+            </div>
+            <div className="border-l-2 border-earth/50 pl-4">
+              <p className="font-mono text-xl sm:text-2xl text-ink font-medium">100%</p>
+              <p className="script text-xs text-soft mt-1">Certified Natural Solitaires</p>
+            </div>
+            <div className="border-l-2 border-earth/50 pl-4">
+              <p className="font-mono text-xl sm:text-2xl text-ink font-medium">Direct</p>
+              <p className="script text-xs text-soft mt-1">Patronage with Karigars</p>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════
-          1. ABOUT THEIR BUSINESS
+          1. THE THREE PILLARS (Heritage & Lineage)
           ══════════════════════════════════════════════════════════════════════ */}
       <section
-        id="business"
-        aria-labelledby="business-heading"
-        className="relative overflow-hidden bg-paper border-b border-hairline"
+        id="pillars"
+        aria-labelledby="pillars-heading"
+        className="border-b border-hairline/70 bg-leaf/25 py-14 sm:py-20 lg:py-24"
       >
-        <Crest
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-20 top-1/2 hidden h-[26rem] w-auto -translate-y-1/2 text-earth/[0.05] lg:block"
-        />
+        <div className="mx-auto max-w-[84rem] px-4 sm:px-8 lg:px-10">
+          <div className="max-w-[48rem]">
+            <p className="stamp text-faint">1. The Heritage</p>
+            <h2
+              id="pillars-heading"
+              className="mt-3 text-section leading-[1.1] text-ink font-medium"
+            >
+              The Cornerstones of the House
+            </h2>
+            <p className="font-description mt-4 text-soft max-w-[56ch] leading-relaxed">
+              Three steadfast commitments distinguishing Vasundhara commissions from commercial retail.
+            </p>
+          </div>
 
-        <div className="relative mx-auto max-w-[84rem] px-4 py-14 sm:px-8 sm:py-18 md:py-24 lg:px-10">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16 items-start">
-            <div className="lg:col-span-6">
-              <p className="stamp text-faint">1. The Business</p>
-              <h2
-                id="business-heading"
-                className="mt-4 sm:mt-6 text-section leading-[1.1]"
+          <div className="mt-10 sm:mt-14 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
+            {PILLARS.map((pillar) => (
+              <div
+                key={pillar.title}
+                className="relative flex flex-col justify-between border border-hairline/90 bg-paper p-6 sm:p-8 shadow-[0_4px_24px_rgba(0,0,0,0.02)] transition-all duration-300 hover:border-earth/60 hover:shadow-md"
               >
-                An Archival Atelier, Built Upon Trust
-              </h2>
-
-              <p className="prose-line mt-6 text-lede text-soft">
-                Vasundhara Diamond Roof operates as a high jewellery institution rather
-                than a commercial retail chain. The business was founded on a singular
-                conviction: that fine jewellery in India belongs to the legacy of the
-                temple, the royal court, and the master goldsmith&apos;s bench.
-              </p>
-
-              <p className="prose-line mt-4 text-soft">
-                We reject mass-market production lines and transient trends. Every collection
-                begins as an archival sketchbook plate, rendered in limited, bespoke editions
-                where stones are sourced with strict gemmological provenance, certified by
-                premier international and national laboratories, and mounted in BIS 916
-                hallmarked gold.
-              </p>
-
-              <p className="prose-line mt-4 text-soft">
-                With landmark salons in Jubilee Hills (Hyderabad), MG Road (Vijayawada), and
-                Facor Layout (Visakhapatnam), our commercial footprint has expanded with
-                sustainable restraint. Our patrons meet directly with the family and master
-                gemmologists, ensuring lifelong relationships built on accountability and trust.
-              </p>
-            </div>
-
-            <div className="lg:col-span-6 space-y-6">
-              <div className="border border-hairline bg-leaf/40 p-6 sm:p-8">
-                <span className="font-mono text-xs uppercase tracking-wider text-earth">
-                  Pillar I · Pure Provenance
-                </span>
-                <h3 className="mt-2 text-title text-ink font-serif">Certified Natural Gems</h3>
-                <p className="mt-2 text-sm text-soft leading-relaxed">
-                  Every solitaire, uncut polki diamond, emerald, and ruby is ethically sourced,
-                  measured for authentic color and clarity, and accompanied by transparent documentation.
-                </p>
+                <div>
+                  <div className="flex items-center justify-between border-b border-hairline/60 pb-3">
+                    <span className="font-mono text-xs uppercase tracking-widest text-earth">
+                      Pillar {pillar.num}
+                    </span>
+                    <span className="script text-xs text-faint">{pillar.tag}</span>
+                  </div>
+                  <h3 className="mt-4 text-title text-ink font-display leading-snug">
+                    {pillar.title}
+                  </h3>
+                  <p className="font-description mt-3 text-sm text-soft leading-relaxed">
+                    {pillar.body}
+                  </p>
+                </div>
               </div>
-
-              <div className="border border-hairline bg-leaf/40 p-6 sm:p-8">
-                <span className="font-mono text-xs uppercase tracking-wider text-earth">
-                  Pillar II · Direct Patronage
-                </span>
-                <h3 className="mt-2 text-title text-ink font-serif">No Intermediaries</h3>
-                <p className="mt-2 text-sm text-soft leading-relaxed">
-                  Patrons commission pieces directly from the directors and master karigars.
-                  What is agreed upon on paper is what emerges from the gold flame.
-                </p>
-              </div>
-
-              <div className="border border-hairline bg-leaf/40 p-6 sm:p-8">
-                <span className="font-mono text-xs uppercase tracking-wider text-earth">
-                  Pillar III · Salons Across Andhra & Telangana
-                </span>
-                <h3 className="mt-2 text-title text-ink font-serif">A Permanent Regional Presence</h3>
-                <p className="mt-2 text-sm text-soft leading-relaxed">
-                  Flagship spaces built as quiet private viewing sanctuaries in Hyderabad,
-                  Vijayawada, and Visakhapatnam for bespoke bridal and heirloom consultations.
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -118,89 +145,26 @@ export default async function OurStoryPage() {
       {/* ══════════════════════════════════════════════════════════════════════
           3. THE FOUNDERS
           ══════════════════════════════════════════════════════════════════════ */}
-      {founders.length > 0 && (
-        <section
-          id="founders"
-          aria-labelledby="founders-heading"
-          className="border-b border-hairline bg-paper"
-        >
-          <div className="mx-auto max-w-[84rem] px-4 py-14 sm:px-8 sm:py-18 md:py-24 lg:px-10">
-            <div className="max-w-[48rem]">
-              <p className="stamp text-faint">3. The Founders</p>
-              <h2
-                id="founders-heading"
-                className="mt-4 sm:mt-6 max-w-[20ch] text-section leading-[1.1]"
-              >
-                The People the House Answers To
-              </h2>
-              <p className="prose-line mt-4 sm:mt-6 text-soft">
-                Four offices — commerce, brand, operations, and design — held
-                by the people who run the house rather than by anyone
-                appointed to represent it. A piece brought back years later is
-                recognised by one of them.
-              </p>
-            </div>
-
-            <ol className="mt-10 border-t border-hairline lg:mt-16">
-              {founders.map((person, idx) => (
-                <li
-                  key={person.name}
-                  className="grid gap-x-10 gap-y-5 border-b border-hairline py-8 sm:py-10 lg:grid-cols-12 lg:py-12"
-                >
-                  <p className="stamp text-faint lg:col-span-2">
-                    <span className="figures">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    {person.rank ? ` · ${person.rank}` : ""}
-                  </p>
-
-                  <div className="lg:col-span-4">
-                    {person.image && (
-                      <div className="relative mb-5 aspect-[4/5] w-full max-w-[16rem] bg-tan">
-                        <Image
-                          src={person.image}
-                          alt={person.alt ?? person.name}
-                          fill
-                          unoptimized
-                          sizes="(min-width: 1024px) 16rem, 60vw"
-                          className="object-cover"
-                        />
-                      </div>
-                    )}
-                    <h3 className="max-w-[22ch] text-title leading-tight">
-                      {person.name}
-                    </h3>
-                    <p className="script mt-3 text-earth">{person.role}</p>
-                  </div>
-
-                  <p className="prose-line max-w-[58ch] text-soft lg:col-span-6">
-                    {person.body}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      )}
+      <FoundersSection founders={founders} index={3} />
 
       {/* ══════════════════════════════════════════════════════════════════════
-          4. CRAFTSMANSHIP
+          4. CRAFTSMANSHIP (The Particulars of the Method)
           ══════════════════════════════════════════════════════════════════════ */}
       <section
         id="craftsmanship"
         aria-labelledby="craftsmanship-heading"
-        className="relative overflow-hidden bg-paper"
+        className="relative overflow-hidden bg-paper border-b border-hairline/70"
       >
         <div className="mx-auto max-w-[84rem] px-4 py-14 sm:px-8 sm:py-18 md:py-24 lg:px-10">
           <div className="max-w-[48rem]">
             <p className="stamp text-faint">4. The Craftsmanship</p>
             <h2
               id="craftsmanship-heading"
-              className="mt-4 sm:mt-6 text-section leading-[1.1]"
+              className="mt-4 sm:mt-6 text-section leading-[1.1] text-ink font-medium"
             >
               The Particulars of the Method
             </h2>
-            <p className="prose-line mt-4 sm:mt-6 text-lede text-soft">
+            <p className="font-description mt-4 sm:mt-6 text-lede text-soft max-w-[56ch] leading-relaxed">
               Why the work is built to be reset rather than replaced. These are
               the four unwavering claims about method that govern every master
               goldsmith at Vasundhara.
@@ -208,21 +172,22 @@ export default async function OurStoryPage() {
           </div>
 
           {/* Four Tenets of Method */}
-          <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
             {PARTICULARS.map((item, idx) => (
               <div
                 key={item.title}
-                className="border border-hairline bg-leaf/30 p-8 transition-colors hover:border-earth/50"
+                className="border border-hairline/80 bg-leaf/40 p-7 sm:p-8 transition-colors hover:border-earth/50"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center justify-between border-b border-hairline/60 pb-3">
                   <span className="font-mono text-xs uppercase tracking-widest text-earth">
-                    Principle 0{idx + 1}
+                    Method 0{idx + 1}
                   </span>
+                  <span className="script text-xs text-faint">Archival Standard</span>
                 </div>
-                <h3 className="mt-3 font-serif text-title text-ink">
+                <h3 className="mt-4 font-display text-title text-ink">
                   {item.title}
                 </h3>
-                <p className="prose-line mt-4 text-sm sm:text-base text-soft leading-relaxed">
+                <p className="font-description mt-3 text-sm sm:text-base text-soft leading-relaxed">
                   {item.body}
                 </p>
               </div>
@@ -232,27 +197,29 @@ export default async function OurStoryPage() {
           <FacetRule className="my-14 max-w-[34rem] text-earth/45" />
 
           {/* Call to Action Footer */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border border-hairline bg-leaf/60 p-8 sm:p-12">
-            <div>
-              <p className="script text-earth">Experience the Heritage</p>
-              <h3 className="mt-1 font-display text-title text-ink">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-8 border border-hairline/80 bg-leaf/70 p-8 sm:p-12 shadow-[0_8px_32px_rgba(43,39,33,0.06)]">
+            <div className="max-w-xl">
+              <span className="font-mono text-[0.68rem] uppercase tracking-widest text-earth bg-earth/10 px-2.5 py-0.5 border border-earth/20">
+                Salon Consultation
+              </span>
+              <h3 className="mt-3 font-display text-title text-ink sm:text-2xl font-medium">
                 Consult With Our Master Curators
               </h3>
-              <p className="mt-2 text-sm text-soft max-w-lg">
+              <p className="font-description mt-2 text-sm sm:text-base text-soft leading-relaxed">
                 View our archival sketchbook pieces in person or schedule a bespoke
-                heirloom redesign appointment at our private salons.
+                heirloom redesign appointment at our private salons in Hyderabad, Vijayawada, or Visakhapatnam.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3.5 shrink-0">
               <Link
                 href="/private-viewing"
-                className="bg-ink px-6 py-3 text-xs tracking-wider text-leaf hover:bg-bark transition-colors uppercase font-mono"
+                className="bg-ink px-6 py-3.5 text-xs tracking-wider text-leaf hover:bg-bark transition-colors uppercase font-mono shadow-sm"
               >
                 Book Private Viewing
               </Link>
               <Link
                 href="/jewellery"
-                className="border border-hairline bg-paper px-6 py-3 text-xs tracking-wider text-ink hover:border-earth transition-colors uppercase font-mono"
+                className="border border-hairline bg-paper px-6 py-3.5 text-xs tracking-wider text-ink hover:border-earth transition-colors uppercase font-mono"
               >
                 Browse Catalogue
               </Link>

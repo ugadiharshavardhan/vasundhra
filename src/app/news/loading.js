@@ -1,72 +1,50 @@
-import {
-  SkeletonBox,
-  SkeletonLine,
-  SkeletonMasthead,
-  SkeletonScreen,
-} from "@/components/Skeleton";
+import { SkeletonBox, SkeletonLine, SkeletonScreen } from "@/components/Skeleton";
 
-/* News opens on a featured dispatch — a 12-column split with the
-   photograph on seven and the text on five — and runs a shorter card list
-   under it. News and Experience are the two pages set in 78rem rather
-   than 84. */
+/* News is three columns from lg — a margin either side, where the page
+   stands its miniatures, and the dispatches in the 44vw between them —
+   and one centred column below that. The head and the cards are copied
+   from the page so nothing moves when it arrives. The margins stay empty
+   here: a placeholder the shape of a peacock would only be a grey peacock.
+
+   News reads ?page=, so it renders per request and this is the fallback a
+   visitor actually waits behind when they press "View more". */
 export default function Loading() {
   return (
     <SkeletonScreen label="Loading the newsroom">
-      <main>
-        <SkeletonMasthead lede={2} width="max-w-[78rem]" className="pb-4" />
+      <main className="bg-paper lg:grid lg:grid-cols-[1fr_44vw_1fr]">
+        <div className="hidden lg:block" />
 
-        <section className="bg-paper">
-          <div className="mx-auto max-w-[78rem] px-4 pb-16 sm:px-8 lg:px-10 lg:pb-28">
-            {/* the featured dispatch */}
-            <div className="mb-12 overflow-hidden border border-hairline/90 bg-leaf lg:grid lg:grid-cols-12">
-              <SkeletonBox className="min-h-[18rem] sm:min-h-[22rem] lg:col-span-7 lg:min-h-[28rem]" />
-              <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5 lg:p-10">
-                <div>
+        <div className="min-w-0">
+          <div className="mx-auto flex max-w-[40rem] flex-col items-center px-4 pb-10 pt-12 sm:px-8 sm:pb-12 sm:pt-16 md:pt-20 lg:max-w-none lg:px-0 lg:pt-24">
+            <SkeletonLine className="h-2.5 w-36" />
+            <SkeletonLine className="mt-4 h-9 w-40 sm:h-12 sm:w-52 lg:h-16 lg:w-60" />
+            <div className="mt-6 w-[min(46ch,90%)] space-y-3">
+              <SkeletonLine className="h-3.5 w-full" />
+              <SkeletonLine className="mx-auto h-3.5 w-[62%]" />
+            </div>
+          </div>
+
+          <ol className="mx-auto flex max-w-[40rem] flex-col gap-6 px-4 pb-16 sm:gap-8 sm:px-8 sm:pb-24 lg:max-w-none lg:px-0 lg:pb-32">
+            {Array.from({ length: 3 }, (_, i) => (
+              <li key={i} className="overflow-hidden border border-hairline/90 bg-leaf">
+                <SkeletonBox className="aspect-[5/2] w-full" />
+                <div className="px-5 py-5 sm:px-7 sm:py-6">
                   <div className="flex items-center gap-2.5">
                     <SkeletonLine className="h-2.5 w-20" />
-                    <SkeletonLine className="h-2.5 w-28" />
+                    <SkeletonLine className="h-2.5 w-24" />
                   </div>
-                  <SkeletonLine className="mt-4 h-6 w-[min(22rem,88%)] sm:h-7" />
+                  <SkeletonLine className="mt-4 h-5 w-[min(22rem,86%)]" />
                   <div className="mt-4 space-y-3">
-                    {Array.from({ length: 3 }, (_, i) => (
-                      <SkeletonLine
-                        key={i}
-                        className={`h-3 ${i === 2 ? "w-[56%]" : "w-full"}`}
-                      />
-                    ))}
-                  </div>
-                  <div className="mt-4 space-y-3 border-t border-hairline/60 pt-4">
                     <SkeletonLine className="h-3 w-full" />
-                    <SkeletonLine className="h-3 w-[70%]" />
+                    <SkeletonLine className="h-3 w-[62%]" />
                   </div>
                 </div>
-              </div>
-            </div>
+              </li>
+            ))}
+          </ol>
+        </div>
 
-            {/* the dispatches under it */}
-            <ul className="grid gap-8 sm:grid-cols-2 lg:gap-10">
-              {Array.from({ length: 2 }, (_, i) => (
-                <li
-                  key={i}
-                  className="overflow-hidden border border-hairline/90 bg-leaf"
-                >
-                  <SkeletonBox className="min-h-[14rem] sm:min-h-[16rem]" />
-                  <div className="p-6 sm:p-8">
-                    <div className="flex items-center gap-2.5">
-                      <SkeletonLine className="h-2.5 w-20" />
-                      <SkeletonLine className="h-2.5 w-24" />
-                    </div>
-                    <SkeletonLine className="mt-4 h-5 w-[min(18rem,86%)]" />
-                    <div className="mt-4 space-y-3">
-                      <SkeletonLine className="h-3 w-full" />
-                      <SkeletonLine className="h-3 w-[62%]" />
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <div className="hidden lg:block" />
       </main>
     </SkeletonScreen>
   );

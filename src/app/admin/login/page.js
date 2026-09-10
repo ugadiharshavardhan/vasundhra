@@ -64,7 +64,7 @@ export default function AdminLoginPage() {
           <div>
             <label
               htmlFor="email"
-              className="block text-xs uppercase tracking-wider text-neutral-400 font-mono"
+              className="block text-xs uppercase tracking-wider text-neutral-400 font-display font-medium"
             >
               Admin Email
             </label>
@@ -82,7 +82,7 @@ export default function AdminLoginPage() {
           <div>
             <label
               htmlFor="password"
-              className="block text-xs uppercase tracking-wider text-neutral-400 font-mono"
+              className="block text-xs uppercase tracking-wider text-neutral-400 font-display font-medium"
             >
               Passphrase / Password
             </label>
@@ -107,7 +107,7 @@ export default function AdminLoginPage() {
         </form>
 
         <div className="mt-8 border-t border-[#1c2028] pt-4 text-center">
-          <p className="text-[0.68rem] text-neutral-500 font-mono">
+          <p className="text-[0.68rem] text-neutral-500">
             Vasundhara Diamond Roof · Secure Admin Gateway
           </p>
         </div>

@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
+import { ZOOM_WIDTH, optimizedSrc } from "@/lib/imageUrl";
 
 /* Product-view zoom, the way a catalogue does it.
 
@@ -13,7 +14,10 @@ import Image from "next/image";
 
    The panel is drawn as a plain background-image rather than a second <Image>:
    at 2.6x a 1600px file is being painted 4160px wide, and next/image would
-   have to be asked for a size no layout on the page actually uses.
+   have to be asked for a size no layout on the page actually uses. It is
+   still asked of the optimiser, at 1920, rather than read as the original:
+   some originals are 2 MB PNGs, and the panel used to fetch one the first
+   time a pointer crossed the photograph.
 
    Touch has no hover, and a lens that follows a finger is hidden under it, so
    coarse pointers get the picture and no lens at all. */
@@ -40,6 +44,7 @@ export function PlateZoom({ src, alt }) {
      divided by the magnification: what it covers is exactly what the panel
      shows. */
   const lensSize = `${100 / MAGNIFY}%`;
+  const magnified = optimizedSrc(src, ZOOM_WIDTH);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
@@ -88,7 +93,7 @@ export function PlateZoom({ src, alt }) {
             aria-hidden="true"
             className="absolute inset-0"
             style={{
-              backgroundImage: `url(${src})`,
+              backgroundImage: `url("${magnified}")`,
               backgroundRepeat: "no-repeat",
               backgroundSize: `${MAGNIFY * 100}% ${MAGNIFY * 100}%`,
               backgroundPosition: `${lens.x * 100}% ${lens.y * 100}%`,

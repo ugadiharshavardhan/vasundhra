@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400..700;1,400..700&family=Outfit&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 @import "tailwindcss";
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -12,17 +13,52 @@
    whole application — headings, body, navigation and the wordmark alike.
    ══════════════════════════════════════════════════════════════════════ */
 
-/* ── Futura ────────────────────────────────────────────────────────────
-   Futura is licensed and cannot ship in this repository, so each face is
-   declared here rather than bundled: local() first, so anyone who has it
-   installed uses their own copy, then the drop-in path.
+/* ── Futura Medium & House ─────────────────────────────────────────────
+   Futura Medium is the brand headline and title typeface. Self-hosted WOFF/WOFF2
+   files in public/brand/fonts provide exact cross-platform rendering,
+   falling through to system Futura, local copies, and Jost as geometric fallback. */
+@font-face {
+  font-family: "Futura Medium";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src:
+    local("Futura Medium"),
+    local("Futura-Medium"),
+    local("FuturaPT-Medium"),
+    url("/brand/fonts/futura-medium.woff") format("woff"),
+    url("/brand/fonts/futura-medium.woff2") format("woff2");
+}
 
-   Until public/brand/fonts/futura-medium.woff2 exists these url() sources
-   simply fail, and a failed @font-face makes the browser fall through to
-   the next family in the stack — Jost, the geometric sans drawn as a
-   Futura substitute, which is bundled and self-hosted. Nothing to switch
-   on: put the licensed files in place and every visitor is upgraded.
-   See public/brand/fonts/README.md. */
+@font-face {
+  font-family: "Futura Medium";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    local("Futura Bold"),
+    local("Futura-Bold"),
+    url("/brand/fonts/futura-bold.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Futura Medium";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    local("Futura Medium"),
+    local("Futura-Medium"),
+    local("FuturaPT-Medium"),
+    url("/brand/fonts/futura-medium.woff") format("woff"),
+    url("/brand/fonts/futura-medium.woff2") format("woff2"),
+    local("Futura Book"),
+    local("Futura-Book"),
+    local("Futura"),
+    url("/brand/fonts/futura-book.woff") format("woff"),
+    url("/brand/fonts/futura-book.woff2") format("woff2");
+}
+
 @font-face {
   font-family: "Futura House";
   font-style: normal;
@@ -32,7 +68,19 @@
     local("Futura Medium"),
     local("Futura-Medium"),
     local("FuturaPT-Medium"),
+    url("/brand/fonts/futura-medium.woff") format("woff"),
     url("/brand/fonts/futura-medium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Futura House";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    local("Futura Bold"),
+    local("Futura-Bold"),
+    url("/brand/fonts/futura-bold.woff") format("woff");
 }
 
 @font-face {
@@ -44,7 +92,45 @@
     local("Futura Book"),
     local("Futura-Book"),
     local("Futura"),
+    url("/brand/fonts/futura-book.woff") format("woff"),
     url("/brand/fonts/futura-book.woff2") format("woff2");
+}
+
+/* ── Baskerville ────────────────────────────────────────────────────────
+   The timeless serif for descriptions, reading content, and all form input
+   fields. Self-hosted regular & italic woff files with Google Fonts fallbacks. */
+@font-face {
+  font-family: "Baskerville";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    local("Baskerville"),
+    local("Baskerville Old Face"),
+    url("/brand/fonts/baskerville-regular.woff") format("woff"),
+    url("/landing-pages/archival-sketchbook/baskervville.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Baskerville";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    local("Baskerville Italic"),
+    local("Baskerville-Italic"),
+    url("/brand/fonts/baskerville-italic.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Baskerville";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    local("Baskerville Bold"),
+    local("Baskerville-Bold"),
+    url("/brand/fonts/baskerville-regular.woff") format("woff");
 }
 
 @theme inline {
@@ -52,14 +138,6 @@
      paper is the ground of every section on every page. leaf and tan are
      the same paper lifted or tinted a little, for a sheet that must read
      as sitting on top of it; neither is a new hue. */
-  /* The ground was #f3ede5, a warm mid-cream. Lightened to sit closer to
-     white: the pieces are photographed on white and the shop's own product
-     sheets are white, so a deep cream page put every photograph on a ground
-     darker than the one inside it. These three move together — leaf and tan
-     are the same paper lifted or tinted, never a new hue — and the book's
-     own :root in public/landing-pages/archival-sketchbook.html carries the
-     same three values, because the frame and the page around it have to be
-     one continuous sheet. */
   /* Background color set to #f1e8d7 from attached color swatch */
   --color-paper: #f1e8d7; /* the ground of every section on every page */
   --color-leaf: #f9f5ec; /* the raised sheet */
@@ -77,16 +155,19 @@
   --color-faint: rgba(43, 39, 33, 0.36);
   --color-hairline: rgba(43, 39, 33, 0.14);
 
-  /* ── one family, three roles ────────────────────────────────────────
-     Display, body and the wordmark all resolve to the same stack. Futura
-     is a geometric sans with a small x-height and wide, circular bowls: it
-     reads smaller than its em and wants air, which is what the tracking
-     and leading below are for. */
-  --font-futura: "Futura House", var(--font-jost), "Century Gothic",
+  /* ── Futura Medium for Titles & Headings ──────────────────────────── */
+  --font-futura: "Futura Medium", "Futura House", "Futura", var(--font-jost), "Century Gothic",
     "Avenir Next", Avenir, sans-serif;
   --font-display: var(--font-futura);
-  --font-body: var(--font-futura);
+  --font-title: var(--font-futura);
   --font-lockup: var(--font-futura);
+
+  /* ── Baskerville for Descriptions, Content & Inputs ───────────────── */
+  --font-baskerville: "Baskerville", var(--font-libre-baskerville), var(--font-baskervville),
+    "Baskerville Old Face", Georgia, "Times New Roman", serif;
+  --font-description: var(--font-baskerville);
+  --font-body: var(--font-baskerville);
+  --font-content: var(--font-baskerville);
 
   /* Refined typography scale with compact mobile footprint */
   --text-micro: clamp(0.62rem, 0.58rem + 0.12vw, 0.75rem);
@@ -127,11 +208,8 @@
   body {
     background: var(--color-paper);
     color: var(--color-ink);
-    font-family: var(--font-body);
+    font-family: var(--font-baskerville);
     font-size: var(--text-body);
-    /* Futura Book for running text. Medium is the brand weight and is used
-       for everything structural — headings, navigation, labels — but a
-       paragraph set in it goes dense at reading size. */
     font-weight: 400;
     line-height: 1.75;
     letter-spacing: 0.005em;
@@ -140,27 +218,79 @@
     cursor: url("/brand/cursor.svg") 3 2, auto;
   }
 
-  /* Headings are the brand weight in the signature earth accent colour. Futura's
-     circular bowls open up as the size grows, so the larger the heading the tighter
-     it is tracked. */
+  /* Headings & Titles are strictly Futura Medium in the signature earth accent colour */
   h1,
   h2,
   h3,
-  h4 {
-    font-family: var(--font-display);
+  h4,
+  h5,
+  h6,
+  .font-display,
+  .text-display,
+  .text-section,
+  .text-title {
+    font-family: var(--font-futura) !important;
     font-weight: 500;
     letter-spacing: -0.015em;
     color: var(--color-earth);
   }
 
   h3,
-  h4 {
+  h4,
+  h5,
+  h6 {
     letter-spacing: -0.005em;
   }
 
-  /* Anything that actually responds gets the gold crest, a size larger. The
-     two states are what makes the pointer informative: previously every
-     element carried the same image, so it signalled nothing. */
+  /* All descriptions and running content are set in Baskerville */
+  p,
+  blockquote,
+  .font-description,
+  .font-content,
+  .prose,
+  .prose-line,
+  .description,
+  .content,
+  article {
+    font-family: var(--font-baskerville) !important;
+    letter-spacing: 0;
+  }
+
+  /* Form input fields, textareas, selects & placeholders strictly use Baskerville */
+  input,
+  textarea,
+  select,
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="search"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    font-family: var(--font-baskerville) !important;
+    cursor: text;
+  }
+
+  select {
+    cursor: url("/brand/cursor-link.svg") 4 2, pointer;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    font-family: var(--font-baskerville) !important;
+    opacity: 0.65;
+  }
+
+  /* Buttons, stamps, and small labels use Futura */
+  button:not(.font-description),
+  .btn,
+  .stamp,
+  .script {
+    font-family: var(--font-futura);
+  }
+
+  /* Anything that actually responds gets the gold crest, a size larger. */
   a[href],
   button:not(:disabled),
   summary,
@@ -176,12 +306,6 @@
   [aria-disabled="true"],
   [role="button"][aria-disabled="true"] {
     cursor: url("/brand/cursor.svg") 3 2, not-allowed;
-  }
-
-  /* Text entry keeps the caret, which no decorative cursor should replace. */
-  input,
-  textarea {
-    cursor: text;
   }
 
   /* Ink on paper, as in the Gallery — the accent is too scarce to spend on
@@ -689,4 +813,63 @@
       );
     }
   }
+
+  .font-description {
+    font-family: var(--font-description);
+  }
 }
+
+/* ── Admin Portal: Complete Futura Medium font for all text and content ── */
+.admin-portal,
+.admin-portal *,
+.admin-portal *::before,
+.admin-portal *::after {
+  font-family: var(--font-futura) !important;
+}
+
+.admin-portal,
+.admin-portal p,
+.admin-portal blockquote,
+.admin-portal span,
+.admin-portal div,
+.admin-portal a,
+.admin-portal h1,
+.admin-portal h2,
+.admin-portal h3,
+.admin-portal h4,
+.admin-portal h5,
+.admin-portal h6,
+.admin-portal label,
+.admin-portal button,
+.admin-portal input,
+.admin-portal textarea,
+.admin-portal select,
+.admin-portal option,
+.admin-portal optgroup,
+.admin-portal table,
+.admin-portal thead,
+.admin-portal tbody,
+.admin-portal tr,
+.admin-portal th,
+.admin-portal td,
+.admin-portal code,
+.admin-portal pre,
+.admin-portal kbd,
+.admin-portal strong,
+.admin-portal b,
+.admin-portal em,
+.admin-portal i,
+.admin-portal small,
+.admin-portal .font-description,
+.admin-portal .font-content,
+.admin-portal .prose,
+.admin-portal .description,
+.admin-portal .content {
+  font-family: var(--font-futura) !important;
+}
+
+.admin-portal input::placeholder,
+.admin-portal textarea::placeholder {
+  font-family: var(--font-futura) !important;
+}
+

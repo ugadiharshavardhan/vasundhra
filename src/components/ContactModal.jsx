@@ -4,6 +4,8 @@ import { createContext, useContext, useState, useEffect } from "react";
 import { BRANCHES } from "@/data/branches";
 import { Crest } from "./Logo";
 import { FacetRule } from "./Ornaments";
+import { useSiteSettings } from "./SiteSettingsProvider";
+import { whatsappHref } from "@/data/siteSettings";
 
 const ContactModalContext = createContext({
   isOpen: false,
@@ -59,6 +61,7 @@ const INQUIRY_TYPES = [
 
 export function ContactModal() {
   const { isOpen, closeContactModal } = useContactModal();
+  const settings = useSiteSettings();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -171,7 +174,7 @@ export function ContactModal() {
               >
                 Contact the House
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-soft max-w-md mx-auto">
+              <p className="line-clamp-2 mt-2 text-sm leading-relaxed text-soft max-w-md mx-auto">
                 Leave your details below and our personal client concierge will
                 reach out shortly, or reach our salons directly via WhatsApp.
               </p>
@@ -307,7 +310,7 @@ export function ContactModal() {
                 </button>
 
                 <a
-                  href={`https://wa.me/919849000000?text=${whatsappMessage}`}
+                  href={whatsappHref(settings, whatsappMessage) || `https://wa.me/919849000000?text=${whatsappMessage}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-earth/50 bg-paper/70 px-3.5 py-2 sm:px-4 sm:py-3 text-soft text-xs sm:text-sm hover:border-earth hover:text-earth transition-colors"

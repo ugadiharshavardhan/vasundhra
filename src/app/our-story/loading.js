@@ -1,12 +1,11 @@
 import {
   SkeletonBox,
   SkeletonLine,
-  SkeletonProseBlock,
   SkeletonScreen,
 } from "@/components/Skeleton";
 
-/* Our story: the eyebrowed masthead on its rule, the business chapters,
-   then the founders — portraits with a name and a line under each. */
+/* Our story: the eyebrowed masthead on its rule, the family, then the
+   founders — portraits with a name and a line under each. */
 export default function Loading() {
   return (
     <SkeletonScreen label="Loading our story">
@@ -15,13 +14,6 @@ export default function Loading() {
           <div className="mx-auto max-w-[84rem] px-4 pb-8 pt-12 sm:px-8 sm:pt-16 md:pt-20 lg:px-10 lg:pt-24">
             <SkeletonLine className="h-2.5 w-32" />
             <SkeletonLine className="mt-4 h-9 w-[min(22rem,72%)] sm:h-12 lg:h-16" />
-          </div>
-        </section>
-
-        <section className="bg-paper py-12 sm:py-16 lg:py-24">
-          <div className="mx-auto max-w-[84rem] space-y-12 px-4 sm:px-8 lg:space-y-16 lg:px-10">
-            <SkeletonProseBlock lines={5} />
-            <SkeletonProseBlock lines={4} />
           </div>
         </section>
 

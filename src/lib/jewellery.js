@@ -8,6 +8,7 @@ import {
   formatPrice,
   specRows,
 } from "@/data/jewelleryCatalogue";
+import { LEAF_WIDTH, optimizedSrc } from "@/lib/imageUrl";
 
 /* The catalogue, from Supabase, with the written record behind it.
    ══════════════════════════════════════════════════════════════════════
@@ -83,6 +84,11 @@ function toPlate(row) {
         : `${WEB}/full/${row.image}.webp`,
   };
 
+  /* What the book draws on its left leaf: the same photograph, through the
+     optimiser at the width the leaf needs. The originals include 2 MB PNGs,
+     and the book opens on one of them. */
+  item.leaf = optimizedSrc(item.full, LEAF_WIDTH);
+
   return { ...item, spec: specRows(item) };
 }
 
@@ -95,6 +101,7 @@ function fromCatalogue() {
     formattedPrice: null,
     thumb: `${WEB}/thumb/${item.image}.webp`,
     full: `${WEB}/full/${item.image}.webp`,
+    leaf: optimizedSrc(`${WEB}/full/${item.image}.webp`, LEAF_WIDTH),
   }));
 }
 

@@ -37,7 +37,7 @@ export function ExperienceIntro() {
               From your side of the counter
             </h2>
 
-            <p className="prose-line mt-3 max-w-[52ch] text-soft sm:mt-4">
+            <p className="line-clamp-2 prose-line mt-3 max-w-[52ch] text-soft sm:mt-4">
               Buying jewellery of this kind is slow on purpose — seeing a piece,
               commissioning one, and looking after it for as long as you have
               it.
@@ -73,7 +73,7 @@ export function ExperienceIntro() {
               className="border-t border-hairline pt-6 sm:pt-8"
             >
               <h3 className="text-title leading-tight">{offering.title}</h3>
-              <p className="mt-3 max-w-[44ch] leading-relaxed text-soft sm:mt-4">
+              <p className="line-clamp-2 mt-3 max-w-[44ch] leading-relaxed text-soft sm:mt-4">
                 {offering.body}
               </p>
             </li>

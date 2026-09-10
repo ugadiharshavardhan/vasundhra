@@ -23,7 +23,7 @@ export default async function WeddingPage({ searchParams }) {
   const categories = categoriesFor(plates);
 
   return (
-    <main className="relative overflow-hidden bg-parchment">
+    <main className="relative min-h-[calc(100vw*1626/967)] overflow-hidden bg-parchment">
       {/* The painting, drawn once for the whole page: the head of it
           has to carry on under the row of categories and the foot of it
           has to reach the footer's rule, and neither fits inside any one
@@ -32,7 +32,11 @@ export default async function WeddingPage({ searchParams }) {
           `overflow-hidden` is what lets the bands be laid edge to edge
           without opening a horizontal scrollbar. It is safe over the
           plate dialog, which is fixed: only a transform on an ancestor
-          would clip that, and nothing here carries one. */}
+          would clip that, and nothing here carries one.
+
+          The minimum height is the plate's own proportion (967 × 1626),
+          so on a wide screen the painting is never drawn wider than it
+          was painted. */}
       <PaintedPage />
 
       <CatalogueIntro
@@ -47,7 +51,7 @@ export default async function WeddingPage({ searchParams }) {
       <section
         id="sketchbook"
         aria-label="The wedding sketchbook"
-        className="relative scroll-mt-[var(--header-h)] pb-12 pt-2 sm:pb-[22vw] sm:pt-4 lg:pb-[24vw] lg:pt-6"
+        className="relative scroll-mt-[var(--header-h)] pb-[32vw] pt-2 sm:pb-[22vw] sm:pt-4 lg:pb-[24vw] lg:pt-6"
       >
         <div className="relative">
           <PlateBrowser

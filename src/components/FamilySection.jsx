@@ -1,7 +1,16 @@
+"use client";
+
 import Image from "next/image";
 import { Crest } from "./Logo";
+import { useSiteSettings } from "./SiteSettingsProvider";
 
 export function FamilySection({ showIndex = false }) {
+  const settings = useSiteSettings();
+  const photo = settings?.family_photo || "/Vasundhara4977.webp";
+  const photoAlt =
+    settings?.family_photo_alt ||
+    "The Kasaraneni family — founders of Vasundhara Diamond Roof";
+
   return (
     <section
       id="family"
@@ -16,7 +25,7 @@ export function FamilySection({ showIndex = false }) {
       <div className="relative mx-auto max-w-[84rem] px-4 py-14 sm:px-8 sm:py-18 md:py-24 lg:px-10">
         <div className="mx-auto max-w-[48rem] text-center">
           <p className="stamp text-faint">
-            {showIndex ? "2. The Family" : "The Family"}
+            {showIndex ? "1. The Family" : "The Family"}
           </p>
           <h2
             id="family-heading"
@@ -24,7 +33,7 @@ export function FamilySection({ showIndex = false }) {
           >
             Generations Bound by Precious Artistry
           </h2>
-          <p className="prose-line mt-6 text-lede text-soft text-center mx-auto">
+          <p className="prose-line mt-6 text-lede text-soft text-center mx-auto max-w-[54ch]">
             Vasundhara is family-run, and the difference shows in what the
             house refuses to do rather than in what it advertises. Nothing
             enters a collection because it will sell quickly. Nothing is
@@ -37,8 +46,8 @@ export function FamilySection({ showIndex = false }) {
           <div className="relative overflow-hidden border border-hairline/80 bg-leaf p-3 sm:p-5 shadow-[0_18px_40px_-20px_rgba(43,39,33,0.15)]">
             <div className="relative aspect-[3/2] w-full overflow-hidden bg-tan border border-hairline/50">
               <Image
-                src="/Vasundhara4977.webp"
-                alt="The Kasaraneni family — founders of Vasundhara Diamond Roof"
+                src={photo}
+                alt={photoAlt}
                 fill
                 priority
                 sizes="(min-width: 1280px) 68rem, (min-width: 1024px) 90vw, 100vw"
@@ -64,7 +73,7 @@ export function FamilySection({ showIndex = false }) {
         </div>
 
         <div className="mx-auto max-w-[48rem] mt-10 sm:mt-12 text-center">
-          <p className="prose-line text-soft">
+          <p className="prose-line text-soft max-w-[54ch] mx-auto">
             The salons in Hyderabad, Vijayawada and Visakhapatnam are run by
             the same people who commission the work, which is why a piece can
             be brought back years later and be recognised — not from a record,

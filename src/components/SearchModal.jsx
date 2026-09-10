@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
+import { canOptimize } from "@/lib/imageUrl";
 import { useRouter } from "next/navigation";
 import { Crest } from "./Logo";
 
@@ -286,8 +287,9 @@ export function SearchModal() {
                       src={item.image}
                       alt={item.title}
                       fill
+                      sizes="56px"
                       className="object-cover"
-                      unoptimized
+                      unoptimized={!canOptimize(item.image)}
                     />
                   </div>
                 )}

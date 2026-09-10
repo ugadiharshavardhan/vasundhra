@@ -1,4 +1,13 @@
+import { EB_Garamond } from "next/font/google";
 import { PrivateViewingPageClient } from "./PrivateViewingPageClient";
+
+/* The booking card's face. Loaded here rather than in the root layout so
+   only this page pays for it; self-hosted by next/font like Jost. */
+const garamond = EB_Garamond({
+  variable: "--font-garamond",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 export const metadata = {
   title: "Private Viewing & Salon Consultations",
@@ -7,5 +16,5 @@ export const metadata = {
 };
 
 export default function PrivateViewingPage() {
-  return <PrivateViewingPageClient />;
+  return <PrivateViewingPageClient fontClassName={garamond.variable} />;
 }

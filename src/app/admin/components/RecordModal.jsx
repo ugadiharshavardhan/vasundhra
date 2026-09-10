@@ -2,6 +2,17 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { BRANCHES } from "@/data/branches";
+import {
+  ALL_TIME_SLOTS,
+  BOOKING_STATUSES,
+  VIEWING_TYPES,
+  normaliseIndianMobile,
+  todayInIndia,
+} from "@/data/privateViewing";
+
+/* Tables with no photograph to upload. */
+const NO_IMAGE_TABLES = ["item_enquiries", "private_viewings"];
 
 const resolveImageUrl = (img) => {
   if (!img) return "";
@@ -18,6 +29,7 @@ export function RecordModal({
   table,
   record,
   isSaving,
+  readOnly = false,
 }) {
   const [formData, setFormData] = useState({});
   const [error, setError] = useState(null);
@@ -100,6 +112,16 @@ export function RecordModal({
           message: "",
           status: "new",
         });
+      } else if (table === "private_viewings") {
+        setFormData({
+          branch_id: BRANCHES[0].id,
+          name: "",
+          phone: "",
+          preferred_date: todayInIndia(),
+          preferred_time: "",
+          viewing_type: VIEWING_TYPES[0],
+          status: "new",
+        });
       }
     }
     setError(null);
@@ -173,6 +195,7 @@ export function RecordModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (readOnly) return;
     setError(null);
 
     // Auto-derive fields behind the scenes to maintain clean professional data:
@@ -202,6 +225,19 @@ export function RecordModal({
       }
     }
 
+    if (table === "private_viewings") {
+      /* The salon's name travels with its id, as the booking page stores it. */
+      const branch = BRANCHES.find((b) => b.id === payload.branch_id);
+      if (branch) payload.branch_city = branch.city;
+
+      const phone = normaliseIndianMobile(payload.phone);
+      if (!phone) {
+        setError("Enter a 10-digit Indian mobile number.");
+        return;
+      }
+      payload.phone = phone;
+    }
+
     try {
       await onSave(payload);
       onClose();
@@ -219,11 +255,11 @@ export function RecordModal({
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-[#212630] pb-4">
           <div>
-            <span className="text-[0.68rem] uppercase tracking-[0.22em] text-[#9a6a3e] font-mono">
+            <span className="text-[0.68rem] uppercase tracking-[0.22em] text-[#9a6a3e]">
               {table.replace(/_/g, " ")}
             </span>
             <h2 className="text-xl font-medium text-white tracking-tight">
-              {isEditing ? "Edit Item Details" : "Create New Item"}
+              {readOnly ? "View Details" : isEditing ? "Edit Item Details" : "Create New Item"}
             </h2>
           </div>
           <button
@@ -242,15 +278,28 @@ export function RecordModal({
         )}
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4 max-h-[72vh] overflow-y-auto pr-1">
+          {readOnly && (
+            <p className="rounded-lg border border-[#9a6a3e]/30 bg-[#9a6a3e]/10 px-3.5 py-2.5 text-xs text-neutral-300">
+              Submitted by the customer — these details can&apos;t be edited.
+            </p>
+          )}
+
+          {/* One switch for every field below: a disabled fieldset disables
+              all the inputs inside it. The text stays at full strength so a
+              read-only enquiry is as easy to read as an editable one. */}
+          <fieldset
+            disabled={readOnly}
+            className="m-0 min-w-0 space-y-4 border-0 p-0 [&_:is(input,select,textarea):disabled]:cursor-default [&_:is(input,select,textarea):disabled]:text-neutral-200 [&_:is(input,select,textarea):disabled]:opacity-100"
+          >
           {/* ── IMAGE UPLOADER SECTION (Supabase Storage) ── */}
-          {table !== "item_enquiries" && (
+          {!NO_IMAGE_TABLES.includes(table) && (
             <div className="rounded-xl border border-[#262c36] bg-[#161a22] p-4">
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Piece Photography / Image
                 </label>
                 {isSupabaseImage && (
-                  <span className="flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-950/40 px-2.5 py-0.5 text-[0.62rem] font-mono text-emerald-300">
+                  <span className="flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-950/40 px-2.5 py-0.5 text-[0.62rem] text-emerald-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                     Supabase Storage Active
                   </span>
@@ -259,8 +308,8 @@ export function RecordModal({
 
               {/* Upload Zone / Preview */}
               {formData.image ? (
-                <div className="flex items-center gap-4 rounded-lg border border-[#2b323e] bg-[#1a1f28] p-3">
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md border border-neutral-700 bg-neutral-900">
+                <div className="flex items-center gap-4 rounded-xl border border-[#2b323e] bg-[#1a1f28] p-3.5">
+                  <div className="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-xl border border-[#2f3645] bg-[#141720] shadow-md">
                     <Image
                       src={resolveImageUrl(formData.image)}
                       alt="Uploaded image"
@@ -270,10 +319,10 @@ export function RecordModal({
                     />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-mono text-white truncate">
+                    <p className="text-sm font-medium text-white truncate">
                       {formData.image.split("/").pop()}
                     </p>
-                    <p className="mt-0.5 text-[0.68rem] text-neutral-400 truncate">
+                    <p className="mt-0.5 text-xs text-neutral-400 truncate">
                       {formData.image}
                     </p>
                   </div>
@@ -310,7 +359,7 @@ export function RecordModal({
                   {isUploading ? (
                     <div className="flex flex-col items-center gap-2">
                       <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#9a6a3e] border-t-transparent" />
-                      <p className="text-xs font-mono text-[#e3bb93]">
+                      <p className="text-xs text-[#e3bb93]">
                         Uploading directly to Supabase Storage...
                       </p>
                     </div>
@@ -353,7 +402,7 @@ export function RecordModal({
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Product Code *
                   </label>
                   <input
@@ -361,11 +410,11 @@ export function RecordModal({
                     required
                     value={formData.code || ""}
                     onChange={(e) => handleChange("code", e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none font-mono"
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Category *
                   </label>
                   <select
@@ -392,7 +441,7 @@ export function RecordModal({
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Title / Piece Name *
                 </label>
                 <input
@@ -407,7 +456,7 @@ export function RecordModal({
 
               {/* Specifications Sub-section */}
               <div className="rounded-xl border border-[#262c36] bg-[#161a22] p-4 space-y-4">
-                <p className="text-xs font-mono uppercase tracking-wider text-[#9a6a3e]">
+                <p className="text-xs uppercase tracking-wider text-[#9a6a3e]">
                   Material & Craftsmanship Specification
                 </p>
 
@@ -420,6 +469,7 @@ export function RecordModal({
                       className="mt-1 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3 py-1.5 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
                     >
                       <option value="Gold">Gold</option>
+                      <option value="Diamond">Diamond</option>
                       <option value="Platinum">Platinum</option>
                       <option value="Silver">Silver</option>
                     </select>
@@ -493,7 +543,7 @@ export function RecordModal({
           {table === "news" && (
             <>
               <div>
-                <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Headline / Title *
                 </label>
                 <input
@@ -508,7 +558,7 @@ export function RecordModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Category *
                   </label>
                   <select
@@ -524,7 +574,7 @@ export function RecordModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Dispatch Date *
                   </label>
                   <input
@@ -538,7 +588,7 @@ export function RecordModal({
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Lead Summary (Excerpt) *
                 </label>
                 <textarea
@@ -552,7 +602,7 @@ export function RecordModal({
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Full Article Body (Optional)
                 </label>
                 <textarea
@@ -583,7 +633,7 @@ export function RecordModal({
           {table === "founders" && (
             <>
               <div>
-                <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Full Name *
                 </label>
                 <input
@@ -598,7 +648,7 @@ export function RecordModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Rank / Standing *
                   </label>
                   <input
@@ -611,7 +661,7 @@ export function RecordModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Role / Office *
                   </label>
                   <input
@@ -626,7 +676,7 @@ export function RecordModal({
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Biography & Office Note *
                 </label>
                 <textarea
@@ -645,7 +695,7 @@ export function RecordModal({
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     City *
                   </label>
                   <input
@@ -658,7 +708,7 @@ export function RecordModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Kind / Salon Type *
                   </label>
                   <select
@@ -674,7 +724,7 @@ export function RecordModal({
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Salon Title / Name *
                 </label>
                 <input
@@ -688,7 +738,7 @@ export function RecordModal({
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Full Street Address *
                 </label>
                 <textarea
@@ -703,7 +753,7 @@ export function RecordModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Contact Phone
                   </label>
                   <input
@@ -711,11 +761,11 @@ export function RecordModal({
                     placeholder="+91 98490 00000"
                     value={formData.phone || ""}
                     onChange={(e) => handleChange("phone", e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none font-mono"
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Email Address
                   </label>
                   <input
@@ -730,7 +780,7 @@ export function RecordModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Salon Timings
                   </label>
                   <input
@@ -742,7 +792,7 @@ export function RecordModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Google Maps Link
                   </label>
                   <input
@@ -775,7 +825,7 @@ export function RecordModal({
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Client Name *
                   </label>
                   <input
@@ -787,7 +837,7 @@ export function RecordModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Enquiry Status
                   </label>
                   <select
@@ -804,7 +854,7 @@ export function RecordModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Phone Number
                   </label>
                   <input
@@ -815,7 +865,7 @@ export function RecordModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
                     Email
                   </label>
                   <input
@@ -828,7 +878,7 @@ export function RecordModal({
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider text-neutral-400 font-mono">
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Message / Client Notes
                 </label>
                 <textarea
@@ -841,6 +891,150 @@ export function RecordModal({
             </>
           )}
 
+          {/* ── PRIVATE VIEWINGS FORM ── */}
+          {table === "private_viewings" && (
+            <>
+              {isEditing && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#262c36] bg-[#161a22] px-4 py-3 text-xs">
+                  <span className="text-[#e3bb93]">{formData.reference}</span>
+                  <span className="text-neutral-400">
+                    Received{" "}
+                    {formData.created_at
+                      ? new Date(formData.created_at).toLocaleString("en-IN", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })
+                      : "—"}
+                  </span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Guest Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.name || ""}
+                    onChange={(e) => handleChange("name", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Phone / WhatsApp *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="+91 98765 43210"
+                    value={formData.phone || ""}
+                    onChange={(e) => handleChange("phone", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Salon *
+                  </label>
+                  <select
+                    value={formData.branch_id || BRANCHES[0].id}
+                    onChange={(e) => handleChange("branch_id", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  >
+                    {BRANCHES.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.city} — {b.kind}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Booking Status
+                  </label>
+                  <select
+                    value={formData.status || "new"}
+                    onChange={(e) => handleChange("status", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3 py-2 text-sm text-white capitalize focus:border-[#9a6a3e] focus:outline-none"
+                  >
+                    {BOOKING_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Preferred Date *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={formData.preferred_date || ""}
+                    onChange={(e) => handleChange("preferred_date", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Preferred Time *
+                  </label>
+                  <select
+                    required
+                    value={formData.preferred_time || ""}
+                    onChange={(e) => handleChange("preferred_time", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  >
+                    <option value="" disabled>
+                      Select time
+                    </option>
+                    {ALL_TIME_SLOTS.map((slot) => (
+                      <option key={slot} value={slot}>
+                        {slot}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                  Type of Viewing *
+                </label>
+                <select
+                  value={formData.viewing_type || VIEWING_TYPES[0]}
+                  onChange={(e) => handleChange("viewing_type", e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                >
+                  {VIEWING_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {formData.piece && (
+                <p className="text-xs text-neutral-400">
+                  Booked from the piece:{" "}
+                  <span className="text-white">{formData.piece}</span>
+                </p>
+              )}
+            </>
+          )}
+
+          </fieldset>
+
           {/* Footer Action Buttons */}
           <div className="flex items-center justify-end gap-3 border-t border-[#212630] pt-5">
             <button
@@ -848,15 +1042,17 @@ export function RecordModal({
               onClick={onClose}
               className="rounded-lg px-4 py-2 text-sm text-neutral-300 hover:bg-[#1f242d] transition-colors"
             >
-              Cancel
+              {readOnly ? "Close" : "Cancel"}
             </button>
-            <button
-              type="submit"
-              disabled={isSaving || isUploading}
-              className="rounded-lg bg-[#9a6a3e] px-5 py-2 text-sm font-medium text-white hover:bg-[#855931] disabled:opacity-50 transition-colors shadow-md"
-            >
-              {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Create Record"}
-            </button>
+            {!readOnly && (
+              <button
+                type="submit"
+                disabled={isSaving || isUploading}
+                className="rounded-lg bg-[#9a6a3e] px-5 py-2 text-sm font-medium text-white hover:bg-[#855931] disabled:opacity-50 transition-colors shadow-md"
+              >
+                {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Create Record"}
+              </button>
+            )}
           </div>
         </form>
       </div>

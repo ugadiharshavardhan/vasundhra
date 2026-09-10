@@ -44,11 +44,11 @@ export function Hero() {
 
       <div className="w-full px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:px-20 lg:py-24 max-w-[90rem] mx-auto">
         <div className="max-w-2xl text-left drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
-          <h1 className="text-lg sm:text-2xl md:text-3xl lg:text-[2.1rem] font-normal tracking-wide text-paper leading-snug">
+          <h1 className="text-lg sm:text-2xl md:text-3xl lg:text-[2.1rem] tracking-wide text-paper leading-snug">
             Made to be reset, not replaced
           </h1>
 
-          <p className="mt-3 sm:mt-4 text-xs sm:text-sm text-paper/85 tracking-wide leading-relaxed">
+          <p className="line-clamp-2 mt-3 sm:mt-4 text-xs sm:text-sm text-paper/85 tracking-wide leading-relaxed">
             Uncut stones laid into gold foil, mounts finished on the side no one sees.
           </p>
 

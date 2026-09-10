@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SketchbookFrame } from "./SketchbookFrame";
 import { CategoryTabs } from "./CategoryTabs";
-import { PlateIndex, PLATE_INDEX_PAGE } from "./PlateIndex";
+import { PlateIndex } from "./PlateIndex";
 import { PlateZoom } from "./PlateZoom";
 import { RequestDetailsModal } from "./RequestDetailsModal";
 
@@ -69,7 +69,6 @@ export function PlateBrowser({
       : plates.filter((plate) => plate.category === arriving);
 
   const [activeCategory, setActiveCategory] = useState(arriving);
-  const [shown, setShown] = useState(PLATE_INDEX_PAGE);
   const [openId, setOpenId] = useState(null);
   const [enquiryId, setEnquiryId] = useState(null);
   const [currentId, setCurrentId] = useState(openingSet[0]?.id ?? null);
@@ -151,7 +150,6 @@ export function PlateBrowser({
   const selectCategory = useCallback(
     (id) => {
       setActiveCategory(id);
-      setShown(PLATE_INDEX_PAGE);
 
       const next =
         id === "all" ? plates : plates.filter((item) => item.category === id);
@@ -284,8 +282,6 @@ export function PlateBrowser({
       <PlateIndex
         plates={visible}
         currentId={currentId}
-        shown={shown}
-        onShowMore={() => setShown((n) => n + PLATE_INDEX_PAGE)}
         onSelect={selectPlate}
       />
 
@@ -344,7 +340,7 @@ export function PlateBrowser({
                       <dt className="stamp flex min-w-[9.5rem] justify-between gap-6 whitespace-nowrap text-earth/85 after:content-[':']">
                         {label}
                       </dt>
-                      <dd className="script figures text-ink">{value}</dd>
+                      <dd className="figures font-description text-sm text-ink">{value}</dd>
                     </div>
                   ))}
                 </dl>

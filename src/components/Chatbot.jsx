@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { canOptimize } from "@/lib/imageUrl";
 import { usePathname } from "next/navigation";
 import { Crest } from "./Logo";
 
@@ -19,6 +20,14 @@ const INITIAL_MESSAGE = {
     "Gold Purity & Hallmarks",
   ],
 };
+
+/* A piece's image is a full URL or path when it came from the dashboard,
+   and a bare file stem when it came from the seeded catalogue. */
+function pieceThumb(image) {
+  return image.startsWith("/") || image.startsWith("http")
+    ? image
+    : `/photos/web/thumb/${image}.webp`;
+}
 
 export function Chatbot() {
   const pathname = usePathname();
@@ -194,7 +203,7 @@ export function Chatbot() {
                 <Crest className="h-6 w-6 text-[#9a6a3e]" />
               </div>
               <div>
-                <h3 className="font-serif text-sm font-semibold tracking-wide text-earth leading-tight">
+                <h3 className="text-sm tracking-wide text-earth leading-tight">
                   Vasundhara Concierge
                 </h3>
                 <div className="flex items-center gap-1.5 mt-0.5">
@@ -270,20 +279,17 @@ export function Chatbot() {
                           {piece.image && (
                             <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-hairline bg-tan">
                               <Image
-                                src={
-                                  piece.image.startsWith("/") || piece.image.startsWith("http")
-                                    ? piece.image
-                                    : `/photos/web/thumb/${piece.image}.webp`
-                                }
+                                src={pieceThumb(piece.image)}
                                 alt={piece.title}
                                 fill
+                                sizes="48px"
                                 className="object-cover"
-                                unoptimized
+                                unoptimized={!canOptimize(pieceThumb(piece.image))}
                               />
                             </div>
                           )}
                           <div className="flex-1 min-w-0">
-                            <p className="font-serif text-xs font-medium text-earth truncate">
+                            <p className="text-xs font-medium text-earth truncate">
                               {piece.title}
                             </p>
                             <p className="text-[0.68rem] text-soft truncate mt-0.5">

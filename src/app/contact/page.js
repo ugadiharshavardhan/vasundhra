@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Crest } from "@/components/Logo";
 import { FacetRule } from "@/components/Ornaments";
 import { BRANCHES, directionsUrl } from "@/data/branches";
+import { getSiteSettings } from "@/lib/siteSettings";
+import { telHref, whatsappHref, mailtoHref } from "@/data/siteSettings";
 import { ContactPageForm } from "./ContactPageForm";
 
 export const metadata = {
@@ -10,7 +12,8 @@ export const metadata = {
     "Connect with the salon concierges and master gemmologists of Vasundhara Diamond Roof across Hyderabad, Vijayawada, and Visakhapatnam.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getSiteSettings();
   return (
     <main className="bg-paper min-h-screen">
       {/* ── Page Header ── */}
@@ -43,7 +46,7 @@ export default function ContactPage() {
                 <h2 className="mt-1 font-display text-title text-ink">
                   Send an Enquiry to Our Concierge
                 </h2>
-                <p className="mt-2 text-sm text-soft leading-relaxed">
+                <p className="line-clamp-2 mt-2 text-sm text-soft leading-relaxed">
                   Fill out your details below and our personal client representative will reach
                   out to you promptly.
                 </p>
@@ -59,7 +62,7 @@ export default function ContactPage() {
               <div>
                 <p className="stamp text-faint">Our Salons</p>
                 <h2 className="mt-2 text-title text-ink">Visit the Salons</h2>
-                <p className="prose-line mt-3 text-sm text-soft">
+                <p className="line-clamp-2 prose-line mt-3 text-sm text-soft">
                   Private viewing suites are open for walk-ins and scheduled appointments.
                 </p>
               </div>
@@ -100,14 +103,17 @@ export default function ContactPage() {
                 <div className="space-y-3 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-soft">Concierge Phone:</span>
-                    <a href="tel:+919849000000" className="text-ink hover:text-earth font-mono">
-                      +91 98490 00000
+                    <a
+                      href={telHref(settings.phone) || "tel:+919849000000"}
+                      className="text-ink hover:text-earth font-mono"
+                    >
+                      {settings.phone || "+91 98490 00000"}
                     </a>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-soft">WhatsApp Salon:</span>
                     <a
-                      href="https://wa.me/919849000000?text=Hello%20Vasundhara%20Diamond%20Roof"
+                      href={whatsappHref(settings) || "https://wa.me/919849000000?text=Hello%20Vasundhara%20Diamond%20Roof"}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-earth hover:underline"
@@ -118,10 +124,10 @@ export default function ContactPage() {
                   <div className="flex items-center justify-between">
                     <span className="text-soft">Email Dossier:</span>
                     <a
-                      href="mailto:concierge@vasundharadiamondroof.com"
+                      href={mailtoHref(settings.email) || "mailto:concierge@vasundharadiamondroof.com"}
                       className="text-ink hover:text-earth text-xs font-mono"
                     >
-                      concierge@vasundharadiamondroof.com
+                      {settings.email || "concierge@vasundharadiamondroof.com"}
                     </a>
                   </div>
                 </div>

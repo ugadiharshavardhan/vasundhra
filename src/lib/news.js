@@ -4,9 +4,17 @@ import { NEWS_ENTRIES } from "@/data/news";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+/* Newest dispatch first, by the date the dashboard sets on each article.
+   sort_order only breaks a tie between two dispatches of the same day. */
+const byNewest = (a, b) =>
+  String(b.date).localeCompare(String(a.date)) ||
+  (a.sort_order ?? a.sortOrder ?? 0) - (b.sort_order ?? b.sortOrder ?? 0);
+
+const FALLBACK = [...NEWS_ENTRIES].sort(byNewest);
+
 export async function getNews() {
   if (!url || !anonKey) {
-    return NEWS_ENTRIES;
+    return FALLBACK;
   }
 
   try {
@@ -22,16 +30,16 @@ export async function getNews() {
       .from("news")
       .select("id, slug, title, category, date, summary, body, image, published, sort_order")
       .eq("published", true)
-      .order("sort_order", { ascending: true })
-      .order("date", { ascending: false });
+      .order("date", { ascending: false })
+      .order("sort_order", { ascending: true });
 
     if (error || !data || data.length === 0) {
-      return NEWS_ENTRIES;
+      return FALLBACK;
     }
 
     return data;
   } catch {
-    return NEWS_ENTRIES;
+    return FALLBACK;
   }
 }
 

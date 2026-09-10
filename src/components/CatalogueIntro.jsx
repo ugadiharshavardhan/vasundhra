@@ -24,7 +24,7 @@
    under a title rather than as one more eyebrow. */
 export function CatalogueIntro({ title, caption, blurb }) {
   return (
-    <section className="relative">
+    <section className="relative isolate">
       {/* The column is held to 70vw at lg and to 42rem of measure inside
           that. 70vw is read off the painting itself: the lady and her tree
           run out to about 12% from the left and the rider's horse begins
@@ -32,6 +32,15 @@ export function CatalogueIntro({ title, caption, blurb }) {
           parchment centred on the page. The arcade on the home page is cut
           to the same number, off the same plate. */}
       <div className="relative mx-auto max-w-[84rem] px-4 pb-6 pt-32 text-center sm:px-8 sm:pt-44 md:pt-52 lg:w-[70vw] lg:max-w-[72rem] lg:px-10 lg:pb-8 lg:pt-60 xl:pt-68">
+        {/* Below lg the painting is drawn at its own proportion, so its
+            figures stand right at the edges of this block on a phone. A soft
+            pool of the painting's own ground sits under the words there, so
+            they read over the parchment rather than through a tree. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 top-24 -z-10 bg-[radial-gradient(closest-side,rgba(239,228,210,0.96)_62%,rgba(239,228,210,0.7)_82%,rgba(239,228,210,0))] sm:top-36 lg:hidden"
+        />
+
         <h1 className="mx-auto max-w-[16ch] text-display leading-[1.02]">{title}</h1>
 
         {/* The house mark, opened out to carry the caption: a lozenge on a
@@ -48,7 +57,7 @@ export function CatalogueIntro({ title, caption, blurb }) {
         </div>
 
         {blurb && (
-          <p className="prose-line mx-auto mt-6 max-w-[46ch] text-body text-soft">
+          <p className="line-clamp-2 prose-line mx-auto mt-6 max-w-[46ch] text-body text-soft">
             {blurb}
           </p>
         )}

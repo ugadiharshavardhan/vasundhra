@@ -32,7 +32,7 @@ export function NewsIntro({ news = [] }) {
         {/* Centered Minimal Header */}
         <h2
           id="news-intro-heading"
-          className="text-xs sm:text-[0.8rem] font-sans tracking-[0.32em] font-medium text-neutral-800 uppercase text-center mb-8 sm:mb-12 md:mb-14"
+          className="text-xs sm:text-[0.8rem] tracking-[0.32em] text-neutral-800 uppercase text-center mb-8 sm:mb-12 md:mb-14"
         >
           NEWSROOM
         </h2>
@@ -66,14 +66,14 @@ export function NewsIntro({ news = [] }) {
                   {dateStr && (
                     <time
                       dateTime={item.date}
-                      className="block text-center text-xs font-serif text-neutral-500 tracking-wide mb-2 sm:mb-2.5"
+                      className="block text-center text-xs font-description text-neutral-500 tracking-wide mb-2 sm:mb-2.5"
                     >
                       {dateStr}
                     </time>
                   )}
 
                   {/* Centered Title */}
-                  <h3 className="font-serif text-base sm:text-lg md:text-xl text-neutral-900 text-center leading-snug group-hover:text-earth transition-colors max-w-lg mx-auto">
+                  <h3 className="text-base sm:text-lg md:text-xl text-neutral-900 text-center leading-snug group-hover:text-earth transition-colors max-w-lg mx-auto">
                     {item.title}
                   </h3>
                 </Link>
@@ -86,7 +86,7 @@ export function NewsIntro({ news = [] }) {
         <div className="mt-10 sm:mt-14 text-center">
           <Link
             href="/news"
-            className="inline-flex items-center justify-center px-5 py-2 sm:px-8 sm:py-3.5 border border-earth/80 text-earth font-sans text-[0.7rem] sm:text-xs tracking-[0.22em] uppercase font-medium hover:bg-earth hover:text-paper transition-all duration-300 group shadow-sm hover:shadow-md"
+            className="inline-flex items-center justify-center px-5 py-2 sm:px-8 sm:py-3.5 border border-earth/80 text-earth text-[0.7rem] sm:text-xs tracking-[0.22em] uppercase font-medium hover:bg-earth hover:text-paper transition-all duration-300 group shadow-sm hover:shadow-md"
           >
             <span>Explore Newsroom</span>
             <span className="ml-2 font-mono text-xs transition-transform duration-200 group-hover:translate-x-1">→</span>

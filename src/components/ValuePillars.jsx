@@ -61,10 +61,10 @@ export function ValuePillars() {
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-earth/10 mb-3 text-earth transition-transform hover:scale-110 duration-300">
                 {p.icon}
               </div>
-              <h3 className="font-serif text-xs sm:text-sm font-medium text-ink">
+              <h3 className="text-xs sm:text-sm text-ink">
                 {p.title}
               </h3>
-              <p className="mt-1 text-[0.72rem] sm:text-xs text-soft">
+              <p className="line-clamp-2 mt-1 text-[0.72rem] sm:text-xs text-soft">
                 {p.desc}
               </p>
             </div>

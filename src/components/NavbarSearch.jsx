@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
+import { canOptimize } from "@/lib/imageUrl";
 import { useRouter } from "next/navigation";
 import { useSearchModal } from "./SearchModal";
 
@@ -278,8 +279,9 @@ export function NavbarSearch({ isHero = false }) {
                         src={item.image}
                         alt={item.title}
                         fill
+                        sizes="56px"
                         className="object-cover"
-                        unoptimized
+                        unoptimized={!canOptimize(item.image)}
                       />
                     </div>
                   )}
@@ -417,8 +419,9 @@ export function NavbarSearch({ isHero = false }) {
                         src={item.image}
                         alt={item.title}
                         fill
+                        sizes="48px"
                         className="object-cover"
-                        unoptimized
+                        unoptimized={!canOptimize(item.image)}
                       />
                     </div>
                   )}

@@ -202,7 +202,7 @@ export function PrivateViewingModal() {
               >
                 Request a Private Viewing
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-soft max-w-md mx-auto">
+              <p className="line-clamp-2 mt-2 text-sm leading-relaxed text-soft max-w-md mx-auto">
                 Step inside our private salon for a personalized consultation with
                 our master gemmologists and design curators.
               </p>

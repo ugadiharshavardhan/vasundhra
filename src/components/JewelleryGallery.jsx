@@ -67,7 +67,7 @@ export function JewelleryGallery() {
       <div className="mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:py-28 lg:px-10">
         <div className="max-w-[46rem]">
           <h1 className="text-display leading-[1.04]">The salon archive</h1>
-          <p className="prose-line mt-4 sm:mt-6 max-w-[56ch] text-soft">
+          <p className="line-clamp-2 prose-line mt-4 sm:mt-6 max-w-[56ch] text-soft">
             Uncut polki, kundan settings, step-cut court stones and gold worked
             by hand — photographed as the pieces left the workshop.
           </p>
@@ -138,7 +138,7 @@ export function JewelleryGallery() {
           <h2 className="max-w-[22ch] text-title leading-tight">
             Any of these can be seen in person
           </h2>
-          <p className="prose-line mt-4 max-w-[52ch] text-soft">
+          <p className="line-clamp-2 prose-line mt-4 max-w-[52ch] text-soft">
             At the salons in Hyderabad, Vijayawada or Visakhapatnam, under
             daylight rather than a display lamp.
           </p>

@@ -18,7 +18,7 @@ export default async function ExperiencePage() {
       <section className="bg-paper">
         <div className="mx-auto max-w-[78rem] px-4 pb-4 pt-12 sm:px-8 sm:pt-16 md:pt-20 lg:pt-28 lg:px-10">
           <h1 className="max-w-[16ch] font-display text-display leading-[0.98] text-earth">Experience</h1>
-          <p className="mt-6 sm:mt-10 max-w-[54ch] text-lede leading-relaxed text-soft">
+          <p className="line-clamp-2 mt-6 sm:mt-10 max-w-[54ch] text-lede leading-relaxed text-soft">
             Buying jewellery of this kind is slow on purpose. Here is what that
             looks like from your side of the counter.
           </p>
@@ -35,7 +35,7 @@ export default async function ExperiencePage() {
             {OFFERINGS.map(({ id, title, body }) => (
               <li key={id} className="border-t border-hairline pt-6 sm:pt-8">
                 <h2 className="text-title leading-tight">{title}</h2>
-                <p className="mt-3 sm:mt-4 max-w-[44ch] leading-relaxed text-soft">{body}</p>
+                <p className="line-clamp-2 mt-3 sm:mt-4 max-w-[44ch] leading-relaxed text-soft">{body}</p>
               </li>
             ))}
           </ol>
