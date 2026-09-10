@@ -1,5 +1,6 @@
 import Image from "next/image";
-import defaultPlate from "../../public/miniatures/jewellerypagebg.png";
+
+const DEFAULT_PLATE = "/miniatures/jewellerypagebg.png";
 
 /* The painted page background for Jewellery and Wedding.
    ══════════════════════════════════════════════════════════════════════
@@ -29,14 +30,13 @@ const FOOT_MASK =
   "linear-gradient(to top, #000 0%, #000 55%, rgba(0,0,0,.45) 68%, transparent 82%)";
 
 export function PaintedPage({
-  src,
+  src = DEFAULT_PLATE,
   width = 967,
   height = 1627,
   ground = "#efe4d2",
   priority = true,
 }) {
-  // Use statically imported defaultPlate when src is not provided or points to the default path
-  const plateSrc = !src || src === "/miniatures/jewellerypagebg.png" ? defaultPlate : src;
+  const plateSrc = src || DEFAULT_PLATE;
   const plateWidth = typeof plateSrc === "object" && plateSrc.width ? plateSrc.width : width;
   const plateHeight = typeof plateSrc === "object" && plateSrc.height ? plateSrc.height : height;
 

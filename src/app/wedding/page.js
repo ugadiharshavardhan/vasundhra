@@ -17,26 +17,13 @@ export const metadata = {
    the other, and one PlateBrowser means the two can never drift apart. The
    painted margins and the title block are shared for the same reason. */
 export default async function WeddingPage({ searchParams }) {
-  /* See the note on the Jewellery page: same parameter, same reason. */
-  const { category } = await searchParams;
+  const sp = await searchParams;
+  const category = sp?.category;
   const plates = await getPlatesByGroup("wedding");
   const categories = categoriesFor(plates);
 
   return (
     <main className="relative min-h-[calc(100vw*1626/967)] overflow-hidden bg-parchment">
-      {/* The painting, drawn once for the whole page: the head of it
-          has to carry on under the row of categories and the foot of it
-          has to reach the footer's rule, and neither fits inside any one
-          of the sections below.
-
-          `overflow-hidden` is what lets the bands be laid edge to edge
-          without opening a horizontal scrollbar. It is safe over the
-          plate dialog, which is fixed: only a transform on an ancestor
-          would clip that, and nothing here carries one.
-
-          The minimum height is the plate's own proportion (967 × 1626),
-          so on a wide screen the painting is never drawn wider than it
-          was painted. */}
       <PaintedPage />
 
       <CatalogueIntro
@@ -45,9 +32,6 @@ export default async function WeddingPage({ searchParams }) {
         blurb="Bridal, groom and engagement pieces, made for the ceremonies they are worn to and kept long after."
       />
 
-      {/* Named for a screen reader only — see the note on the same section
-          in the Jewellery page, which also covers what the cutouts measure
-          themselves against. */}
       <section
         id="sketchbook"
         aria-label="The wedding sketchbook"

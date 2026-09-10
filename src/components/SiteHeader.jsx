@@ -25,7 +25,7 @@ const NAV_ALL = [...NAV_LEFT, ...NAV_RIGHT];
 
 function NavList({ items, pathname, isHero = false, className = "" }) {
   return (
-    <ul className={`script flex items-center gap-6 lg:gap-8 ${className}`}>
+    <ul className={`script flex items-center gap-6 lg:gap-8 text-sm lg:text-[0.95rem] font-medium tracking-[0.02em] ${className}`}>
       {items.map((item) => {
         const active = pathname === item.href;
         return (
@@ -167,7 +167,7 @@ export function SiteHeader() {
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-controls="site-menu"
-            className={`script flex items-center gap-2 transition-colors ${
+            className={`script flex items-center gap-2 text-sm font-medium transition-colors ${
               isHero
                 ? "text-paper hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
                 : "text-soft hover:text-ink"
@@ -219,7 +219,7 @@ export function SiteHeader() {
             carries it there, so it steps aside rather than crowding. */}
         <Link
           href="/private-viewing"
-          className={`script hidden justify-self-end whitespace-nowrap transition-colors sm:block lg:hidden ${
+          className={`script hidden justify-self-end whitespace-nowrap text-sm font-medium transition-colors sm:block lg:hidden ${
             isHero
               ? "text-paper hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
               : "text-soft hover:text-ink"
@@ -242,7 +242,7 @@ export function SiteHeader() {
                 href={item.href}
                 onClick={() => setOpen(false)}
                 aria-current={pathname === item.href ? "page" : undefined}
-                className="block py-2.5 text-xs sm:py-3.5 sm:text-sm text-ink transition-colors hover:text-bark"
+                className="block py-2.5 text-sm sm:py-3.5 sm:text-[0.95rem] font-medium text-ink transition-colors hover:text-bark"
               >
                 {item.label}
               </Link>

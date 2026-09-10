@@ -34,7 +34,7 @@ export function NewsIntro({ news = [] }) {
           id="news-intro-heading"
           className="text-xs sm:text-[0.8rem] tracking-[0.32em] text-neutral-800 uppercase text-center mb-8 sm:mb-12 md:mb-14"
         >
-          NEWSROOM
+          EXHIBITIONS
         </h2>
 
         {/* 2-Column Grid (Image, Date, Title only) */}
@@ -88,7 +88,7 @@ export function NewsIntro({ news = [] }) {
             href="/news"
             className="inline-flex items-center justify-center px-5 py-2 sm:px-8 sm:py-3.5 border border-earth/80 text-earth text-[0.7rem] sm:text-xs tracking-[0.22em] uppercase font-medium hover:bg-earth hover:text-paper transition-all duration-300 group shadow-sm hover:shadow-md"
           >
-            <span>Explore Newsroom</span>
+            <span>Explore Exhibitions</span>
             <span className="ml-2 font-mono text-xs transition-transform duration-200 group-hover:translate-x-1">→</span>
           </Link>
         </div>

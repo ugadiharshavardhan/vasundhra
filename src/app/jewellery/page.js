@@ -16,7 +16,8 @@ export const metadata = {
    trip, and it buys a first paint that is already the right shelf instead
    of one that filters itself after hydration. */
 export default async function JewelleryPage({ searchParams }) {
-  const { category } = await searchParams;
+  const sp = await searchParams;
+  const category = sp?.category;
   const plates = await getPlatesByGroup("jewellery");
   const categories = categoriesFor(plates);
 

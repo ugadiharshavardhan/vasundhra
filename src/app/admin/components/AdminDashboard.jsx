@@ -51,6 +51,12 @@ const TABLES = [
     description: "Flagship salons, regional showrooms, and consultation offices",
   },
   {
+    id: "achievements",
+    label: "Achievements",
+    icon: "🏆",
+    description: "House milestones, awards, and foundational distinctions",
+  },
+  {
     id: "item_enquiries",
     label: "Enquiries & Leads",
     icon: "📩",
@@ -632,6 +638,13 @@ export function AdminDashboard({ user }) {
                         <th className="px-4 py-3.5">Bio Overview</th>
                       </>
                     )}
+                    {activeTable === "achievements" && (
+                      <>
+                        <th className="px-4 py-3.5">Highlight Metric</th>
+                        <th className="px-4 py-3.5">Subtitle</th>
+                        <th className="px-4 py-3.5">Description</th>
+                      </>
+                    )}
                     {activeTable === "item_enquiries" && (
                       <>
                         <th className="px-4 py-3.5">Item Asked</th>
@@ -674,7 +687,7 @@ export function AdminDashboard({ user }) {
                           ) : (
                             (!["item_enquiries", "private_viewings"].includes(activeTable)) && (
                               <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-xl border border-[#252b37] bg-[#161a22] text-2xl text-neutral-500 shadow-sm select-none">
-                                {activeTable === "wedding_jewellery_items" ? "💍" : activeTable === "jewellery_items" ? "💎" : activeTable === "news" ? "📰" : activeTable === "branches" ? "📍" : "🏛️"}
+                                {activeTable === "wedding_jewellery_items" ? "💍" : activeTable === "jewellery_items" ? "💎" : activeTable === "news" ? "📰" : activeTable === "branches" ? "📍" : activeTable === "achievements" ? "🏆" : "🏛️"}
                               </div>
                             )
                           )}
@@ -780,6 +793,23 @@ export function AdminDashboard({ user }) {
                           </td>
                           <td className="px-4 py-4 text-xs sm:text-sm text-neutral-300 max-w-[22rem] truncate align-middle">
                             {row.body}
+                          </td>
+                        </>
+                      )}
+
+                      {/* Achievements Columns */}
+                      {activeTable === "achievements" && (
+                        <>
+                          <td className="px-4 py-4 whitespace-nowrap align-middle">
+                            <span className="rounded border border-[#9a6a3e]/40 bg-[#9a6a3e]/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#e3bb93]">
+                              {row.highlight}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4 text-xs text-neutral-400 whitespace-nowrap align-middle">
+                            {row.subtitle}
+                          </td>
+                          <td className="px-4 py-4 text-xs sm:text-sm text-neutral-300 max-w-[22rem] truncate align-middle">
+                            {row.description}
                           </td>
                         </>
                       )}

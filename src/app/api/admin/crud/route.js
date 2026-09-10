@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getAdminSession } from "@/lib/adminAuth";
 import { BRANCHES } from "@/data/branches";
+import { ACHIEVEMENTS } from "@/data/achievements";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -11,6 +12,7 @@ const ALLOWED_TABLES = [
   "news",
   "founders",
   "branches",
+  "achievements",
   "item_enquiries",
   "private_viewings",
 ];
@@ -31,6 +33,13 @@ const BRANCHES_STORE_FILE = path.join(
   "src",
   "data",
   "branches-store.json"
+);
+
+const ACHIEVEMENTS_STORE_FILE = path.join(
+  process.cwd(),
+  "src",
+  "data",
+  "achievements-store.json"
 );
 
 function getSupabaseClient() {
@@ -97,6 +106,43 @@ async function writeBranchesStore(data) {
   }
 }
 
+function isAchievementsMissingError(table, err) {
+  if (table !== "achievements") return false;
+  return true;
+}
+
+async function readAchievementsStore() {
+  try {
+    const raw = await fs.readFile(ACHIEVEMENTS_STORE_FILE, "utf-8");
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch (err) {
+    // ignore read error and fall back to ACHIEVEMENTS
+  }
+
+  return ACHIEVEMENTS.map((a, i) => ({
+    id: a.id || `ach-${i + 1}`,
+    title: a.title,
+    subtitle: a.subtitle,
+    highlight: a.highlight,
+    description: a.description,
+    image: a.image,
+    sort_order: a.sort_order ?? i + 1,
+    is_active: a.is_active !== undefined ? a.is_active : true,
+    created_at: new Date().toISOString(),
+  }));
+}
+
+async function writeAchievementsStore(data) {
+  try {
+    await fs.writeFile(ACHIEVEMENTS_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
+  } catch (err) {
+    console.error("[admin-crud] Failed to write achievements store:", err);
+  }
+}
+
 // ── GET: Read records with search, filter, and pagination ──────────────
 export async function GET(request) {
   const session = await getAdminSession();
@@ -146,7 +192,7 @@ export async function GET(request) {
         query = query.eq("status", status);
       } else if (table === "news") {
         query = query.eq("published", status === "published");
-      } else if (table === "jewellery_items" || table === "wedding_jewellery_items" || table === "branches") {
+      } else if (table === "jewellery_items" || table === "wedding_jewellery_items" || table === "branches" || table === "achievements") {
         query = query.eq("is_active", status === "active");
       }
     }
@@ -161,6 +207,8 @@ export async function GET(request) {
         query = query.or(`name.ilike.%${search}%,role.ilike.%${search}%,rank.ilike.%${search}%`);
       } else if (table === "branches") {
         query = query.or(`city.ilike.%${search}%,name.ilike.%${search}%,address.ilike.%${search}%,phone.ilike.%${search}%`);
+      } else if (table === "achievements") {
+        query = query.or(`title.ilike.%${search}%,subtitle.ilike.%${search}%,highlight.ilike.%${search}%,description.ilike.%${search}%`);
       } else if (table === "item_enquiries") {
         query = query.or(`name.ilike.%${search}%,item_code.ilike.%${search}%,phone.ilike.%${search}%,email.ilike.%${search}%`);
       } else if (table === "private_viewings") {
@@ -197,6 +245,37 @@ export async function GET(request) {
             (b.name && b.name.toLowerCase().includes(q)) ||
             (b.address && b.address.toLowerCase().includes(q)) ||
             (b.phone && b.phone.toLowerCase().includes(q))
+        );
+      }
+
+      list.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+      const total = list.length;
+      const paginated = list.slice(from, to + 1);
+
+      return NextResponse.json({
+        data: paginated,
+        count: total,
+        page,
+        limit,
+      });
+    }
+
+    if (isAchievementsMissingError(table, err)) {
+      let list = await readAchievementsStore();
+
+      if (status && status !== "all") {
+        const isActive = status === "active";
+        list = list.filter((a) => a.is_active === isActive);
+      }
+
+      if (search) {
+        const q = search.toLowerCase();
+        list = list.filter(
+          (a) =>
+            (a.title && a.title.toLowerCase().includes(q)) ||
+            (a.subtitle && a.subtitle.toLowerCase().includes(q)) ||
+            (a.highlight && a.highlight.toLowerCase().includes(q)) ||
+            (a.description && a.description.toLowerCase().includes(q))
         );
       }
 
@@ -279,6 +358,23 @@ export async function POST(request) {
 
         list.push(newRecord);
         await writeBranchesStore(list);
+        return NextResponse.json({ success: true, data: newRecord });
+      }
+
+      if (isAchievementsMissingError(table, insertErr)) {
+        const list = await readAchievementsStore();
+        const genId = `ach-${Date.now()}`;
+
+        const newRecord = {
+          id: genId,
+          ...payload,
+          sort_order: payload.sort_order ?? list.length + 1,
+          is_active: payload.is_active !== undefined ? payload.is_active : true,
+          created_at: new Date().toISOString(),
+        };
+
+        list.push(newRecord);
+        await writeAchievementsStore(list);
         return NextResponse.json({ success: true, data: newRecord });
       }
       throw insertErr;
@@ -380,6 +476,34 @@ export async function PUT(request) {
         await writeBranchesStore(list);
         return NextResponse.json({ success: true, data: updatedRecord });
       }
+
+      if (isAchievementsMissingError(table, updateErr)) {
+        const list = await readAchievementsStore();
+        const strId = String(id).toLowerCase();
+        const idx = list.findIndex(
+          (a) => String(a.id || "").toLowerCase() === strId
+        );
+
+        let updatedRecord;
+        if (idx !== -1) {
+          list[idx] = {
+            ...list[idx],
+            ...payload,
+            updated_at: new Date().toISOString(),
+          };
+          updatedRecord = list[idx];
+        } else {
+          updatedRecord = {
+            id,
+            ...payload,
+            updated_at: new Date().toISOString(),
+          };
+          list.push(updatedRecord);
+        }
+
+        await writeAchievementsStore(list);
+        return NextResponse.json({ success: true, data: updatedRecord });
+      }
       throw updateErr;
     }
   } catch (err) {
@@ -433,6 +557,14 @@ export async function DELETE(request) {
             String(b.city || "").toLowerCase() !== strId
         );
         await writeBranchesStore(list);
+        return NextResponse.json({ success: true, id });
+      }
+
+      if (isAchievementsMissingError(table, deleteErr)) {
+        let list = await readAchievementsStore();
+        const strId = String(id).toLowerCase();
+        list = list.filter((a) => String(a.id || "").toLowerCase() !== strId);
+        await writeAchievementsStore(list);
         return NextResponse.json({ success: true, id });
       }
       throw deleteErr;

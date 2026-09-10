@@ -687,6 +687,94 @@
     }
   }
 
+  /* ── achievements continuous marquee ──────────────────────────────────
+     Continuous end-to-end drift of the house achievements. Moves seamlessly
+     over duration, pauses on hover and modal focus. */
+  .achievements-viewport {
+    overflow: hidden;
+    width: 100%;
+    position: relative;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 4%,
+      #000 96%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 4%,
+      #000 96%,
+      transparent 100%
+    );
+  }
+
+  .achievements-track {
+    display: flex;
+    width: max-content;
+    animation: achievements-drift 48s linear infinite;
+    will-change: transform;
+  }
+
+  @media (hover: hover) {
+    .achievements-viewport:hover .achievements-track {
+      animation-play-state: paused;
+    }
+  }
+
+  .achievements-viewport:focus-within .achievements-track {
+    animation-play-state: paused;
+  }
+
+  .achievements-cell {
+    flex: 0 0 auto;
+    width: 17rem;
+    margin-right: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .achievements-cell {
+      width: 19rem;
+      margin-right: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .achievements-cell {
+      width: 21rem;
+      margin-right: 1.75rem;
+    }
+  }
+
+  @keyframes achievements-drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .achievements-track {
+      animation: none !important;
+      transform: none !important;
+    }
+
+    .achievements-viewport {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-inline: 1.5rem;
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+
+    .achievements-cell {
+      scroll-snap-align: center;
+    }
+  }
+
   /* ── the one orchestrated moment ─────────────────────────────────────
      The hero settles once on load. This used to run with `both` fill from
      opacity 0, which meant anything that stopped the animation running —

@@ -100,6 +100,15 @@ export function RecordModal({
           body: "",
           image: "",
         });
+      } else if (table === "achievements") {
+        setFormData({
+          title: "",
+          subtitle: "Artisanal Legacy & Heritage",
+          highlight: "30+ Years",
+          description: "",
+          image: "",
+          is_active: true,
+        });
       } else if (table === "item_enquiries") {
         setFormData({
           item_code: "VDR-01",
@@ -815,6 +824,94 @@ export function RecordModal({
                 />
                 <label htmlFor="is_active_branch" className="text-sm text-white font-medium">
                   Active (Displayed in store locator & concierge)
+                </label>
+              </div>
+            </>
+          )}
+
+          {/* ── ACHIEVEMENTS FORM ── */}
+          {table === "achievements" && (
+            <>
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                  Achievement Title / Milestone *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Three Decades of Haute Joaillerie"
+                  value={formData.title || ""}
+                  onChange={(e) => handleChange("title", e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Highlight Metric / Badge *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. 30+ Years, National Award, 50,000+ Patrons"
+                    value={formData.highlight || ""}
+                    onChange={(e) => handleChange("highlight", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Category / Subtitle *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Artisanal Legacy & Heritage"
+                    value={formData.subtitle || ""}
+                    onChange={(e) => handleChange("subtitle", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                  Short Description (Card Teaser) *
+                </label>
+                <textarea
+                  required
+                  rows={2}
+                  placeholder="Concise 1-2 sentence overview for the card..."
+                  value={formData.description || ""}
+                  onChange={(e) => handleChange("description", e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                  Full Story & Heritage Citation (Shown in Popup Modal)
+                </label>
+                <textarea
+                  rows={4}
+                  placeholder="Detailed narrative and historical significance displayed when clicking the card..."
+                  value={formData.body || ""}
+                  onChange={(e) => handleChange("body", e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center gap-3 pt-2">
+                <input
+                  type="checkbox"
+                  id="is_active_achievement"
+                  checked={Boolean(formData.is_active ?? true)}
+                  onChange={(e) => handleChange("is_active", e.target.checked)}
+                  className="h-4 w-4 rounded border-neutral-700 bg-neutral-800 text-[#9a6a3e] focus:ring-[#9a6a3e]"
+                />
+                <label htmlFor="is_active_achievement" className="text-sm text-white font-medium">
+                  Active (Displayed on public landing page horizontal scroll)
                 </label>
               </div>
             </>

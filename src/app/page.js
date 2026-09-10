@@ -3,12 +3,17 @@ import { CollectionArches } from "@/components/CollectionArches";
 import { ExperienceIntro } from "@/components/ExperienceIntro";
 import { House } from "@/components/House";
 import { ValuePillars } from "@/components/ValuePillars";
+import { Achievements } from "@/components/Achievements";
 import { NewsIntro } from "@/components/NewsIntro";
 import { Stores } from "@/components/Stores";
 import { getFeaturedNews } from "@/lib/news";
+import { getAchievements } from "@/lib/achievements";
 
 export default async function Home() {
-  const news = await getFeaturedNews(2);
+  const [news, achievements] = await Promise.all([
+    getFeaturedNews(2),
+    getAchievements(),
+  ]);
 
   return (
     <main className="relative bg-paper">
@@ -27,7 +32,10 @@ export default async function Home() {
       {/* 4. Heritage Indic Craftsmanship Pillars */}
       <ValuePillars />
 
-      {/* 5. Atelier Dispatches & Exhibitions (Newsroom) */}
+      {/* 5. House Distinctions & Milestones (Horizontal Scrolling) */}
+      <Achievements achievements={achievements} />
+
+      {/* 6. Atelier Dispatches & Exhibitions */}
       <NewsIntro news={news} />
 
       {/* 7. Our Stores — Salons & showrooms seamlessly combined with above section */}

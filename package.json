@@ -11,7 +11,8 @@
     "photos": "node scripts/build-photo-derivatives.js",
     "seed:jewellery": "node --env-file=.env scripts/seed-jewellery.mjs",
     "seed:founders-news": "node --env-file=.env scripts/seed-founders-news.mjs",
-    "seed": "npm run seed:jewellery && npm run seed:founders-news"
+    "seed:achievements": "node --env-file=.env scripts/seed-achievements.mjs",
+    "seed": "npm run seed:jewellery && npm run seed:founders-news && npm run seed:achievements"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.115.0",
