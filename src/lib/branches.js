@@ -28,7 +28,7 @@ function formatBranch(b) {
     address: b.address,
     phone: b.phone,
     email: b.email,
-    hours: b.timings || b.hours || "10:30 AM – 8:30 PM (Daily)",
+    hours: b.timings || b.hours || "10:30 AM to 8:30 PM (Daily)",
     image: b.image || `/branches/${(b.city || "").toLowerCase()}.jpg`,
     alt: b.alt || `The Vasundhara salon in ${b.city}`,
     map_link: b.map_link,

@@ -9,7 +9,7 @@ export function FamilySection({ showIndex = false }) {
   const photo = settings?.family_photo || "/Vasundhara4977.webp";
   const photoAlt =
     settings?.family_photo_alt ||
-    "The Kasaraneni family — founders of Vasundhara Diamond Roof";
+    "The Kasaraneni family, founders of Vasundhara Diamond Roof";
 
   return (
     <section
@@ -76,7 +76,7 @@ export function FamilySection({ showIndex = false }) {
           <p className="prose-line text-soft max-w-[54ch] mx-auto">
             The salons in Hyderabad, Vijayawada and Visakhapatnam are run by
             the same people who commission the work, which is why a piece can
-            be brought back years later and be recognised — not from a record,
+            be brought back years later and be recognised, not from a record
             but by the person who watched it being made.
           </p>
         </div>

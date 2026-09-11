@@ -555,7 +555,7 @@ const RAW = [
 /* Grams, printed the way a bench slip prints them: two decimals, always, so
    a column of weights lines up on the point. */
 export const grams = (value) =>
-  value === null || value === undefined ? "—" : `${Number(value).toFixed(2)} Grams`;
+  value === null || value === undefined ? "On request" : `${Number(value).toFixed(2)} Grams`;
 
 /* The specification as the five rows a spread and a detail panel both show.
    Derived rather than stored, so there is exactly one place that decides

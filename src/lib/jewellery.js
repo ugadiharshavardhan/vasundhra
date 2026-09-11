@@ -115,7 +115,7 @@ function warnOnce(reason) {
   if (warned) return;
   warned = true;
   console.warn(
-    `[jewellery] Serving the catalogue from src/data/jewelleryCatalogue.js — ${reason}. ` +
+    `[jewellery] Serving the catalogue from src/data/jewelleryCatalogue.js: ${reason}. ` +
     "Apply supabase/migrations/, then `npm run seed:jewellery`."
   );
 }
@@ -167,7 +167,7 @@ export async function getPlates() {
      someone mid-edit in the dashboard and their business, and dropping the
      other thirty-four for it would be worse than showing it. */
   if (!rows.some((row) => row.metal_type)) {
-    warnOnce("the tables carry no specification — they have not been seeded");
+    warnOnce("the tables carry no specification; they have not been seeded");
     return fromCatalogue();
   }
 

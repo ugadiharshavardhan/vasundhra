@@ -50,7 +50,7 @@ export function FoundersSection({ founders, index }) {
             The People the House Answers To
           </h2>
           <p className="prose-line mt-4 text-soft sm:mt-6 max-w-[54ch]">
-            Four offices — commerce, brand, operations, and design — held by
+            Four offices (commerce, brand, operations and design) held by
             the people who run the house rather than by anyone appointed to
             represent it. A piece brought back years later is recognised by
             one of them.

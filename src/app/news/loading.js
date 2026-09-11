@@ -1,50 +1,55 @@
 import { SkeletonBox, SkeletonLine, SkeletonScreen } from "@/components/Skeleton";
 
-/* News is three columns from lg — a margin either side, where the page
-   stands its miniatures, and the dispatches in the 44vw between them —
-   and one centred column below that. The head and the cards are copied
-   from the page so nothing moves when it arrives. The margins stay empty
-   here: a placeholder the shape of a peacock would only be a grey peacock.
+/* The newsroom as it arrives: the masthead with its row of categories,
+   the lead story laid wide, and a row of three cards, in the page's own
+   84rem column.
 
-   News reads ?page=, so it renders per request and this is the fallback a
-   visitor actually waits behind when they press "View more". */
+   News reads ?category= and ?page=, so it renders per request and this is
+   the fallback a visitor actually waits behind on every change of view. */
 export default function Loading() {
   return (
     <SkeletonScreen label="Loading the newsroom">
-      <main className="bg-paper lg:grid lg:grid-cols-[1fr_44vw_1fr]">
-        <div className="hidden lg:block" />
+      <main className="bg-paper">
+        <div className="border-b border-hairline">
+          <div className="mx-auto max-w-[84rem] px-4 pt-12 sm:px-8 sm:pt-16 md:pt-20 lg:px-10 lg:pt-24">
+            <SkeletonLine className="h-2.5 w-28" />
+            <SkeletonLine className="mt-4 h-8 w-[min(30rem,86%)] sm:h-11 lg:h-16" />
+            <div className="mt-5 max-w-[56ch] space-y-3">
+              <SkeletonLine className="h-3 w-full" />
+              <SkeletonLine className="h-3 w-[55%]" />
+            </div>
+            <div className="mt-8 flex gap-6 pb-3.5 sm:mt-10 sm:gap-8">
+              {["w-20", "w-20", "w-24", "w-24"].map((w, i) => (
+                <SkeletonLine key={i} className={`h-3 ${w}`} />
+              ))}
+            </div>
+          </div>
+        </div>
 
-        <div className="min-w-0">
-          <div className="mx-auto flex max-w-[40rem] flex-col items-center px-4 pb-10 pt-12 sm:px-8 sm:pb-12 sm:pt-16 md:pt-20 lg:max-w-none lg:px-0 lg:pt-24">
-            <SkeletonLine className="h-2.5 w-36" />
-            <SkeletonLine className="mt-4 h-9 w-40 sm:h-12 sm:w-52 lg:h-16 lg:w-60" />
-            <div className="mt-6 w-[min(46ch,90%)] space-y-3">
-              <SkeletonLine className="h-3.5 w-full" />
-              <SkeletonLine className="mx-auto h-3.5 w-[62%]" />
+        <div className="mx-auto max-w-[84rem] px-4 py-10 sm:px-8 sm:py-14 lg:px-10 lg:py-16">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
+            <SkeletonBox className="aspect-[16/10] w-full" />
+            <div>
+              <SkeletonLine className="h-2.5 w-44" />
+              <SkeletonLine className="mt-5 h-7 w-[90%]" />
+              <SkeletonLine className="mt-2 h-7 w-[64%]" />
+              <SkeletonLine className="mt-5 h-3 w-full" />
+              <SkeletonLine className="mt-2 h-3 w-[70%]" />
             </div>
           </div>
 
-          <ol className="mx-auto flex max-w-[40rem] flex-col gap-6 px-4 pb-16 sm:gap-8 sm:px-8 sm:pb-24 lg:max-w-none lg:px-0 lg:pb-32">
+          <div className="mt-16 grid gap-x-8 gap-y-12 border-t border-hairline pt-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
             {Array.from({ length: 3 }, (_, i) => (
-              <li key={i} className="overflow-hidden border border-hairline/90 bg-leaf">
-                <SkeletonBox className="aspect-[5/2] w-full" />
-                <div className="px-5 py-5 sm:px-7 sm:py-6">
-                  <div className="flex items-center gap-2.5">
-                    <SkeletonLine className="h-2.5 w-20" />
-                    <SkeletonLine className="h-2.5 w-24" />
-                  </div>
-                  <SkeletonLine className="mt-4 h-5 w-[min(22rem,86%)]" />
-                  <div className="mt-4 space-y-3">
-                    <SkeletonLine className="h-3 w-full" />
-                    <SkeletonLine className="h-3 w-[62%]" />
-                  </div>
-                </div>
-              </li>
+              <div key={i}>
+                <SkeletonBox className="aspect-[16/10] w-full" />
+                <SkeletonLine className="mt-5 h-2.5 w-36" />
+                <SkeletonLine className="mt-4 h-5 w-[85%]" />
+                <SkeletonLine className="mt-3 h-3 w-full" />
+                <SkeletonLine className="mt-2 h-3 w-[60%]" />
+              </div>
             ))}
-          </ol>
+          </div>
         </div>
-
-        <div className="hidden lg:block" />
       </main>
     </SkeletonScreen>
   );

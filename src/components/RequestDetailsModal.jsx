@@ -135,7 +135,7 @@ export function RequestDetailsModal({ plate, onClose }) {
         {done ? (
           <div className="mt-8 border-t border-hairline pt-8">
             <p className="prose-line text-soft">
-              Thank you — the enquiry is with the salon, and someone will reach
+              Thank you. The enquiry is with the salon, and someone will reach
               you by {form.contactVia === "whatsapp" ? "WhatsApp" : form.contactVia}.
             </p>
             <button type="button" onClick={onClose} className="rule-link script mt-8">

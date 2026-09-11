@@ -30,15 +30,20 @@ export function CatalogueIntro({ title, caption, blurb }) {
           run out to about 12% from the left and the rider's horse begins
           at about 86%, so 2 × (50 − 14) is the widest strip of clear
           parchment centred on the page. The arcade on the home page is cut
-          to the same number, off the same plate. */}
-      <div className="relative mx-auto max-w-[84rem] px-4 pb-6 pt-32 text-center sm:px-8 sm:pt-44 md:pt-52 lg:w-[70vw] lg:max-w-[72rem] lg:px-10 lg:pb-8 lg:pt-60 xl:pt-68">
+          to the same number, off the same plate.
+
+          The title stands a short way under the header — 2.5rem on a phone,
+          up to 5rem on a wide screen. It was pushed down up to 17rem once,
+          to sit in the painted arch, which left the whole top of the page
+          empty and the book below the fold. */}
+      <div className="relative mx-auto max-w-[84rem] px-4 pb-6 pt-10 text-center sm:px-8 sm:pt-12 md:pt-14 lg:w-[70vw] lg:max-w-[72rem] lg:px-10 lg:pb-8 lg:pt-16 xl:pt-20">
         {/* Below lg the painting is drawn at its own proportion, so its
             figures stand right at the edges of this block on a phone. A soft
             pool of the painting's own ground sits under the words there, so
             they read over the parchment rather than through a tree. */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 top-24 -z-10 bg-[radial-gradient(closest-side,rgba(239,228,210,0.96)_62%,rgba(239,228,210,0.7)_82%,rgba(239,228,210,0))] sm:top-36 lg:hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 top-4 -z-10 bg-[radial-gradient(closest-side,rgba(239,228,210,0.96)_62%,rgba(239,228,210,0.7)_82%,rgba(239,228,210,0))] sm:top-6 lg:hidden"
         />
 
         <h1 className="mx-auto max-w-[16ch] text-display leading-[1.02]">{title}</h1>

@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Admin Portal — Vasundhara Diamond Roof",
+  title: "Admin Portal | Vasundhara Diamond Roof",
 };
 
 export default function AdminLayout({ children }) {

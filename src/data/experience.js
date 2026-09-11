@@ -27,6 +27,6 @@ export const OFFERINGS = [
     id: "care",
     title: "Care and restoration",
     body:
-      "Settings loosen and gold wears thin — both are ordinary, and both are fixable. Bring a piece back whenever it needs checking.",
+      "Settings loosen and gold wears thin. Both are ordinary, and both are fixable. Bring a piece back whenever it needs checking.",
   },
 ];

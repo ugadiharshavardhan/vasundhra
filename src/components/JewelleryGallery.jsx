@@ -1,15 +1,25 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import DriftWall from "@/components/DriftWall";
 import { GALLERY_PHOTOS } from "@/data/galleryPhotos";
 
-/* The full salon archive as a filterable grid — the Gallery route.
+/* The full salon archive — the Gallery route.
 
-   Every card is a web derivative, not one of the 28MB masters the page used
-   to hand the browser: the grid loads the 760px copy and the lightbox the
-   1600px one. See scripts/build-photo-derivatives.js. */
+   It opens on the whole archive as a drifting wall (DriftWall, from React
+   Bits): the photographs in columns sliding past each other in
+   perspective, beside the title. A photograph lifts when the pointer finds
+   it, its column stops under it, and pressing it opens it whole. Under the
+   wall the same archive is a still grid, filtered by kind — the way to go
+   through it piece by piece, and the way in for anyone who has asked for
+   less motion, for whom the wall stands still.
+
+   Every picture is a web derivative, not one of the 28MB masters the page
+   used to hand the browser: the grid loads the 760px copy (the wall a copy
+   next/image cuts from it at tile size) and the lightbox the 1600px one.
+   See scripts/build-photo-derivatives.js. */
 
 const CATEGORIES = [
   "All",
@@ -21,9 +31,65 @@ const CATEGORIES = [
   "Earrings",
 ];
 
+const WALL_ITEMS = GALLERY_PHOTOS.map((photo) => ({
+  image: photo.thumb,
+  title: photo.title,
+  photo,
+}));
+
+/* The wall in the site's own colours: the tiles rest a little sunk into the
+   parchment, washed with it, and come up to full colour when lifted. */
+const WALL_STYLE = {
+  gap: 16,
+  radius: 2,
+  tilt: 16,
+  turn: -14,
+  perspective: 1200,
+  depth: 120,
+  speed: 30,
+  variance: 0.45,
+  parallax: 0.5,
+  lift: 56,
+  dim: 0.9,
+  overlayColor: "#efe4d2",
+  overlayOpacity: 0.22,
+  tileColor: "#e8decb",
+  shadowColor: "rgba(43, 39, 33, 0.5)",
+  focusColor: "#9a6a3e",
+};
+
+/* The wall's own mask fades it towards its top and its middle, which on
+   the component's dark demo ground reads as depth; here it left a hard
+   edge on the left, against the title, and at the foot. This one lets all
+   four sides dissolve into the paper instead. */
+const WALL_MASK =
+  "linear-gradient(to right, transparent 0%, #000 16%, #000 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 14%, #000 80%, transparent 100%)";
+const WALL_EDGES = { maskImage: WALL_MASK, WebkitMaskImage: WALL_MASK };
+
+/* Tile size by screen: portrait, like the photographs, and smaller on a
+   phone so three columns still show across it. */
+const TILE_PHONE = { tileWidth: 124, tileHeight: 164 };
+const TILE_WIDE = { tileWidth: 172, tileHeight: 228 };
+
+const PHONE_QUERY = "(max-width: 639px)";
+const subscribePhone = (onChange) => {
+  const mq = window.matchMedia(PHONE_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+const readPhone = () => window.matchMedia(PHONE_QUERY).matches;
+const readPhoneOnServer = () => false;
+
+function usePhoneWidth() {
+  return useSyncExternalStore(subscribePhone, readPhone, readPhoneOnServer);
+}
+
 export function JewelleryGallery() {
   const [activeCategory, setActiveCategory] = useState("All");
-  const [selectedPhoto, setSelectedPhoto] = useState(null);
+  /* The lightbox steps through the set it was opened from: the filtered
+     grid, or the whole archive when a photograph is taken off the wall. */
+  const [lightbox, setLightbox] = useState(null);
+  const phone = usePhoneWidth();
 
   const filteredPhotos = useMemo(() => {
     if (activeCategory === "All") return GALLERY_PHOTOS;
@@ -32,48 +98,88 @@ export function JewelleryGallery() {
     );
   }, [activeCategory]);
 
-  const currentIndex = useMemo(() => {
-    if (!selectedPhoto) return -1;
-    return filteredPhotos.findIndex((p) => p.id === selectedPhoto.id);
-  }, [selectedPhoto, filteredPhotos]);
+  const openPhoto = useCallback((photos, photo, setLabel) => {
+    const index = photos.findIndex((p) => p.id === photo.id);
+    if (index >= 0) setLightbox({ photos, index, setLabel });
+  }, []);
+
+  const closePhoto = useCallback(() => setLightbox(null), []);
+
+  const selectedPhoto = lightbox ? lightbox.photos[lightbox.index] : null;
 
   const handlePrev = useCallback(() => {
-    if (currentIndex < 0) return;
-    const next = currentIndex > 0 ? currentIndex - 1 : filteredPhotos.length - 1;
-    setSelectedPhoto(filteredPhotos[next]);
-  }, [currentIndex, filteredPhotos]);
+    setLightbox((lb) =>
+      lb && { ...lb, index: (lb.index - 1 + lb.photos.length) % lb.photos.length }
+    );
+  }, []);
 
   const handleNext = useCallback(() => {
-    if (currentIndex < 0) return;
-    const next = currentIndex < filteredPhotos.length - 1 ? currentIndex + 1 : 0;
-    setSelectedPhoto(filteredPhotos[next]);
-  }, [currentIndex, filteredPhotos]);
+    setLightbox((lb) => lb && { ...lb, index: (lb.index + 1) % lb.photos.length });
+  }, []);
+
+  const handleWallSelect = useCallback(
+    (item) => openPhoto(GALLERY_PHOTOS, item.photo, "the archive"),
+    [openPhoto]
+  );
 
   useEffect(() => {
     if (!selectedPhoto) return undefined;
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") setSelectedPhoto(null);
+      if (e.key === "Escape") closePhoto();
       if (e.key === "ArrowLeft") handlePrev();
       if (e.key === "ArrowRight") handleNext();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedPhoto, handlePrev, handleNext]);
+  }, [selectedPhoto, closePhoto, handlePrev, handleNext]);
 
   return (
     <section className="bg-paper">
-      <div className="mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:py-28 lg:px-10">
-        <div className="max-w-[46rem]">
-          <h1 className="text-display leading-[1.04]">The salon archive</h1>
-          <p className="line-clamp-2 prose-line mt-4 sm:mt-6 max-w-[56ch] text-soft">
-            Uncut polki, kundan settings, step-cut court stones and gold worked
-            by hand — photographed as the pieces left the workshop.
+      {/* ── the wall ─────────────────────────────────────────────────────
+          The title keeps to the page's own left margin; the wall takes the
+          rest of the width and runs on to the right edge of the screen,
+          its sides and top dissolving into the paper. On a phone the title
+          sits over it and the wall runs across the full width under it. */}
+      <div className="relative overflow-hidden lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center lg:pl-[max(2.5rem,calc((100vw-84rem)/2+2.5rem))]">
+        <div className="relative z-10 px-4 pt-12 sm:px-8 sm:pt-16 md:pt-20 lg:px-0 lg:py-24">
+          <p className="stamp text-faint">
+            <span className="figures">{GALLERY_PHOTOS.length}</span> photographs
           </p>
+          <h1 className="mt-3 text-display leading-[1.04] sm:mt-4">The salon archive</h1>
+          <p className="line-clamp-2 prose-line mt-4 max-w-[40ch] text-soft sm:mt-6">
+            Uncut polki, kundan settings, step-cut court stones and gold worked
+            by hand, photographed as the pieces left the workshop.
+          </p>
+          <p className="line-clamp-2 script mt-5 hidden max-w-[36ch] text-faint sm:block">
+            Rest the pointer on a piece to lift it; press it to see it whole.
+          </p>
+          <a href="#archive" className="rule-link script mt-6 sm:mt-8">
+            Browse every photograph
+          </a>
         </div>
 
-        <div className="mt-8 sm:mt-12 flex flex-wrap items-center gap-x-5 gap-y-2.5 sm:gap-x-7 sm:gap-y-3 border-y border-hairline py-3.5 sm:py-4">
+        <div className="relative h-[24rem] sm:h-[32rem] lg:h-[min(86vh,52rem)]">
+          <DriftWall
+            items={WALL_ITEMS}
+            columns="auto"
+            {...WALL_STYLE}
+            {...(phone ? TILE_PHONE : TILE_WIDE)}
+            onSelect={handleWallSelect}
+            style={WALL_EDGES}
+            label="The salon archive, drifting. Press a photograph to open it."
+          />
+        </div>
+      </div>
+
+      <div
+        id="archive"
+        className="mx-auto max-w-[84rem] scroll-mt-[var(--header-h)] px-4 pb-12 pt-6 sm:px-8 sm:pb-16 md:pb-20 lg:px-10 lg:pb-28 lg:pt-10"
+      >
+        <h2 className="text-title leading-tight">Every piece, by kind</h2>
+
+        <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 sm:gap-x-7 sm:gap-y-3 border-y border-hairline py-3.5 sm:py-4">
           {CATEGORIES.map((category) => {
             const isActive = activeCategory === category;
             const count =
@@ -103,11 +209,11 @@ export function JewelleryGallery() {
         </div>
 
         <ul className="mt-8 sm:mt-14 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
-          {filteredPhotos.map((photo, idx) => (
+          {filteredPhotos.map((photo) => (
             <li key={photo.id}>
               <button
                 type="button"
-                onClick={() => setSelectedPhoto(photo)}
+                onClick={() => openPhoto(filteredPhotos, photo, activeCategory)}
                 className="group block w-full text-left"
               >
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan">
@@ -117,7 +223,6 @@ export function JewelleryGallery() {
                     fill
                     sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
                     className="object-cover object-center"
-                    priority={idx < 3}
                   />
                 </div>
 
@@ -154,7 +259,7 @@ export function JewelleryGallery() {
           aria-modal="true"
           aria-label={selectedPhoto.title}
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4 sm:p-8"
-          onClick={() => setSelectedPhoto(null)}
+          onClick={closePhoto}
         >
           <div
             className="animate-fadeIn relative flex max-h-[92vh] w-full max-w-5xl flex-col bg-paper"
@@ -167,7 +272,7 @@ export function JewelleryGallery() {
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedPhoto(null)}
+                onClick={closePhoto}
                 aria-label="Close"
                 className="script shrink-0 text-soft transition-colors hover:text-ink"
               >
@@ -208,7 +313,7 @@ export function JewelleryGallery() {
 
             <div className="flex flex-col items-center justify-between gap-4 border-t border-hairline px-6 py-4 sm:flex-row">
               <p className="script figures text-faint">
-                {currentIndex + 1} of {filteredPhotos.length} in {activeCategory}
+                {lightbox.index + 1} of {lightbox.photos.length} in {lightbox.setLabel}
               </p>
               <Link
                 href={`/private-viewing?piece=${encodeURIComponent(selectedPhoto.title)}`}

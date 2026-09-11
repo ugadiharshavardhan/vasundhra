@@ -38,9 +38,17 @@ export function Hero() {
     <section
       id="top"
       aria-label="Vasundhara"
-      className="relative isolate -mt-[var(--header-h)] flex min-h-svh items-center overflow-hidden bg-ink pt-[var(--header-h)]"
+      className="folio-torn-foot relative isolate -mt-[var(--header-h)] flex min-h-svh items-center overflow-hidden bg-ink pt-[var(--header-h)]"
     >
       <HouseFilm className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+
+      {/* No grade over the film: it is shown as it was shot. The words
+          carry their own soft shadow (below) to hold against it.
+
+          The film ends on a torn edge rather than a ruled one, cut out of
+          the section by .folio-torn-foot: through the tear shows the sheet
+          itself and the top of the Collections painting, which runs up
+          under the film, so the two read as one page. */}
 
       <div className="w-full px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:px-20 lg:py-24 max-w-[90rem] mx-auto">
         <div className="max-w-2xl text-left drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">

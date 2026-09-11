@@ -39,13 +39,13 @@ const PHOTOS = [
     key: "family_photo",
     altKey: "family_photo_alt",
     label: "Family photograph",
-    where: "Our Story page — The Family",
+    where: "Our Story page: The Family",
   },
   {
     key: "veena_photo",
     altKey: "veena_photo_alt",
     label: "Veena photograph",
-    where: "Home page — The House",
+    where: "Home page: The House",
   },
 ];
 
@@ -109,7 +109,7 @@ export function SiteSettingsPanel({ onToast }) {
       setValues(json.data);
       setSaved(json.data);
       setUpdatedAt(json.updated_at);
-      onToast?.("Site settings saved — the website is updated.");
+      onToast?.("Site settings saved. The website is updated.");
     } catch (err) {
       setError(err.message);
       onToast?.(err.message, "error");

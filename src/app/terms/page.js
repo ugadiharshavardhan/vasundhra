@@ -103,7 +103,7 @@ const SECTIONS = [
     body: (
       <>
         <p className="prose-line text-soft">
-          Under our foundational principle—<em>&ldquo;The stone is never trapped&rdquo;</em>—every
+          Under our foundational principle, <em>&ldquo;The stone is never trapped&rdquo;</em>, every
           setting is engineered so the gemstone can come out without damaging the stone or the
           mount. Nothing is glued shut and nothing is crimped beyond extraction.
         </p>

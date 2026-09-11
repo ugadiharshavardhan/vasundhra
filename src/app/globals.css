@@ -13,124 +13,90 @@
    whole application — headings, body, navigation and the wordmark alike.
    ══════════════════════════════════════════════════════════════════════ */
 
-/* ── Futura Medium & House ─────────────────────────────────────────────
-   Futura Medium is the brand headline and title typeface. Self-hosted WOFF/WOFF2
-   files in public/brand/fonts provide exact cross-platform rendering,
-   falling through to system Futura, local copies, and Jost as geometric fallback. */
-@font-face {
-  font-family: "Futura Medium";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src:
-    local("Futura Medium"),
-    local("Futura-Medium"),
-    local("FuturaPT-Medium"),
-    url("/brand/fonts/futura-medium.woff") format("woff"),
-    url("/brand/fonts/futura-medium.woff2") format("woff2");
-}
+/* ── The two faces, from public/brand/fonts and nowhere else ────────────
+   Futura Medium for titles, headings, navigation, labels and buttons, and
+   for the whole admin portal; Baskerville for descriptions, running text
+   and form fields.
 
-@font-face {
-  font-family: "Futura Medium";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src:
-    local("Futura Bold"),
-    local("Futura-Bold"),
-    url("/brand/fonts/futura-bold.woff") format("woff");
-}
+   No local() lookups. They used to come first, so the site drew with
+   whatever the visitor's machine had under those names — Windows with
+   Office got "Baskerville Old Face", macOS and iOS their own Futura and
+   Baskerville — and the house's files only reached everyone else. Every
+   visitor now gets the same files. WOFF2 first, WOFF as the fallback.
+   See public/brand/fonts/README.md for what each file is. */
 
+/* Futura Medium at 400 and 500 alike: the brand sets Futura at Medium. */
 @font-face {
   font-family: "Futura Medium";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 500;
   font-display: swap;
   src:
-    local("Futura Medium"),
-    local("Futura-Medium"),
-    local("FuturaPT-Medium"),
-    url("/brand/fonts/futura-medium.woff") format("woff"),
     url("/brand/fonts/futura-medium.woff2") format("woff2"),
-    local("Futura Book"),
-    local("Futura-Book"),
-    local("Futura"),
-    url("/brand/fonts/futura-book.woff") format("woff"),
-    url("/brand/fonts/futura-book.woff2") format("woff2");
+    url("/brand/fonts/futura-medium.woff") format("woff");
 }
 
 @font-face {
-  font-family: "Futura House";
+  font-family: "Futura Medium";
   font-style: normal;
-  font-weight: 500;
+  font-weight: 600 700;
   font-display: swap;
   src:
-    local("Futura Medium"),
-    local("Futura-Medium"),
-    local("FuturaPT-Medium"),
-    url("/brand/fonts/futura-medium.woff") format("woff"),
-    url("/brand/fonts/futura-medium.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Futura House";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src:
-    local("Futura Bold"),
-    local("Futura-Bold"),
+    url("/brand/fonts/futura-bold.woff2") format("woff2"),
     url("/brand/fonts/futura-bold.woff") format("woff");
 }
 
+/* The same files under a second name, which the stack lists as a backup. */
 @font-face {
   font-family: "Futura House";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 500;
   font-display: swap;
   src:
-    local("Futura Book"),
-    local("Futura-Book"),
-    local("Futura"),
-    url("/brand/fonts/futura-book.woff") format("woff"),
-    url("/brand/fonts/futura-book.woff2") format("woff2");
+    url("/brand/fonts/futura-medium.woff2") format("woff2"),
+    url("/brand/fonts/futura-medium.woff") format("woff");
 }
 
-/* ── Baskerville ────────────────────────────────────────────────────────
-   The timeless serif for descriptions, reading content, and all form input
-   fields. Self-hosted regular & italic woff files with Google Fonts fallbacks. */
+@font-face {
+  font-family: "Futura House";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src:
+    url("/brand/fonts/futura-bold.woff2") format("woff2"),
+    url("/brand/fonts/futura-bold.woff") format("woff");
+}
+
+/* ── Baskerville ─────────────────────────────────────────────────────── */
 @font-face {
   font-family: "Baskerville";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 500;
   font-display: swap;
   src:
-    local("Baskerville"),
-    local("Baskerville Old Face"),
-    url("/brand/fonts/baskerville-regular.woff") format("woff"),
-    url("/landing-pages/archival-sketchbook/baskervville.woff2") format("woff2");
+    url("/brand/fonts/baskerville-regular.woff2") format("woff2"),
+    url("/brand/fonts/baskerville-regular.woff") format("woff");
 }
 
+/* A true italic. The file that used to be here was an upright bold with a
+   character map Chrome rejects ("OTS parsing error: cmap"); it is the bold
+   below now, repaired. */
 @font-face {
   font-family: "Baskerville";
   font-style: italic;
-  font-weight: 400;
+  font-weight: 400 500;
   font-display: swap;
-  src:
-    local("Baskerville Italic"),
-    local("Baskerville-Italic"),
-    url("/brand/fonts/baskerville-italic.woff") format("woff");
+  src: url("/brand/fonts/baskerville-italic.woff2") format("woff2");
 }
 
 @font-face {
   font-family: "Baskerville";
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600 700;
   font-display: swap;
   src:
-    local("Baskerville Bold"),
-    local("Baskerville-Bold"),
-    url("/brand/fonts/baskerville-regular.woff") format("woff");
+    url("/brand/fonts/baskerville-bold.woff2") format("woff2"),
+    url("/brand/fonts/baskerville-bold.woff") format("woff");
 }
 
 @theme inline {
@@ -148,6 +114,8 @@
   --color-ink: #2b2721; /* --ink */
   --color-earth: #9a6a3e; /* --earth, the one accent */
   --color-bark: #6d4c2b; /* earth deepened — hover states only */
+  /* Antique gold, for rules, frames and small ornaments only; never type. */
+  --color-gold: #b08d57;
 
   /* The document's own three tints of ink, named so a component asks for
      the role rather than inventing an opacity at each call site. */
@@ -290,6 +258,18 @@
     font-family: var(--font-futura);
   }
 
+  /* Labels are titles, not running text: the navigation (.script), the
+     small capitals over a heading (.stamp), and anything given font-futura
+     or font-title by hand. Many are written as <p>, and the paragraph rule
+     above sets every <p> in Baskerville with an !important, so these need
+     one too — the class selector outranks the bare `p`. */
+  .script,
+  .stamp,
+  .font-futura,
+  .font-title {
+    font-family: var(--font-futura) !important;
+  }
+
   /* Anything that actually responds gets the gold crest, a size larger. */
   a[href],
   button:not(:disabled),
@@ -378,7 +358,7 @@
      0.18em was stacked above every heading on the site as an eyebrow, and
      that one habit was most of what made the pages feel heavy. */
   .script {
-    font-family: var(--font-body);
+    font-family: var(--font-futura);
     font-size: var(--text-micro);
     font-weight: 500;
     letter-spacing: 0.08em;
@@ -388,7 +368,7 @@
   /* The one place small caps are still right: an archival plate number or
      a standing label inside the book, where it reads as stamped. */
   .stamp {
-    font-family: var(--font-body);
+    font-family: var(--font-futura);
     font-size: clamp(0.58rem, 0.54rem + 0.14vw, 0.68rem);
     font-weight: 500;
     letter-spacing: var(--tracking-caps);
@@ -688,8 +668,10 @@
   }
 
   /* ── achievements continuous marquee ──────────────────────────────────
-     Continuous end-to-end drift of the house achievements. Moves seamlessly
-     over duration, pauses on hover and modal focus. */
+     Continuous end-to-end drift of the house achievements. Achievements.jsx
+     drives the track's transform so the arrows and the drift share one
+     wrapping position; it pauses on hover, focus and the open modal, and
+     only moves on the arrows under reduced motion. */
   .achievements-viewport {
     overflow: hidden;
     width: 100%;
@@ -713,18 +695,7 @@
   .achievements-track {
     display: flex;
     width: max-content;
-    animation: achievements-drift 48s linear infinite;
     will-change: transform;
-  }
-
-  @media (hover: hover) {
-    .achievements-viewport:hover .achievements-track {
-      animation-play-state: paused;
-    }
-  }
-
-  .achievements-viewport:focus-within .achievements-track {
-    animation-play-state: paused;
   }
 
   .achievements-cell {
@@ -744,34 +715,6 @@
     .achievements-cell {
       width: 21rem;
       margin-right: 1.75rem;
-    }
-  }
-
-  @keyframes achievements-drift {
-    from {
-      transform: translate3d(0, 0, 0);
-    }
-    to {
-      transform: translate3d(-50%, 0, 0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .achievements-track {
-      animation: none !important;
-      transform: none !important;
-    }
-
-    .achievements-viewport {
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      padding-inline: 1.5rem;
-      mask-image: none;
-      -webkit-mask-image: none;
-    }
-
-    .achievements-cell {
-      scroll-snap-align: center;
     }
   }
 
@@ -905,9 +848,172 @@
   .font-description {
     font-family: var(--font-description);
   }
+
+  /* ── the folio: the home page as one painted sheet ───────────────────
+     Every section of the home page stands on one sheet of parchment that
+     changes tone as it goes down, instead of each painting its own block.
+     See src/components/Folio.jsx for the pieces.
+
+     Three layers, all under the content and in this order:
+     - .folio-ground  each section's tone. It reaches --folio-bleed past
+                      the section at both ends and fades in over the one
+                      above, so two tones meet in a long wash rather than
+                      on a line. The one above stays opaque under the
+                      wash, so nothing lighter shows through the middle.
+     - .folio-art     the miniatures (ink-only plates whose edges are
+                      already deckled) and their faint ghosts, which may
+                      reach across into the next section.
+     - .folio-grain   one tile of paper tooth over the whole sheet, art
+                      included, so the paint reads as being on the paper.
+
+     The sections themselves are not stacking contexts, which is what lets
+     one section's art lie over the next section's ground. overflow-x: clip
+     keeps anything wide off the page without clipping it vertically. */
+  .folio {
+    --folio-bleed: 7rem;
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+  }
+
+  .folio-ground {
+    position: absolute;
+    inset: calc(var(--folio-bleed) * -1) 0;
+    z-index: -3;
+    pointer-events: none;
+    background: var(--ground);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--folio-bleed) * 2));
+    mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--folio-bleed) * 2));
+  }
+
+  .folio-art {
+    position: absolute;
+    z-index: -2;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* A ghost is a scrap of a plate carried very faintly into a quiet
+     section: drained a little of its colour so it reads as a memory of
+     the painting next door rather than a second one. */
+  .folio-ghost {
+    opacity: var(--ghost, 0.2);
+    filter: sepia(0.3) saturate(0.7);
+  }
+
+  /* A plate the section may crop top and bottom (object-cover on a box
+     wider than the plate) would lose its baked deckle there; this fades
+     whatever edge the crop leaves. */
+  .folio-soft-ends {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 88%, transparent 100%);
+  }
+
+  .folio-grain {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/miniatures/folio/grain.png");
+    background-size: 256px 256px;
+  }
+
+  /* The film's lower edge, torn. The tear is cut out of the film itself
+     rather than painted over it in the paper's colour: a strip of flat
+     colour had no grain and ended on a straight line, so the film and the
+     painting under it read as two blocks with a band between them. Cut
+     out, the torn gap shows the sheet itself — its tone, its tooth, and
+     the top of the next section's painting, which runs up under the film
+     (CollectionArches lifts its plate by --folio-tear for this).
+
+     The mask is the whole box less the tear: a solid layer XORed with the
+     tear image laid along the bottom. */
+  .folio {
+    --folio-tear: 2rem;
+  }
+
+  @media (min-width: 640px) {
+    .folio {
+      --folio-tear: 3rem;
+    }
+  }
+
+  .folio-torn-foot {
+    -webkit-mask:
+      linear-gradient(#000 0 0),
+      url("/miniatures/folio/tear.png") bottom / 100% var(--folio-tear) no-repeat;
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0),
+      url("/miniatures/folio/tear.png") bottom / 100% var(--folio-tear) no-repeat;
+    mask-composite: exclude;
+  }
+
+  /* A card that belongs to the sheet: ivory paper with the same tooth, an
+     antique-gold rule with a finer one inside it, a gold point at each
+     corner of the inner rule, and a shadow that only lifts it off the
+     page. */
+  .folio-card {
+    position: relative;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 48%, transparent);
+    border-radius: 3px;
+    background-color: #fbf4e6;
+    background-image: url("/miniatures/folio/grain.png");
+    background-size: 256px 256px;
+    box-shadow:
+      0 1px 2px rgba(92, 64, 36, 0.06),
+      0 10px 26px -14px rgba(92, 64, 36, 0.22);
+  }
+
+  .folio-card::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    z-index: 1;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 26%, transparent);
+    border-radius: 2px;
+    pointer-events: none;
+    --dot: radial-gradient(circle, var(--color-gold) 0 1.3px, transparent 1.9px);
+    background:
+      var(--dot) left -4.5px top -4.5px / 9px 9px no-repeat,
+      var(--dot) right -4.5px top -4.5px / 9px 9px no-repeat,
+      var(--dot) left -4.5px bottom -4.5px / 9px 9px no-repeat,
+      var(--dot) right -4.5px bottom -4.5px / 9px 9px no-repeat;
+  }
+
+  /* The footer is the deepest parchment on every page, kept light enough
+     to stay paper rather than turn to leather. Where a page's own
+     paper runs down to it, it starts on that paper and deepens over its
+     first few rem; on the home page the sheet above already ends on the
+     footer's tone, so it starts there. */
+  .site-footer {
+    --footer-tone: #e6d4b5;
+    background-color: var(--footer-tone);
+    background-image:
+      url("/miniatures/folio/grain.png"),
+      linear-gradient(to bottom, var(--footer-from, var(--color-paper)), var(--footer-tone) 5rem);
+    background-size: 256px 256px, auto;
+  }
+
+  body:has(.folio) .site-footer {
+    --footer-from: var(--footer-tone);
+  }
 }
 
-/* ── Admin Portal: Complete Futura Medium font for all text and content ── */
+/* ── Admin Portal: Complete Futura Medium font for all text and content ──
+   The rules below are not enough on their own. The site's paragraph, input
+   and description rules set var(--font-baskerville) with an !important
+   inside @layer base, and an !important in a layer outranks any unlayered
+   one — so paragraphs, inputs and selects in the portal still drew in
+   Baskerville. Pointing the Baskerville variables at Futura inside the
+   portal turns every one of those rules into Futura here. */
+.admin-portal {
+  --font-baskerville: var(--font-futura);
+  --font-description: var(--font-futura);
+  --font-body: var(--font-futura);
+  --font-content: var(--font-futura);
+}
+
 .admin-portal,
 .admin-portal *,
 .admin-portal *::before,

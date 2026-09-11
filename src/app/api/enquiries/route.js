@@ -77,7 +77,7 @@ export async function POST(request) {
     /* No database configured yet. The enquiry is still real, so it is logged
        rather than silently dropped, and the visitor is not shown a failure
        for something that is the operator's to fix. */
-    console.warn("[enquiry] Supabase not configured — not persisted:", {
+    console.warn("[enquiry] Supabase not configured, not persisted:", {
       itemCode,
       name,
       contactVia,

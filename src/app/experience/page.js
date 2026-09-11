@@ -7,7 +7,7 @@ import { OFFERINGS } from "@/data/experience";
 export const metadata = {
   title: "Experience",
   description:
-    "Visiting the showroom, commissioning a piece, and caring for it afterwards — with stores in Hyderabad, Vijayawada and Visakhapatnam.",
+    "Visiting the showroom, commissioning a piece, and caring for it afterwards, with stores in Hyderabad, Vijayawada and Visakhapatnam.",
 };
 
 export default async function ExperiencePage() {

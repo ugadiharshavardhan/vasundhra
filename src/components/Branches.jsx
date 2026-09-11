@@ -15,7 +15,11 @@ const AUTO_PLAY_DELAY = 7000; // ms
    - Mobile: Vertical stacked layout:
      1. Top: Box city selector + "Our Store" heading in brand earth color.
      2. Middle: Full-width branch exterior image with smooth cross-fade transitions.
-     3. Below: Store address, hours, and direct DIRECTIONS link. */
+     3. Below: Store address, hours, and direct DIRECTIONS link.
+   - `backdrop`: laid under the section in place of its own paper, for a page
+     that paints its sections onto one sheet (the home page's folio). With
+     one, the section is transparent and clips only sideways, so the sheet's
+     wash and painting can run across its edges. */
 export function Branches({
   id = "our-store",
   heading = "Our Store",
@@ -23,7 +27,9 @@ export function Branches({
   branches: propBranches,
   showMiniatures = false,
   hideBooking = true,
+  backdrop = null,
 }) {
+  const paper = backdrop ? "" : "bg-paper";
   const branchList = propBranches && propBranches.length > 0 ? propBranches : BRANCHES;
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -262,12 +268,13 @@ export function Branches({
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className="relative w-full overflow-hidden bg-paper"
+      className={`relative w-full ${backdrop ? "overflow-x-clip" : "overflow-hidden bg-paper"}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
+      {backdrop}
       {/* ══════════════════════════════════════════════════════════════════
           MOBILE VIEW (< lg):
           1. FIRST: "Our Store" Title
@@ -275,7 +282,7 @@ export function Branches({
           3. BELOW THAT: Branches boxes
           4. BELOW THAT: Address & Timings & Directions
          ══════════════════════════════════════════════════════════════════ */}
-      <div className="flex flex-col lg:hidden w-full bg-paper">
+      <div className={`flex flex-col lg:hidden w-full ${paper}`}>
         {/* 1. First: Our Store Title */}
         <div className="pt-6 pb-3 px-4 text-center">
           <h2
@@ -311,9 +318,9 @@ export function Branches({
           - Left: Title -> Branches Boxes -> Address -> Directions Link
           - Right: Full-bleed Branch Exterior Image
          ══════════════════════════════════════════════════════════════════ */}
-      <div className="hidden lg:grid lg:grid-cols-2 w-full lg:min-h-[460px] xl:min-h-[500px] bg-paper">
+      <div className={`hidden lg:grid lg:grid-cols-2 w-full lg:min-h-[460px] xl:min-h-[500px] ${paper}`}>
         {/* Left Column: Vertically & Horizontally Centered Content */}
-        <div className="flex flex-col items-center justify-center bg-paper px-10 lg:px-14 xl:px-20 py-10 lg:py-12 text-center">
+        <div className={`flex flex-col items-center justify-center ${paper} px-10 lg:px-14 xl:px-20 py-10 lg:py-12 text-center`}>
           <div className="mx-auto w-full max-w-md flex flex-col items-center">
             {/* Store Heading in brand earth color */}
             <h2

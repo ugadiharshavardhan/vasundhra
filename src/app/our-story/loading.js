@@ -3,18 +3,15 @@ import {
   SkeletonLine,
   SkeletonScreen,
 } from "@/components/Skeleton";
-import { STORY_PALETTE } from "./palette";
 
 /* Our story: the hero with its photograph running off the right, the strip
    of three pillars, then the family band with the photograph on the left.
-   Drawn up under the header on the page's own ivory, as the page is. */
+   Drawn up under the header on the folio's first parchment, as the page
+   is, so the ground does not change colour when the page arrives. */
 export default function Loading() {
   return (
     <SkeletonScreen label="Loading our story">
-      <main
-        style={STORY_PALETTE}
-        className="-mt-[var(--header-h)] min-h-screen bg-(--story-ground)"
-      >
+      <main className="-mt-[var(--header-h)] min-h-screen bg-[#f3e5ce]">
         {/* the hero */}
         <section className="pt-[var(--header-h)]">
           <div className="relative flex flex-col border-t border-hairline/60 lg:min-h-[clamp(24rem,32vw,34rem)] lg:flex-row lg:items-center">

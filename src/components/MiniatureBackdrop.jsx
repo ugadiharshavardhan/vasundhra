@@ -22,7 +22,14 @@ const DEFAULT_PLATE = "/miniatures/jewellerypagebg.png";
    own height twice, once at the head of the page fading out downwards and
    once at the foot fading in, so the arch and the figures crown the page,
    the hills and the border close it, and the parchment between them is the
-   plate's own ground colour. */
+   plate's own ground colour.
+
+   Zooming the browser moves the page across lg, which swaps one of those
+   arrangements for the other. So all three copies are fetched up front —
+   the foot too, which would otherwise wait, lazily, until it was first
+   shown — and all three decode synchronously: the browser keeps painting
+   the plate through the swap and through each re-raster at a new scale,
+   instead of showing bare parchment until a decode finishes. */
 
 const HEAD_MASK =
   "linear-gradient(to bottom, #000 0%, #000 55%, rgba(0,0,0,.45) 68%, transparent 82%)";
@@ -54,6 +61,7 @@ export function PaintedPage({
         sizes="100vw"
         priority={priority}
         unoptimized
+        decoding="sync"
         className="pointer-events-none hidden select-none object-fill lg:block"
       />
 
@@ -66,6 +74,7 @@ export function PaintedPage({
         sizes="100vw"
         priority={priority}
         unoptimized
+        decoding="sync"
         className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full select-none lg:hidden"
         style={{ maskImage: HEAD_MASK, WebkitMaskImage: HEAD_MASK }}
       />
@@ -78,6 +87,8 @@ export function PaintedPage({
         height={plateHeight}
         sizes="100vw"
         unoptimized
+        loading="eager"
+        decoding="sync"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full select-none lg:hidden"
         style={{ maskImage: FOOT_MASK, WebkitMaskImage: FOOT_MASK }}
       />

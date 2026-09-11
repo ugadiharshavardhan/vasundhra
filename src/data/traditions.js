@@ -31,7 +31,7 @@ export const TRADITIONS = [
     alt:
       "A figured gold necklace over a purple silk blouse",
     body:
-      "Motifs drawn from the epics — the lotus, the serpent, the peacock. Old iconography, cut and set for the way people dress now.",
+      "Motifs drawn from the epics: the lotus, the serpent, the peacock. Old iconography, cut and set for the way people dress now.",
   },
   {
     name: "Royalty",

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getSiteSettings } from "@/lib/siteSettings";
 
 import { ARCH } from "./CollectionArches";
+import { GoldRule, Ground, Plate, TONE } from "./Folio";
 
 /* The House.
    ══════════════════════════════════════════════════════════════════════
@@ -18,10 +19,10 @@ import { ARCH } from "./CollectionArches";
    font-size preference) the section grows too and the plate crops a little
    rather than the words overflowing it.
 
-   There is no rule along the top either. The Experience section above now
-   carries the same `parchment`, so the two meet on one ground and the
-   plate simply begins — a hairline between them would draw the join the
-   reader is not meant to notice.
+   There is no rule along the top either. The Experience section above
+   washes into this one on the folio's sheet, so the two meet on one ground
+   and the plate simply begins — a hairline between them would draw the
+   join the reader is not meant to notice.
 
    Because the section and the plate are the same shape, every horizontal
    position below can be read straight off the painting: the lady and her
@@ -93,22 +94,38 @@ export async function House() {
     <section
       id="our-story"
       aria-labelledby="house-heading"
-      className="relative isolate scroll-mt-[var(--header-h)] overflow-hidden bg-parchment lg:aspect-[2/1]"
+      className="relative scroll-mt-[var(--header-h)] overflow-x-clip lg:aspect-[2/1]"
     >
+      <Ground tone={TONE.heritage} />
+
       {/* The plate. It covers, and at 2:1 covering crops nothing — the
-          section is cut to its shape rather than the other way round.
-          `parchment` underneath is what shows if it ever fails to load —
-          the token is measured off these plates, so it is the plate's own
-          ground rather than an approximation of it. */}
-      <Image
-        src="/miniatures/our-story.png"
-        alt=""
-        aria-hidden="true"
-        width={1774}
-        height={887}
-        sizes="100vw"
-        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+          section is cut to its shape rather than the other way round. It is
+          the folio's ink-only garden: the paper between the figures is the
+          page's own, and its top and foot are deckled into the sections
+          either side. Below lg the section is far taller than 2:1 and
+          covering would show only the empty garden between the figures, so
+          the plate is width-locked across the head of the section and the
+          words begin under its figures (see the padding below). */}
+      <Plate
+        name="garden"
+        className="inset-x-0 top-0 h-auto w-full opacity-90 lg:inset-0 lg:h-full lg:object-cover lg:object-center lg:opacity-100"
       />
+
+      {/* The manuscript page. The field the words and the arch stand in is
+          lifted a shade toward ivory, as the middle of an old sheet stays
+          paler than its handled margins, and ruled top and foot with a gold
+          hairline, as a folio is ruled for its text. From lg, where the
+          field is the painting's own. */}
+      <div
+        aria-hidden="true"
+        className="folio-art inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 36% 46% at 49% 50%, rgba(252,246,234,.75), rgba(252,246,234,0) 72%)",
+        }}
+      />
+      <GoldRule className="folio-art left-1/2 top-[5%] hidden h-2 w-[34%] -translate-x-1/2 opacity-70 lg:block" />
+      <GoldRule className="folio-art bottom-[5%] left-1/2 hidden h-2 w-[34%] -translate-x-1/2 opacity-70 lg:block" />
 
       {/* Below lg this is ordinary flow. At lg every block is placed as a
           percentage of the section, which is legitimate here and nowhere
@@ -121,104 +138,118 @@ export async function House() {
           again to 24% in the band from 75% down. The right begins at 99.9%
           above the halfway line and closes to 80.5% below it. Hence: words
           from 19%, the arch from 52% to about 79%, and the side note out at
-          85% but kept in the upper third where that edge is still clear. */}
-      <div className="relative mx-auto h-full px-4 py-14 sm:px-8 sm:py-16 lg:p-0">
+          85% but kept in the upper third where that edge is still clear.
+
+          Below lg the words start under the plate's figures (the plate is
+          half the width tall there) rather than on them, capped so a tablet
+          does not spend a whole screen on the painting.
+
+          Below lg it is also read in the order a phone reader wants it: the
+          heading, then the photograph, then the words that follow it. The
+          column of words dissolves into this flex column there
+          (display: contents), so the heading can be ordered first and the
+          rest of the column last, either side of the arch. */}
+      <div className="relative mx-auto flex h-full flex-col px-4 pb-14 pt-[clamp(3.5rem,calc(50vw_+_0.5rem),19rem)] sm:px-8 sm:pb-16 lg:block lg:p-0">
         {/* ── the column of words ──────────────────────────────────────── */}
-        <div className="lg:absolute lg:left-[19%] lg:top-1/2 lg:w-[27%] lg:-translate-y-1/2">
-          <p className="stamp flex items-center gap-3 text-faint">
-            <Floret className="h-3 w-3 shrink-0 text-earth/60" />
-            <span>The house</span>
-            <span className="h-px flex-1 bg-earth/25" />
-          </p>
+        <div className="contents lg:absolute lg:left-[19%] lg:top-1/2 lg:block lg:w-[27%] lg:-translate-y-1/2">
+          <div className="order-first lg:order-none">
+            <p className="stamp flex items-center gap-3 text-faint">
+              <Floret className="h-3 w-3 shrink-0 text-earth/60" />
+              <span>The house</span>
+              <span className="h-px flex-1 bg-earth/25" />
+            </p>
 
-          <h2
-            id="house-heading"
-            className="mt-4 font-display text-section leading-[1.12] text-ink sm:mt-5"
-          >
-            Everything here begins as a{" "}
-            <span className="italic text-earth">Story</span>
-          </h2>
-
-          {/* Two lines and no more, as every description on the site is.
-              "unset and set again" was a link to the jewellery once; clamped,
-              it would sit hidden past the second line and still take a tab
-              stop, so it is plain text now. The navigation goes there. */}
-          <p className="prose-line mt-4 line-clamp-2 max-w-[46ch] text-sm text-soft sm:mt-5">
-            The house takes its subjects from the places jewellery has always
-            come from in India — the temple, the court, the village workshop.
-            Stones are set so they can be unset and set again. Mounts are
-            finished on the side no one sees. Nothing is glued, and nothing is
-            built to be worn only once.
-          </p>
-
-          <Link
-            href="/our-story"
-            className="script group mt-5 inline-flex items-center gap-2.5 border border-earth/55 px-4 py-2 text-xs sm:px-6 sm:py-3 sm:text-sm text-earth transition-colors duration-300 hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-earth sm:mt-7"
-          >
-            Our story
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              viewBox="0 0 26 8"
-              className="h-2 w-[26px] transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+            <h2
+              id="house-heading"
+              className="mt-4 font-display text-section leading-[1.12] text-ink sm:mt-5"
             >
-              <path
-                d="M0 4h20M16.6 1 20 4l-3.4 3"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeLinecap="square"
-              />
-            </svg>
-          </Link>
+              Everything here begins as a{" "}
+              <span className="italic text-earth">Story</span>
+            </h2>
+          </div>
 
-          {/* the three marks */}
-          <ul className="mt-8 flex max-w-[30rem] items-stretch sm:mt-10">
-            {MARKS.map((mark, i) => (
-              <li
-                key={mark.label[0]}
-                className={`flex-1 px-3 text-center first:pl-0 last:pr-0 ${
-                  i > 0 ? "border-l border-earth/20" : ""
-                }`}
+          <div className="order-last mt-5 lg:order-none lg:mt-0">
+            {/* Two lines and no more, as every description on the site is.
+                "unset and set again" was a link to the jewellery once; clamped,
+                it would sit hidden past the second line and still take a tab
+                stop, so it is plain text now. The navigation goes there. */}
+            <p className="prose-line mt-4 line-clamp-2 max-w-[46ch] text-sm text-soft sm:mt-5">
+              The house takes its subjects from the places jewellery has always
+              come from in India: the temple, the court, the village workshop.
+              Stones are set so they can be unset and set again. Mounts are
+              finished on the side no one sees. Nothing is glued, and nothing is
+              built to be worn only once.
+            </p>
+
+            <Link
+              href="/our-story"
+              className="script group mt-5 inline-flex items-center gap-2.5 border border-earth/55 px-4 py-2 text-xs sm:px-6 sm:py-3 sm:text-sm text-earth transition-colors duration-300 hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-earth sm:mt-7"
+            >
+              Our story
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 26 8"
+                className="h-2 w-[26px] transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
               >
-                <svg
-                  aria-hidden="true"
-                  focusable="false"
-                  viewBox="0 0 26 26"
-                  className="mx-auto h-6 w-6 text-earth/70"
+                <path
+                  d="M0 4h20M16.6 1 20 4l-3.4 3"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  {mark.path}
-                </svg>
-                <p className="stamp mt-2.5 leading-[1.5] text-soft">
-                  {mark.label[0]}
-                  <br />
-                  {mark.label[1]}
-                </p>
-              </li>
-            ))}
-          </ul>
+                  strokeLinecap="square"
+                />
+              </svg>
+            </Link>
 
-          {/* the closing line */}
-          <div className="mt-8 sm:mt-10 lg:pl-[30%]">
-            <span className="flex items-center gap-2 text-earth/35">
-              <span className="h-px w-10 bg-current" />
-              <Floret className="h-2.5 w-2.5" />
-              <span className="h-px w-10 bg-current" />
-            </span>
-            <p className="mt-3 font-display text-[0.95rem] italic leading-[1.6] text-earth/85">
-              “In every ornament,
-              <br />a story continues.”
-            </p>
+            {/* the three marks */}
+            <ul className="mt-8 flex max-w-[30rem] items-stretch sm:mt-10">
+              {MARKS.map((mark, i) => (
+                <li
+                  key={mark.label[0]}
+                  className={`flex-1 px-3 text-center first:pl-0 last:pr-0 ${
+                    i > 0 ? "border-l border-earth/20" : ""
+                  }`}
+                >
+                  <svg
+                    aria-hidden="true"
+                    focusable="false"
+                    viewBox="0 0 26 26"
+                    className="mx-auto h-6 w-6 text-earth/70"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    {mark.path}
+                  </svg>
+                  <p className="stamp mt-2.5 leading-[1.5] text-soft">
+                    {mark.label[0]}
+                    <br />
+                    {mark.label[1]}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            {/* the closing line */}
+            <div className="mt-8 sm:mt-10 lg:pl-[30%]">
+              <span className="flex items-center gap-2 text-earth/35">
+                <span className="h-px w-10 bg-current" />
+                <Floret className="h-2.5 w-2.5" />
+                <span className="h-px w-10 bg-current" />
+              </span>
+              <p className="mt-3 font-display text-[0.95rem] italic leading-[1.6] text-earth/85">
+                “In every ornament,
+                <br />a story continues.”
+              </p>
+            </div>
           </div>
         </div>
 
         {/* ── the plate in its arch ────────────────────────────────────── */}
-        <div className="mt-10 lg:absolute lg:left-[52%] lg:top-1/2 lg:mt-0 lg:h-[80%] lg:-translate-y-1/2">
+        <div className="mt-8 lg:absolute lg:left-[52%] lg:top-1/2 lg:mt-0 lg:h-[80%] lg:-translate-y-1/2">
           <div className="relative mx-auto aspect-[2/3] w-full max-w-[22rem] lg:h-full lg:w-auto lg:max-w-none">
             {/* the photograph, inset so both rules stand off it */}
             <div
@@ -241,7 +272,7 @@ export async function House() {
               focusable="false"
               viewBox="0 0 1 1"
               preserveAspectRatio="none"
-              className="absolute inset-0 h-full w-full overflow-visible text-earth/70"
+              className="absolute inset-0 h-full w-full overflow-visible text-gold"
             >
               <path
                 d={ARCH}
@@ -259,7 +290,7 @@ export async function House() {
                 focusable="false"
                 viewBox="0 0 1 1"
                 preserveAspectRatio="none"
-                className="h-full w-full overflow-visible text-earth/40"
+                className="h-full w-full overflow-visible text-gold/60"
               >
                 <path
                   d={ARCH}

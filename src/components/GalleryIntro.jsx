@@ -28,7 +28,7 @@ export function GalleryIntro() {
               A closer look at our world
             </h2>
             <p className="prose-line mt-3 sm:mt-4 max-w-[52ch] text-soft">
-              Every piece photographed as it left the workshop —{" "}
+              Every piece photographed as it left the workshop:{" "}
               {GALLERY_PHOTOS.length} of them, sorted by what they are, and each
               one still there to be seen in person.
             </p>

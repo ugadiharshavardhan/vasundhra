@@ -6,6 +6,7 @@ import { ValuePillars } from "@/components/ValuePillars";
 import { Achievements } from "@/components/Achievements";
 import { NewsIntro } from "@/components/NewsIntro";
 import { Stores } from "@/components/Stores";
+import { Grain } from "@/components/Folio";
 import { getFeaturedNews } from "@/lib/news";
 import { getAchievements } from "@/lib/achievements";
 
@@ -16,7 +17,10 @@ export default async function Home() {
   ]);
 
   return (
-    <main className="relative bg-paper">
+    // One sheet under every section: the grounds, plates and grain are laid
+    // in it by each section (see components/Folio.jsx). Its own colour is
+    // the first section's tone, so the first wash has nothing to show.
+    <main className="folio bg-[#f3e5ce]">
       {/* Hero section with video & typography (kept clean without miniatures as requested) */}
       <Hero />
 
@@ -40,6 +44,8 @@ export default async function Home() {
 
       {/* 7. Our Stores — Salons & showrooms seamlessly combined with above section */}
       <Stores />
+
+      <Grain />
     </main>
   );
 }

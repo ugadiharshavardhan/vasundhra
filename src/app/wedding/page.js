@@ -6,7 +6,7 @@ import { categoriesFor, getPlatesByGroup } from "@/lib/jewellery";
 export const metadata = {
   title: "Wedding",
   description:
-    "The wedding collection — bride, groom and engagement — bound as one archival sketchbook, with the workshop's specification for every piece.",
+    "The wedding collection for the bride, the groom and the engagement, bound as one archival sketchbook, with the workshop's specification for every piece.",
 };
 
 /* The second heading the house sells under.

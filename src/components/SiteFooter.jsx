@@ -7,6 +7,7 @@ import { useContactModal } from "./ContactModal";
 import { useSearchModal } from "./SearchModal";
 import { useSiteSettings } from "./SiteSettingsProvider";
 import { whatsappHref } from "@/data/siteSettings";
+import { GoldRule } from "./Folio";
 
 const ICONS = {
   instagram: (
@@ -46,7 +47,10 @@ const SECTIONS = [
   { href: "/private-viewing", label: "Private viewing" },
 ];
 
-/* The footer carries an archival header strip, followed by the lockup and sections. */
+/* The footer carries an archival header strip, followed by the lockup and sections.
+   It is the deepest parchment in the palette, on every page (.site-footer in
+   globals.css), with the paper's grain, and the house mark in gold set into
+   the rule under the quick links. */
 export function SiteFooter() {
   const pathname = usePathname();
   const { openContactModal } = useContactModal();
@@ -65,12 +69,12 @@ export function SiteFooter() {
   ].filter(Boolean);
 
   return (
-    <footer id="visit" className="border-t border-hairline bg-paper">
+    <footer id="visit" className="site-footer relative border-t border-gold/35">
       {/* ── Top Navigation Strip ── */}
-      <div className="border-b border-hairline/80 py-3.5 sm:py-6">
+      <div className="py-3.5 sm:py-6">
         <div className="mx-auto max-w-[84rem] px-4 sm:px-8 lg:px-10">
           <nav aria-label="Quick links" className="flex flex-col sm:flex-row items-center justify-center gap-y-2.5 gap-x-8 lg:gap-x-11 text-[0.7rem] sm:text-sm tracking-wide text-soft/90">
-            {/* First line on mobile: Search, About Us, Stockists */}
+            {/* First line on mobile: Search, About Us */}
             <ul className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 lg:gap-11">
               <li>
                 <button
@@ -94,14 +98,6 @@ export function SiteFooter() {
                 </Link>
               </li>
 
-              <li>
-                <Link
-                  href="/experience#branches"
-                  className="transition-colors duration-200 hover:text-earth"
-                >
-                  Stockists
-                </Link>
-              </li>
             </ul>
 
             {/* Second line on mobile: Privacy Policy, Terms and Conditions, Contact Us */}
@@ -138,6 +134,12 @@ export function SiteFooter() {
         </div>
       </div>
 
+      <div aria-hidden="true" className="flex items-center">
+        <span className="h-px flex-1 bg-gold/50" />
+        <GoldRule className="h-2.5 w-28 shrink-0 opacity-50" />
+        <span className="h-px flex-1 bg-gold/50" />
+      </div>
+
       <div className="mx-auto max-w-[84rem] px-4 py-10 sm:px-8 sm:py-14 lg:py-16 lg:px-10">
         <div className="flex flex-col items-center gap-8 md:flex-row md:items-start md:justify-between">
           <Link href="/" aria-label="Vasundhara, countless tales of precious" className="text-earth">
@@ -163,7 +165,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-12 flex flex-col items-center gap-6 border-t border-hairline pt-8 sm:flex-row sm:justify-between">
+        <div className="mt-12 flex flex-col items-center gap-6 border-t border-gold/25 pt-8 sm:flex-row sm:justify-between">
           <p className="script figures text-faint">
             © {new Date().getFullYear()} Vasundhara Diamond Roof
           </p>

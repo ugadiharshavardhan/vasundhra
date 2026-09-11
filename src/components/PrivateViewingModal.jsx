@@ -67,9 +67,9 @@ const INTEREST_OPTIONS = [
 ];
 
 const TIME_SLOTS = [
-  "11:00 AM – 01:00 PM (Morning)",
-  "02:00 PM – 04:30 PM (Afternoon)",
-  "05:00 PM – 07:30 PM (Evening Salon)",
+  "11:00 AM to 01:00 PM (Morning)",
+  "02:00 PM to 04:30 PM (Afternoon)",
+  "05:00 PM to 07:30 PM (Evening Salon)",
 ];
 
 export function PrivateViewingModal() {
@@ -276,7 +276,7 @@ export function PrivateViewingModal() {
                   >
                     {BRANCHES.map((b) => (
                       <option key={b.id} value={b.id}>
-                        {b.city} — {b.kind}
+                        {b.city}, {b.kind}
                       </option>
                     ))}
                     <option value="virtual">Virtual Bespoke Video Consultation</option>

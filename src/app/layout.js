@@ -6,6 +6,8 @@ import { PrivateViewingProvider } from "@/components/PrivateViewingModal";
 import { ContactModalProvider } from "@/components/ContactModal";
 import { SearchModalProvider } from "@/components/SearchModal";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { StableImages } from "@/components/StableImages";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { SiteSettingsProvider } from "@/components/SiteSettingsProvider";
 import "./globals.css";
@@ -48,8 +50,8 @@ const libreBaskerville = Libre_Baskerville({
 
 export const metadata = {
   title: {
-    default: "Vasundhara — Countless Tales of Precious",
-    template: "%s — Vasundhara",
+    default: "Vasundhara | Countless Tales of Precious",
+    template: "%s | Vasundhara",
   },
   description:
     "A house of diamonds and fine jewellery, where every piece carries a story of tradition, craftsmanship and heritage.",
@@ -70,13 +72,18 @@ export default async function RootLayout({ children }) {
     >
       <body className="min-h-full bg-paper">
         <SmoothScroll />
+        <ScrollReveal />
+        <StableImages />
         <SiteSettingsProvider settings={settings}>
           <SearchModalProvider>
             <ContactModalProvider>
               <PrivateViewingProvider>
                 <SiteHeader />
-                {/* clears the fixed header without any page having to know its height */}
-                <div className="pt-[var(--header-h)]">{children}</div>
+                {/* clears the fixed header without any page having to know its
+                    height; ScrollReveal animates what is inside it */}
+                <div data-reveal-root className="pt-[var(--header-h)]">
+                  {children}
+                </div>
                 <Chatbot />
                 <SiteFooter />
               </PrivateViewingProvider>

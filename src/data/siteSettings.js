@@ -22,7 +22,7 @@ export const DEFAULT_SITE_SETTINGS = {
   pinterest_url: "",
 
   family_photo: "/Vasundhara4977.webp",
-  family_photo_alt: "The Kasaraneni family — founders of Vasundhara Diamond Roof",
+  family_photo_alt: "The Kasaraneni family, founders of Vasundhara Diamond Roof",
   veena_photo: "/photos/Vasundhara1544 1 1.jpg",
   veena_photo_alt:
     "A lady of the house seated with her veena, in Vasundhara heirloom jewellery",

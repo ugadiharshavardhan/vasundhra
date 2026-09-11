@@ -3,7 +3,7 @@ import { JewelleryGallery } from "@/components/JewelleryGallery";
 export const metadata = {
   title: "Gallery",
   description:
-    "The salon archive: every piece photographed as it left the workshop — uncut polki, kundan settings, step-cut court stones and gold worked by hand.",
+    "The salon archive: every piece photographed as it left the workshop: uncut polki, kundan settings, step-cut court stones and gold worked by hand.",
 };
 
 /* The photographs. The book that used to live at this address has moved to

@@ -161,7 +161,7 @@ export function ContactPageForm() {
           >
             {BRANCHES.map((b) => (
               <option key={b.id} value={b.id}>
-                {b.city} — {b.kind}
+                {b.city}, {b.kind}
               </option>
             ))}
           </select>

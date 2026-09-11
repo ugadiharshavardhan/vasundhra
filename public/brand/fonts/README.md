@@ -1,18 +1,39 @@
-# Futura Medium
+# Brand fonts
 
-The brand face. Futura is a licensed commercial typeface and cannot be
-redistributed, so the file is not in this repository.
+Declared in `src/app/globals.css`. Futura Medium sets titles, headings,
+navigation, labels and buttons, and the whole admin portal. Baskerville
+sets descriptions, running text and form fields.
 
-To install it, put the web build here as:
+| File | What it is | Used for |
+| --- | --- | --- |
+| `futura-medium.woff2` / `.woff` | Futura Medium BT | Futura at weights 400–500 |
+| `futura-bold.woff2` / `.woff` | Futura Bold BT | Futura at 600–700 |
+| `futura-book.woff2` / `.woff` | Futura Book BT | not referenced by the app (kept for the book) |
+| `baskerville-regular.woff2` / `.woff` | Baskerville Normal | Baskerville at 400–500 |
+| `baskerville-italic.woff2` | Baskervville Italic (ANRT) | Baskerville italic |
+| `baskerville-bold.woff2` / `.woff` | Baskerville Bold | Baskerville at 600–700 |
 
-    public/brand/fonts/futura-medium.woff2   (weight 500)
-    public/brand/fonts/futura-book.woff2     (weight 400, optional)
+Futura is a licensed commercial typeface; keep these files to this site.
+Baskervville Italic is under the SIL Open Font License 1.1 — see
+`OFL-Baskervville.txt`, which has to stay next to it.
 
-Nothing else needs changing. `src/app/globals.css` already declares the
-`@font-face` rules that point at these paths, and each one lists `local()`
-first, so a visitor who has Futura installed on their machine uses theirs.
+## Before replacing a file
 
-Until the files are present the browser silently falls through to the next
-family in the stack — Jost, the geometric sans drawn as a Futura substitute,
-which is bundled and self-hosted. The site is typeset correctly either way;
-adding the licensed files simply upgrades every visitor to the real face.
+Check that it is what its name says, and that Chrome will accept it:
+
+- `futura-medium.woff2` and `futura-book.woff2` were once both a copy of
+  **Jost**, a Futura look-alike. Nothing showed it while the `.woff` was
+  listed first; the archival book, which asks for the `.woff2`, drew in
+  Jost for anyone without Futura installed.
+- `baskerville-italic.woff` was an **upright bold**, not an italic, and its
+  character map had `language = 1` on a Windows subtable. Chrome's OpenType
+  Sanitizer rejects that ("OTS parsing error: cmap: language id should be
+  zero"), so the font never loaded. It was repaired and is
+  `baskerville-bold` now.
+
+The sanitizer Chrome uses is available as `pip install opentype-sanitizer`;
+`python -m ots <file>` prints nothing when a font is acceptable.
+
+The `@font-face` rules deliberately have no `local()` sources: with them,
+a visitor's own "Futura" or "Baskerville Old Face" drew the site instead of
+these files, so it looked different on every machine.

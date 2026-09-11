@@ -6,7 +6,7 @@ import { categoriesFor, getPlatesByGroup } from "@/lib/jewellery";
 export const metadata = {
   title: "Jewellery",
   description:
-    "Occasion, daily, baby and cocktail jewellery from the house, bound as one archival sketchbook — the photograph on one leaf and the workshop's specification on the other.",
+    "Occasion, daily, baby and cocktail jewellery from the house, bound as one archival sketchbook: the photograph on one leaf and the workshop's specification on the other.",
 };
 
 /* `searchParams` is read so the arcade on the home page can open this book

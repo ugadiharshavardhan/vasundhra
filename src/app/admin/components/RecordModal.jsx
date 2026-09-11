@@ -99,7 +99,7 @@ export function RecordModal({
           address: "",
           phone: "+91 ",
           email: "",
-          timings: "10:30 AM – 8:30 PM (Mon – Sun)",
+          timings: "10:30 AM to 8:30 PM (Mon to Sun)",
           image: "",
           is_active: true,
         });
@@ -231,7 +231,7 @@ export function RecordModal({
         payload.plate_no = (payload.code || "01").replace(/[^0-9]/g, "").slice(-2) || "01";
       }
       if (!payload.alt) {
-        payload.alt = `${payload.title || "Jewellery piece"} — Vasundhara Diamond Roof`;
+        payload.alt = `${payload.title || "Jewellery piece"}, Vasundhara Diamond Roof`;
       }
     }
 
@@ -312,7 +312,7 @@ export function RecordModal({
         <form onSubmit={handleSubmit} className="mt-5 space-y-4 max-h-[72vh] overflow-y-auto pr-1">
           {readOnly && (
             <p className="rounded-lg border border-[#9a6a3e]/30 bg-[#9a6a3e]/10 px-3.5 py-2.5 text-xs text-neutral-300">
-              Submitted by the customer — these details can&apos;t be edited.
+              Submitted by the customer. These details can&apos;t be edited.
             </p>
           )}
 
@@ -857,7 +857,7 @@ export function RecordModal({
                   </label>
                   <input
                     type="text"
-                    placeholder="10:30 AM – 8:30 PM (Mon – Sun)"
+                    placeholder="10:30 AM to 8:30 PM (Mon to Sun)"
                     value={formData.timings || ""}
                     onChange={(e) => handleChange("timings", e.target.value)}
                     className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
@@ -917,7 +917,7 @@ export function RecordModal({
                   <input
                     type="text"
                     required
-                    placeholder="e.g. 2019 — the year, shown as the card's badge"
+                    placeholder="e.g. 2019: the year, shown as the card's badge"
                     value={formData.highlight || ""}
                     onChange={(e) => handleChange("highlight", e.target.value)}
                     className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
@@ -1064,7 +1064,7 @@ export function RecordModal({
                           dateStyle: "medium",
                           timeStyle: "short",
                         })
-                      : "—"}
+                      : "Not recorded"}
                   </span>
                 </div>
               )}
@@ -1109,7 +1109,7 @@ export function RecordModal({
                   >
                     {BRANCHES.map((b) => (
                       <option key={b.id} value={b.id}>
-                        {b.city} — {b.kind}
+                        {b.city}, {b.kind}
                       </option>
                     ))}
                   </select>

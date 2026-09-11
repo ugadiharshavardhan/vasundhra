@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { OFFERINGS } from "@/data/experience";
 
+import { Ghost, Ground, TONE } from "./Folio";
+
 /* The way in to the Experience page.
 
    It stands between the arcade and the House, which are both full-bleed
@@ -9,10 +11,12 @@ import { OFFERINGS } from "@/data/experience";
    no third painting. Three painted panels in a row would read as wallpaper
    and none of them would land.
 
-   It is not, however, a separate sheet. It carries the plates' own
-   `parchment` and there is no rule along its top, so the arcade's hills
-   run out of the painting and straight onto this section — one continuous
-   ground, with the picture occupying only the top of it.
+   It is not, however, a separate sheet. It is the folio's champagne, a
+   shade deeper than the arcade's, washed in across the join, and the
+   margins keep a memory of the paintings either side: a spray of the
+   lake's flowers low on the left, running on into the House, and a
+   chhatri faint on the right. Both stay out at the edges; the centre is
+   paper.
 
    The three offerings are set exactly as the Experience page sets them —
    a hairline over each, the title, the body — so arriving there after
@@ -23,8 +27,21 @@ export function ExperienceIntro() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="scroll-mt-[var(--header-h)] bg-parchment"
+      className="relative scroll-mt-[var(--header-h)] overflow-x-clip"
     >
+      <Ground tone={TONE.experience} />
+      <Ghost
+        name="flowers-left"
+        opacity={0.26}
+        className="-bottom-16 -left-10 w-[16rem] sm:w-[22rem] lg:w-[26rem]"
+      />
+      <Ghost
+        name="chhatri"
+        opacity={0.2}
+        className="right-0 top-[12%] hidden w-[8rem] md:block lg:w-[10rem]"
+        sizes="10rem"
+      />
+
       <div className="mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:px-10 lg:py-28">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
@@ -38,7 +55,7 @@ export function ExperienceIntro() {
             </h2>
 
             <p className="line-clamp-2 prose-line mt-3 max-w-[52ch] text-soft sm:mt-4">
-              Buying jewellery of this kind is slow on purpose — seeing a piece,
+              Buying jewellery of this kind is slow on purpose: seeing a piece,
               commissioning one, and looking after it for as long as you have
               it.
             </p>
@@ -70,7 +87,7 @@ export function ExperienceIntro() {
           {OFFERINGS.map((offering) => (
             <li
               key={offering.id}
-              className="border-t border-hairline pt-6 sm:pt-8"
+              className="border-t border-gold/35 pt-6 sm:pt-8"
             >
               <h3 className="text-title leading-tight">{offering.title}</h3>
               <p className="line-clamp-2 mt-3 max-w-[44ch] leading-relaxed text-soft sm:mt-4">

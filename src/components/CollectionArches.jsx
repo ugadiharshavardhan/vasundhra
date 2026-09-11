@@ -3,6 +3,8 @@ import Link from "next/link";
 
 import { FEATURED_SHELVES } from "@/data/collections";
 
+import { GoldRule, Ground, Plate, TONE } from "./Folio";
+
 /* The arcade.
    ══════════════════════════════════════════════════════════════════════
 
@@ -31,19 +33,10 @@ export const ARCH =
 
 const ARCH_CLIP = "vdr-arch-niche";
 
-/* The plate's bottom edge, dissolved.
-
-   The section below is the Experience, and the two are meant to read as
-   one sheet of parchment with a painting on the upper half of it. Cut
-   square, the plate ends on its hills at about #e5d4bc and the next
-   section began at #faf7f2 — a thirty-unit step straight across the page,
-   which is exactly the ruled line that gave the join away. Fading the last
-   tenth into the ground lets the hills run out into the paper instead.
-
-   Only the bottom. The top of this section meets the hero, which is a dark
-   video, and wants a hard edge. */
-const PLATE_FADE =
-  "linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%)";
+/* The plate's edges are no longer cut here. It is the folio's ink-only
+   arcade (see components/Folio.jsx): its paper is the page's own, and its
+   deckled edge is baked in, so the hills run out into the Experience below
+   and the top meets the torn foot of the film. */
 
 /* One niche's share of the viewport, so the browser fetches a photograph
    the size it will actually paint: seven across the parchment at desktop,
@@ -67,8 +60,10 @@ export function CollectionArches() {
     <section
       id="collections"
       aria-labelledby="collections-heading"
-      className="relative isolate overflow-hidden border-t border-hairline bg-parchment py-14 sm:py-18 lg:py-4"
+      className="relative overflow-x-clip py-14 sm:py-18 lg:py-4"
     >
+      <Ground tone={TONE.collections} />
+
       {/* ── the panel ────────────────────────────────────────────────────
           The miniature is 3:1 and painted to be read whole — a lady with
           her parrot at one end, a rider with his falcon at the other, and
@@ -90,26 +85,32 @@ export function CollectionArches() {
           100% is the widest the painting survives, and the paper above and
           below is the price of keeping both figures whole.
 
-          Below lg it covers instead: the niches are still wrapping onto
-          two rows there, so the section is several times the panel's
-          height and a width-locked band would float in the middle of it.
-          At that size the figures are too small to read anyway, and what
-          the panel is really supplying is parchment.
+          Below lg the niches wrap onto two rows and the section is several
+          times the panel's height, so covering would show only the empty
+          middle of the painting. The panel is width-locked at the head of
+          the section instead: the lady and the rider flank the heading, and
+          its deckled foot runs out into the folio's parchment, which carries
+          the rest of the section.
 
           lg is therefore where three things switch together — the panel is
           shown whole, the row goes to seven, and the arcade narrows to the
           parchment. Any two without the third puts the niches on top of
-          the painting. */}
-      <Image
-        src="/miniatures/bg-image.png"
-        alt=""
-        aria-hidden="true"
-        width={2172}
-        height={724}
-        priority={false}
-        sizes="100vw"
-        style={{ maskImage: PLATE_FADE, WebkitMaskImage: PLATE_FADE }}
-        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+          the painting.
+
+          The panel is lifted by the depth of the film's torn edge
+          (--folio-tear), so its top runs up under the film and the tear
+          opens onto the painting rather than onto a band of bare paper
+          with the panel's straight top edge under it. Lifted, not
+          stretched: a taller box would change the crop that keeps the
+          lady and the rider whole.
+
+          From lg the panel is cropped to the section, so its foot is a cut
+          edge rather than the painted deckle, and lifted it ends above the
+          section's own foot. Its lowest fifth fades out there, so the hills
+          run off into the parchment instead of stopping on a line. */}
+      <Plate
+        name="arcade"
+        className="inset-x-0 top-0 h-auto w-full translate-y-[calc(var(--folio-tear)*-1)] lg:inset-0 lg:h-full lg:object-cover lg:object-center lg:[-webkit-mask-image:linear-gradient(to_bottom,#000_80%,transparent)] lg:[mask-image:linear-gradient(to_bottom,#000_80%,transparent)]"
       />
 
       <div className="relative mx-auto max-w-[86rem] px-4 sm:px-8 lg:px-10">
@@ -124,26 +125,7 @@ export function CollectionArches() {
           </h2>
 
           {/* The house mark, set small: a lozenge on a hairline. */}
-          <svg
-            aria-hidden="true"
-            focusable="false"
-            viewBox="0 0 120 12"
-            className="mx-auto mt-2.5 h-2 w-24 text-earth/45"
-          >
-            <path
-              d="M2 6h44M74 6h44"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1"
-            />
-            <path
-              d="M60 1.5 63.6 6 60 10.5 56.4 6Z"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1"
-            />
-            <path d="M51 6h2.6M66.4 6H69" stroke="currentColor" strokeWidth="1" />
-          </svg>
+          <GoldRule className="mx-auto mt-2.5 h-2 w-24 opacity-80" />
         </div>
 
         {/* ── the arcade ─────────────────────────────────────────────────
@@ -196,7 +178,7 @@ export function CollectionArches() {
                     focusable="false"
                     viewBox="0 0 1 1"
                     preserveAspectRatio="none"
-                    className="absolute inset-0 h-full w-full overflow-visible text-earth/65 transition-colors duration-500 group-hover:text-earth"
+                    className="absolute inset-0 h-full w-full overflow-visible text-gold/90 transition-colors duration-500 group-hover:text-earth"
                   >
                     <path
                       d={ARCH}
@@ -239,7 +221,7 @@ export function CollectionArches() {
         <div className="mt-8 text-center sm:mt-9 lg:mt-4">
           <Link
             href="/jewellery"
-            className="script group inline-flex items-center gap-2 border border-earth/55 bg-parchment/70 px-4.5 py-2 text-xs sm:px-7 sm:py-3 sm:text-sm text-earth transition-colors duration-300 hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-earth"
+            className="script group inline-flex items-center gap-2 border border-earth/55 bg-[#f3e5ce]/70 px-4.5 py-2 text-xs sm:px-7 sm:py-3 sm:text-sm text-earth transition-colors duration-300 hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-earth"
           >
             View more
             <svg

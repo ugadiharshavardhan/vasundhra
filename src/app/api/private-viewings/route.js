@@ -49,7 +49,7 @@ export async function POST(request) {
   if (!url || !key) {
     /* Unlike an enquiry, a booking the salon never sees is worse than an
        error: the guest would arrive expecting to be met. */
-    console.error("[private-viewing] Supabase not configured — booking refused.");
+    console.error("[private-viewing] Supabase not configured, booking refused.");
     return NextResponse.json(
       { error: "Bookings are unavailable right now. Please call the salon." },
       { status: 503 }

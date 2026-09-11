@@ -13,11 +13,13 @@ const INITIAL_MESSAGE = {
   content:
     "Namaste. Welcome to Vasundhara Diamond Roof. I am your personal jewellery concierge.\n\n" +
     "How may I assist you today with our archival creations, wedding trousseaus, bespoke commissions, or boutique salon viewings?",
+  /* Questions the concierge can answer from the house's own data — it
+     answers nothing else (src/app/api/chat/route.js). */
   suggestions: [
-    "Bridal Chokers & Polkies",
-    "Store Locations & Timings",
-    "Custom Bespoke Jewellery",
-    "Gold Purity & Hallmarks",
+    "Show me bridal jewellery",
+    "Store locations & timings",
+    "Who founded Vasundhara?",
+    "How do I book a private viewing?",
   ],
 };
 
@@ -80,8 +82,10 @@ export function Chatbot() {
         }),
       });
 
-      if (!res.ok) throw new Error("Concierge service unavailable");
-      const data = await res.json();
+      // The route words its own refusals (too many messages, model busy);
+      // show those rather than the generic error below.
+      const data = await res.json().catch(() => null);
+      if (!data?.reply) throw new Error("Concierge service unavailable");
 
       const assistantMessage = {
         id: `assistant-${Date.now()}`,
@@ -132,14 +136,28 @@ export function Chatbot() {
           {parts.map((part, partIdx) => {
             const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
             if (linkMatch) {
+              const [, label, href] = linkMatch;
+              const linkClass =
+                "font-medium text-earth underline decoration-earth/50 underline-offset-2 hover:text-bark";
+              /* Google Maps, WhatsApp and the phone leave the site — a new
+                 tab (or the dialler), so the visitor keeps their place and
+                 the chat. Only the site's own pages close the chat. */
+              if (/^(https?:|tel:|mailto:)/i.test(href)) {
+                const external = /^https?:/i.test(href);
+                return (
+                  <a
+                    key={partIdx}
+                    href={href}
+                    className={linkClass}
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  >
+                    {label}
+                  </a>
+                );
+              }
               return (
-                <Link
-                  key={partIdx}
-                  href={linkMatch[2]}
-                  onClick={() => setIsOpen(false)}
-                  className="font-medium text-earth underline decoration-earth/50 underline-offset-2 hover:text-bark"
-                >
-                  {linkMatch[1]}
+                <Link key={partIdx} href={href} onClick={() => setIsOpen(false)} className={linkClass}>
+                  {label}
                 </Link>
               );
             }
@@ -196,8 +214,40 @@ export function Chatbot() {
           aria-label="Vasundhara Jewellery Concierge"
           className="fixed bottom-22 right-3 sm:right-6 w-[calc(100vw-1.5rem)] sm:w-[26rem] md:w-[28rem] h-[36rem] max-h-[82vh] rounded-3xl border border-earth/30 bg-paper/98 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.25)] flex flex-col z-50 overflow-hidden animate-fadeIn text-ink"
         >
+          {/* The house's miniatures, faint behind the conversation: a
+              flowering bough under the header, lotuses and the chhatri with
+              its peacock above the input — the same "ghost" motifs as the
+              home page folio. Never over the text: everything below sits on
+              z-10, and this layer takes no clicks. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
+            <Image
+              src="/miniatures/folio/ghost-bough.webp"
+              alt=""
+              width={379}
+              height={330}
+              sizes="16rem"
+              className="absolute -right-8 top-12 w-[58%] opacity-[0.17]"
+            />
+            <Image
+              src="/miniatures/folio/ghost-lotuses.webp"
+              alt=""
+              width={260}
+              height={307}
+              sizes="10rem"
+              className="absolute -left-3 bottom-14 w-[36%] opacity-[0.2]"
+            />
+            <Image
+              src="/miniatures/folio/ghost-chhatri.webp"
+              alt=""
+              width={259}
+              height={560}
+              sizes="8rem"
+              className="absolute -right-3 bottom-12 w-[24%] opacity-[0.15]"
+            />
+          </div>
+
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-hairline/80 bg-leaf/40 px-5 py-3.5">
+          <div className="relative z-10 flex items-center justify-between border-b border-hairline/80 bg-leaf/40 px-5 py-3.5">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-earth/40 bg-paper shadow-xs">
                 <Crest className="h-6 w-6 text-[#9a6a3e]" />
@@ -247,7 +297,7 @@ export function Chatbot() {
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 no-scrollbar">
+          <div className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 no-scrollbar">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -348,7 +398,7 @@ export function Chatbot() {
           </div>
 
           {/* Input Bar */}
-          <div className="border-t border-hairline/80 bg-leaf/25 p-3 sm:p-3.5">
+          <div className="relative z-10 border-t border-hairline/80 bg-leaf/25 p-3 sm:p-3.5">
             <div className="flex items-center gap-2 rounded-2xl border border-earth/30 bg-paper px-3.5 py-2 shadow-xs focus-within:border-earth focus-within:ring-1 focus-within:ring-earth/30 transition-all">
               <input
                 ref={inputRef}
@@ -377,9 +427,6 @@ export function Chatbot() {
                 </svg>
               </button>
             </div>
-            <p className="mt-1.5 text-center text-[0.62rem] text-faint script">
-              Vasundhara Atelier Concierge · Trained on 35+ Archival Masterpieces
-            </p>
           </div>
         </div>
       )}

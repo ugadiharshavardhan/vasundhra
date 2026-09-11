@@ -63,6 +63,6 @@ export const PARTICULARS = [
   },
   {
     title: "It is drawn before it is cut",
-    body: "Every commission is drawn first and approved before any metal is worked. Bring a stone, an heirloom to rework, or an occasion — what leaves the workshop is what was agreed on paper.",
+    body: "Every commission is drawn first and approved before any metal is worked. Bring a stone, an heirloom to rework, or an occasion. What leaves the workshop is what was agreed on paper.",
   },
 ];

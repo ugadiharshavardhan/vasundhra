@@ -151,7 +151,7 @@ export function PlateIndex({ plates, currentId, onSelect }) {
                         {plate.title}
                       </span>
                       <span className="stamp mt-1.5 block text-faint">
-                        {plate.goldQuality && plate.goldQuality !== "—"
+                        {plate.goldQuality
                           ? `${plate.goldQuality} ${plate.metalType}`
                           : plate.metalType}
                       </span>

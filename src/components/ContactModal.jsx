@@ -107,7 +107,7 @@ export function ContactModal() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           itemCode: `SALON-${(formData.salon || "general").toUpperCase()}`,
-          itemTitle: `Salon Consultation — ${selectedSalon}`,
+          itemTitle: `Salon Consultation: ${selectedSalon}`,
           enquiryType: formData.inquiryType || "General Consultation",
           contactVia: formData.contactPreference || (formData.email ? "email" : "whatsapp"),
           name: formData.name,
@@ -251,7 +251,7 @@ export function ContactModal() {
                   >
                     {BRANCHES.map((b) => (
                       <option key={b.id} value={b.id}>
-                        {b.city} — {b.kind}
+                        {b.city}, {b.kind}
                       </option>
                     ))}
                   </select>

@@ -29,11 +29,12 @@
      table. The leaf is warmed to the album's own cream and the desk to
      the page's parchment, so the whole thing is one document.
 
-     The leaf stays lighter than the desk. That difference is the only
-     thing lifting the book off the page — there is no drop shadow under
-     it — so it is a real interval, not a shade. */
+     The leaf has since been aged further, to the toned cream of an old
+     family book. What lifts it off the painting now is the leather board
+     and the stack of page edges under it (see .sb-board), not the leaf
+     being paler than the ground. */
   --paper:#efe4d2;
-  --leaf:#faf3e4;
+  --leaf:#f3e5c7;
   --ink:#2b2721;
   --ink-soft:rgba(43,39,33,.58);
   --ink-faint:rgba(43,39,33,.36);
@@ -155,6 +156,96 @@ button{font:inherit}
   opacity:calc(1 - var(--shade,0) * .62);
 }
 
+/* ---- the body of the book ----------------------------------------------
+   The spread alone was one sheet of paper lying on the painting: no cover
+   under it, no pages beneath the two showing, and its edge a single flat
+   line against the ground. An old bound book is none of those things.
+
+   So there is a cover now — worn leather in the house's own earth, a few
+   pages' width proud of the paper all round — and a stack of page edges
+   down each outer side and along the foot. Both live outside .sb-book,
+   which the script empties on every paint, and inside .sb-tilt, so they
+   lean and zoom with the book and hold still while a leaf turns.
+
+   --u is one page's thickness, as a fraction of the book so it scales with
+   the frame. Each stack is nine hard-edged shadows of its own half, each one
+   page further out and down, alternating the cut edge of a leaf with the
+   shade between two, darkening toward the board. --lk and --rk thin the
+   stacks with how far into the book the reader is: a volume opened near
+   its start has few pages under the left hand.
+
+   Both sit a pixel or two behind the book in depth rather than relying on
+   source order alone, because inside a preserve-3d context coplanar
+   siblings are free to flicker through one another as the book leans. */
+.sb-tilt{--u:calc(var(--bw,880px) * .0016)}
+.sb-board,.sb-pages{position:absolute;pointer-events:none}
+/* The board stands a constant rim proud of whichever stack it is under, so
+   it follows the stacks as they thin and thicken rather than showing as a
+   wide band beside a thin one. */
+.sb-board{
+  left:calc(4.5% - var(--u) * (var(--lk,.7) * 9.8 + 2.6));
+  right:calc(4.5% - var(--u) * (var(--rk,.7) * 9.8 + 2.6));
+  top:calc(var(--pg-top) - var(--u) * 2.2);
+  bottom:calc(var(--pg-bot) - var(--u) * (max(var(--lk,.7),var(--rk,.7)) * 5.6 + 2.6));
+  border-radius:calc(var(--u) * 2.4);
+  background-color:#8a6540;
+  transition:left .6s ease,right .6s ease,bottom .6s ease;
+  background-image:
+    /* rubbed paler across the boards, darker where hands never reached */
+    radial-gradient(130% 110% at 50% 42%,rgba(255,232,196,.16),rgba(38,20,4,.26) 100%),
+    /* the spine, where the boards hinge */
+    linear-gradient(90deg,rgba(38,20,4,0) 47.5%,rgba(38,20,4,.38) 50%,rgba(38,20,4,0) 52.5%),
+    /* the grain of old leather */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .1 0 0 0 0 .02 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E");
+  background-size:auto,auto,220px 220px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,226,178,.16),
+    inset 0 0 calc(var(--u) * 4) rgba(30,14,2,.42),
+    0 1px 1px rgba(62,38,14,.4),
+    0 calc(var(--u) * 3) calc(var(--u) * 7) rgba(84,54,22,.3),
+    0 calc(var(--u) * 11) calc(var(--u) * 28) rgba(84,54,22,.24),
+    0 0 calc(var(--u) * 18) rgba(84,54,22,.14);
+  transform:translateZ(-2px);
+}
+.sb-pages{
+  top:var(--pg-top);bottom:var(--pg-bot);
+  background:#eddcb8;
+  transform:translateZ(-1px);
+  transition:box-shadow .6s ease;
+}
+.sb-pages.left{
+  --p:calc(var(--u) * var(--lk,.7));
+  left:4.5%;right:50%;
+  border-radius:calc(var(--u) * 1.6) 0 0 calc(var(--u) * 1.6);
+  box-shadow:
+    calc(var(--p) * -1) calc(var(--p) * .55) 0 #e6d3ae,
+    calc(var(--p) * -2) calc(var(--p) * 1.1) 0 #f1e3c6,
+    calc(var(--p) * -3) calc(var(--p) * 1.65) 0 #ddc69f,
+    calc(var(--p) * -4) calc(var(--p) * 2.2) 0 #ecdcbb,
+    calc(var(--p) * -5) calc(var(--p) * 2.75) 0 #d6be94,
+    calc(var(--p) * -6) calc(var(--p) * 3.3) 0 #e7d5b1,
+    calc(var(--p) * -7) calc(var(--p) * 3.85) 0 #ceb489,
+    calc(var(--p) * -8) calc(var(--p) * 4.4) 0 #e0cba5,
+    calc(var(--p) * -9) calc(var(--p) * 4.95) 0 #c3a679,
+    calc(var(--p) * -9.8) calc(var(--p) * 5.6) calc(var(--u) * 1.4) rgba(52,30,8,.45);
+}
+.sb-pages.right{
+  --p:calc(var(--u) * var(--rk,.7));
+  left:50%;right:4.5%;
+  border-radius:0 calc(var(--u) * 1.6) calc(var(--u) * 1.6) 0;
+  box-shadow:
+    var(--p) calc(var(--p) * .55) 0 #e6d3ae,
+    calc(var(--p) * 2) calc(var(--p) * 1.1) 0 #f1e3c6,
+    calc(var(--p) * 3) calc(var(--p) * 1.65) 0 #ddc69f,
+    calc(var(--p) * 4) calc(var(--p) * 2.2) 0 #ecdcbb,
+    calc(var(--p) * 5) calc(var(--p) * 2.75) 0 #d6be94,
+    calc(var(--p) * 6) calc(var(--p) * 3.3) 0 #e7d5b1,
+    calc(var(--p) * 7) calc(var(--p) * 3.85) 0 #ceb489,
+    calc(var(--p) * 8) calc(var(--p) * 4.4) 0 #e0cba5,
+    calc(var(--p) * 9) calc(var(--p) * 4.95) 0 #c3a679,
+    calc(var(--p) * 9.8) calc(var(--p) * 5.6) calc(var(--u) * 1.4) rgba(52,30,8,.45);
+}
+
 /* ---- the spread ----------------------------------------------------
    Every place a page appears — flat on the book, clipped into one half
    of it, or wrapped around a strip of the turning leaf — holds the same
@@ -173,25 +264,63 @@ button{font:inherit}
 .sb-half.right>.spread{left:-100%}
 .face>.spread{width:var(--bw,0px)}
 
-/* the sheet itself, inset inside the frame so the shadow has room */
+/* the sheet itself, inset inside the frame so the shadow has room.
+
+   The paper of an old family book rather than a new album: the rag toned
+   to cream by decades of air, browned at the edges where it was handled and
+   into the gutter where the binding holds it, pale only in the middle of
+   each page. It is mottled unevenly across the sheet, and carries a few
+   rust spots of foxing — each small and faint, and set in the margins, so
+   none of them sits in the record where it would read as a stain on the
+   type. */
 .paper{
   position:absolute;left:4.5%;right:4.5%;top:var(--pg-top);bottom:var(--pg-bot);
   display:flex;
+  border-radius:calc(var(--bw,880px) * .0026);
   background-color:var(--leaf);
   background-image:
-    /* the gutter, where the two leaves meet and the paper falls away */
+    /* The fold. A bound page does not lie flat to the spine: it swells up a
+       little out of the binding and then drops into it. So each page carries
+       a band of light on that rise, just short of the middle, and the shadow
+       gathers below it — soft as the paper curves over, deepest in the fold
+       itself, where the two leaves meet. */
     linear-gradient(90deg,
-      rgba(43,39,33,0) 43%,rgba(43,39,33,.055) 48%,rgba(43,39,33,.13) 49.85%,
-      rgba(43,39,33,.15) 50%,rgba(43,39,33,.13) 50.15%,rgba(43,39,33,.055) 52%,
-      rgba(43,39,33,0) 57%),
-    /* the outer edges curving down to the desk */
+      rgba(255,248,228,0) 42.2%,rgba(255,248,228,.34) 45%,rgba(255,248,228,0) 46.6%,
+      rgba(92,58,20,.08) 47.4%,rgba(92,58,20,.2) 48.7%,rgba(70,42,12,.36) 49.6%,
+      rgba(52,30,8,.5) 50%,
+      rgba(70,42,12,.36) 50.4%,rgba(92,58,20,.2) 51.3%,rgba(92,58,20,.08) 52.6%,
+      rgba(255,248,228,0) 53.4%,rgba(255,248,228,.3) 55%,rgba(255,248,228,0) 57.8%),
+    /* and the broad fall of the page toward it, either side */
     linear-gradient(90deg,
-      rgba(43,39,33,.075) 0,rgba(43,39,33,0) 4%,rgba(43,39,33,0) 96%,
-      rgba(43,39,33,.075) 100%),
+      rgba(96,62,24,0) 36%,rgba(96,62,24,.06) 44%,rgba(96,62,24,.02) 46%,
+      rgba(96,62,24,.02) 54%,rgba(96,62,24,.06) 56%,rgba(96,62,24,0) 64%),
+    /* the middle of each page, which the light never reached */
+    radial-gradient(52% 62% at 26% 50%,rgba(255,249,232,.5),rgba(255,249,232,0) 100%),
+    radial-gradient(52% 62% at 74% 50%,rgba(255,249,232,.5),rgba(255,249,232,0) 100%),
+    /* the edges, browned by hands and air, and curving down to the desk */
+    linear-gradient(90deg,
+      rgba(118,74,26,.26) 0,rgba(118,74,26,.08) 2.2%,rgba(118,74,26,0) 6%,
+      rgba(118,74,26,0) 94%,rgba(118,74,26,.08) 97.8%,rgba(118,74,26,.26) 100%),
+    linear-gradient(180deg,
+      rgba(118,74,26,.2) 0,rgba(118,74,26,0) 5%,
+      rgba(118,74,26,0) 93%,rgba(118,74,26,.24) 100%),
+    /* foxing */
+    radial-gradient(circle at 6% 88%,rgba(142,88,34,.15) 0,rgba(142,88,34,0) 1.7%),
+    radial-gradient(circle at 3.5% 30%,rgba(142,88,34,.1) 0,rgba(142,88,34,0) 1.1%),
+    radial-gradient(circle at 95% 9%,rgba(142,88,34,.12) 0,rgba(142,88,34,0) 1.4%),
+    radial-gradient(circle at 57% 95%,rgba(142,88,34,.1) 0,rgba(142,88,34,0) 1.9%),
+    radial-gradient(circle at 93% 93%,rgba(142,88,34,.11) 0,rgba(142,88,34,0) 1.2%),
+    /* the uneven toning of old rag, stretched across the sheet so it never
+       repeats */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='420' preserveAspectRatio='none'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .01' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .47 0 0 0 0 .3 0 0 0 0 .1 0 0 0 1.6 -.62'/%3E%3C/filter%3E%3Crect width='600' height='420' filter='url(%23m)' opacity='.2'/%3E%3C/svg%3E"),
     /* and a little tooth, so it reads as paper rather than card */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
-  background-size:auto,auto,160px 160px;
-  box-shadow:inset 0 0 0 1px rgba(43,39,33,.05);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.075'/%3E%3C/svg%3E");
+  /* eleven gradients at their own size, then the toning stretched to the
+     sheet, then the tooth tiled */
+  background-size:auto,auto,auto,auto,auto,auto,auto,auto,auto,auto,auto,100% 100%,160px 160px;
+  box-shadow:
+    inset 0 0 0 1px rgba(118,74,26,.16),
+    inset 0 0 calc(var(--bw,880px) * .018) rgba(118,74,26,.14);
 }
 
 /* ---- the illumination round the sheet ----
@@ -218,6 +347,23 @@ button{font:inherit}
    which is what the padding under them was widened to guarantee. */
 .paper::before,
 .paper::after{display:none}
+
+/* ---- where the pages dip into the binding ----
+   A spread's top and bottom edges are not ruled straight across: where the
+   two leaves curve down into the spine, each edge dips, and the binding
+   shows in the notch. Two small half-ellipses in the leather's colour at the
+   spine — darkest in the middle, as the spine band on the board is — cut
+   that dip into the top and the foot of the sheet. They sit a pixel in
+   front of the book, as the stacks sit behind it, and go no wider than the
+   fold's shadow so they never touch the record. */
+.sb-fold{
+  position:absolute;pointer-events:none;
+  left:calc(50% - var(--u) * 11);width:calc(var(--u) * 22);height:calc(var(--u) * 3);
+  background:linear-gradient(90deg,#7f5d3a,#64462a 50%,#7f5d3a);
+  transform:translateZ(1px);
+}
+.sb-fold.top{top:var(--pg-top);clip-path:ellipse(34% 100% at 50% 0%)}
+.sb-fold.bottom{bottom:var(--pg-bot);clip-path:ellipse(34% 100% at 50% 100%)}
 
 /* ---- what is on each leaf ---- */
 .leaf{position:relative;width:50%;height:100%;display:flex;flex-direction:column}
@@ -252,10 +398,10 @@ button{font:inherit}
   content:"";position:absolute;inset:0;pointer-events:none;
   box-shadow:inset 0 0 0 1px rgba(43,39,33,.16);
   background:
-    linear-gradient(180deg,rgba(255,253,250,.20),rgba(255,253,250,0) 8%,
-                    rgba(255,253,250,0) 92%,rgba(255,253,250,.20)),
-    linear-gradient(90deg,rgba(255,253,250,.20),rgba(255,253,250,0) 6%,
-                    rgba(255,253,250,0) 94%,rgba(255,253,250,.20)),
+    linear-gradient(180deg,rgba(243,229,199,.22),rgba(243,229,199,0) 8%,
+                    rgba(243,229,199,0) 92%,rgba(243,229,199,.22)),
+    linear-gradient(90deg,rgba(243,229,199,.22),rgba(243,229,199,0) 6%,
+                    rgba(243,229,199,0) 94%,rgba(243,229,199,.22)),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
   background-size:auto,auto,160px 160px;
 }
@@ -349,8 +495,12 @@ button{font:inherit}
   width:calc(var(--bw,0px) * var(--span));
   transform-style:preserve-3d;z-index:6;
 }
-.curl.next{left:50%;transform-origin:left center;transform:rotateY(calc(-1 * var(--tt,0deg)))}
-.curl.prev{right:50%;transform-origin:right center;transform:rotateY(var(--tt,0deg))}
+/* --ck draws the leaf in toward the spine by the amount perspective would
+   otherwise push its edge past the page's (see applyTurn). It is applied
+   after the rotation, in the book's own plane, so it only shortens the
+   leaf's reach and never tips it. */
+.curl.next{left:50%;transform-origin:left center;transform:scaleX(var(--ck,1)) rotateY(calc(-1 * var(--tt,0deg)))}
+.curl.prev{right:50%;transform-origin:right center;transform:scaleX(var(--ck,1)) rotateY(var(--tt,0deg))}
 .strip{
   position:absolute;top:0;height:100%;
   width:calc(var(--bw,0px) * var(--span) / var(--n));
@@ -589,7 +739,12 @@ if (window.self !== window.top) document.documentElement.classList.add('is-embed
             <div class="sb-cast ambient" aria-hidden="true"></div>
             <div class="sb-cast contact" aria-hidden="true"></div>
             <div class="sb-cast hair" aria-hidden="true"></div>
+            <div class="sb-board" aria-hidden="true"></div>
+            <div class="sb-pages left" aria-hidden="true"></div>
+            <div class="sb-pages right" aria-hidden="true"></div>
             <div class="sb-book" id="sbBook"></div>
+            <div class="sb-fold top" aria-hidden="true"></div>
+            <div class="sb-fold bottom" aria-hidden="true"></div>
           </div>
           <div class="zoomwrap" id="zoomWrap" aria-hidden="true"><div class="zoominner" id="zoomInner"></div></div>
           <div class="loupe" id="loupe"><span class="grip"></span><span class="ring"><span class="lens" id="loupeLens"><span class="mag" id="loupeMag"></span></span></span></div>
@@ -673,9 +828,35 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 /* ------------------------------------------------ the turning leaf */
-const N=18;            /* strips — enough for a smooth curve          */
-const SPAN=0.449;      /* gutter → outer page edge, as a fraction     */
-const BETA=0.60;       /* peak curl of the arc, radians              */
+/* Strips — enough for a smooth curve. Each is two more full copies of the
+   spread for the browser to build and draw when a leaf lifts; at the curl
+   BETA now allows, twelve bend five degrees apiece, which reads as one
+   smooth sheet, where eighteen cost half again as much for no visible
+   difference. */
+const N=12;
+/* Gutter → outer page edge, as a fraction of the book. It must be exactly
+   the .paper inset (50% − 4.5%): it was .449, so the leaf in flight was a
+   few pixels narrower than the page it became, and every turn ended with
+   the sheet widening under the reader's eye as the flat spread replaced
+   it. */
+const SPAN=0.455;
+const BETA=0.52;       /* peak curl of the arc, radians              */
+
+/* How curled the leaf is at each point of the turn. A page is bent most as
+   it is lifted and pulled over, then straightens as it falls, and lies down
+   as one flat sheet. The curl used to be sin(πt), as strong landing as
+   lifting: the tip was still in the air as the leaf came down, so the page
+   read as squeezed short and then sprang out to its width. Skewed toward
+   the lift — peaking at t≈.4 and nearly gone by the landing — it comes
+   down whole. The divisor holds the peak at BETA. */
+function curlAt(t){return Math.sin(Math.PI*t)*(1-.75*t)/.666}
+
+/* The .sb-3d perspective, read once from the stylesheet so the leaf's
+   correction in applyTurn and the CSS can never disagree. */
+let perspective=0;
+function perspectivePx(){
+  return perspective||(perspective=parseFloat(getComputedStyle(sb3d).perspective)||1750);
+}
 let idx=0, turn=null;  /* turn = {dir, from, to, t}                   */
 let strips=[];         /* the chain, kept for per-frame lighting       */
 
@@ -683,9 +864,10 @@ function el(t,c){const e=document.createElement(t);if(c)e.className=c;return e}
 
 /* One spread, built from the plate record.
 
-   A turn puts thirty-eight copies of this on screen at once, which sounds
-   ruinous and is not: every copy names the same file, so the browser holds
-   one decoded bitmap and paints it thirty-eight times. Asking the strips for
+   A turn puts twenty-six copies of this on screen at once (two for each of
+   the N strips, and the two halves), which sounds ruinous and is not: every
+   copy names the same file, so the browser holds one decoded bitmap and
+   paints it twenty-six times. Asking the strips for
    a smaller derivative to "save" something was the earlier version of this,
    and all it bought was a second file per plate that had not finished
    loading when the leaf lifted — a page that turned blank on the first
@@ -755,11 +937,30 @@ function halfEl(pos,i){
   d.appendChild(el('div','gutter-shade '+pos));
   return d;
 }
+/* The parts of a turn that change every frame, held so applyTurn can write
+   straight to them.
+
+   It used to set --tt, --td and --shade on .sb-3d and let the stylesheet
+   do the rest. Custom properties inherit, so each of those writes restyled
+   everything under the book — both halves, every strip's copy of the
+   spread, and the magnifier's copy of all of it — some sixteen hundred
+   elements, sixty times a second, for a leaf that is a dozen transforms and
+   a few shadows. That was most of the lag in a turn. Now each frame writes a
+   transform to the leaf and to each strip, a gradient and an opacity to each
+   strip's two lights, and an opacity to the five shadows that follow the
+   leaf — and nothing else is restyled. The stylesheet's var() rules are
+   still there for the frame before the first write. */
+let rig=null;
+const CASTS=[['.sb-cast.ambient',.42],['.sb-cast.contact',.5],['.sb-cast.hair',.62]]
+  .map(([sel,k])=>[document.querySelector(sel),k]);
+
 /* build the strip chain once per turn; the offsets are pure geometry, so
    they never need touching again while it animates */
 function buildCurl(dir,from,to){
   strips=[];
+  rig={dir:dir,curl:null,lights:[],gutters:[]};
   const c=el('div','curl '+dir);
+  rig.curl=c;
   c.style.setProperty('--n',N);
   c.style.setProperty('--span',SPAN);
   let host=c;
@@ -778,8 +979,10 @@ function buildCurl(dir,from,to){
     };
     dress(f,from, dir==='next'?A:B);
     dress(b,to,   dir==='next'?B:A);
-    f.appendChild(el('div','sh'));f.appendChild(el('div','gl'));
-    b.appendChild(el('div','sh'));b.appendChild(el('div','gl'));
+    const fsh=el('div','sh'),fgl=el('div','gl'),bsh=el('div','sh'),bgl=el('div','gl');
+    f.appendChild(fsh);f.appendChild(fgl);
+    b.appendChild(bsh);b.appendChild(bgl);
+    rig.lights.push({fsh:fsh,fgl:fgl,bsh:bsh,bgl:bgl});
     s.appendChild(f);s.appendChild(b);
     if(i===N-1)s.classList.add('edge');
     host.appendChild(s);host=s;
@@ -789,20 +992,44 @@ function buildCurl(dir,from,to){
 }
 function applyTurn(t){
   const th=Math.PI*t;                       /* how far the leaf has swung */
-  const beta=BETA*Math.sin(Math.PI*t);      /* it is flat at both ends    */
+  const beta=BETA*curlAt(t);                /* it is flat at both ends    */
   const D=180/Math.PI;
   const tt=th+beta, td=2*beta/N;
-  sb3d.style.setProperty('--tt',(tt*D).toFixed(2)+'deg');
-  sb3d.style.setProperty('--td',(td*D).toFixed(3)+'deg');
-  sb3d.style.setProperty('--shade',Math.sin(Math.PI*t).toFixed(3));
+  const shade=Math.sin(Math.PI*t);
+
+  /* Perspective draws a leaf held above the book a little larger than the
+     page beneath it. As it comes down at a shallow angle its edge swung out
+     past the page's edge — two per cent, a few pixels — and slid back in as
+     it landed: the squeeze at the end of every turn (and a matching bulge as
+     it lifted). Walk the strip chain to find where the outer edge actually
+     projects, and draw the leaf in by exactly the excess, so the edge only
+     ever travels out to the page's edge and stops there. */
+  const W=book.clientWidth*SPAN, sw=W/N, P=perspectivePx();
+  let x=0,z=0;
+  for(let i=0;i<N;i++){const a=tt-i*td;x+=sw*Math.cos(a);z+=sw*Math.sin(a);}
+  const reach=W?Math.abs(x)*P/Math.max(1,P-z*view.z)/W:1;
+  const ck=reach>1?(1/reach).toFixed(4):'1';
+  if(!rig)return;
+
+  const next=rig.dir==='next';
+  rig.curl.style.transform='scaleX('+ck+') rotateY('+((next?-tt:tt)*D).toFixed(2)+'deg)';
+  const bend='rotateY('+((next?td:-td)*D).toFixed(3)+'deg)';
+  for(let i=1;i<strips.length;i++)strips[i].style.transform=bend;
+
   for(let i=0;i<strips.length;i++){
     const l1=Math.abs(Math.cos(tt-i*td));        /* facing at this strip's near edge */
     const l2=Math.abs(Math.cos(tt-(i+1)*td));    /* ...and at its far edge           */
-    const st=strips[i].style;
-    st.setProperty('--lit',l1.toFixed(3));
-    st.setProperty('--a1',((1-l1)*.62).toFixed(3));
-    st.setProperty('--a2',((1-l2)*.62).toFixed(3));
+    const a1=((1-l1)*.62).toFixed(3), a2=((1-l2)*.62).toFixed(3);
+    const toFar='linear-gradient(90deg,rgba(58,43,20,'+a1+'),rgba(58,43,20,'+a2+'))';
+    const toNear='linear-gradient(90deg,rgba(58,43,20,'+a2+'),rgba(58,43,20,'+a1+'))';
+    const L=rig.lights[i], glow=(shade*l1*l1*.20).toFixed(3);
+    L.fsh.style.background=next?toFar:toNear;
+    L.bsh.style.background=next?toNear:toFar;
+    L.fgl.style.opacity=glow;L.bgl.style.opacity=glow;
   }
+  const gutter=(shade*.62).toFixed(3);
+  for(const g of rig.gutters)g.style.opacity=gutter;
+  for(const [c,k] of CASTS)if(c)c.style.opacity=(1-shade*k).toFixed(3);
 }
 function paint(){
   book.textContent='';
@@ -811,12 +1038,14 @@ function paint(){
     const f=el('div','sb-full');
     f.appendChild(spreadEl(idx,false));
     book.appendChild(f);
-    sb3d.style.setProperty('--shade','0');
+    rig=null;
+    for(const [c] of CASTS)if(c)c.style.opacity='';   /* back to the resting pool */
   }else{
     const next=turn.dir==='next';
     book.appendChild(halfEl('left', next?turn.from:turn.to));
     book.appendChild(halfEl('right',next?turn.to:turn.from));
     book.appendChild(buildCurl(turn.dir,turn.from,turn.to));
+    rig.gutters=[...book.querySelectorAll('.gutter-shade')];
     applyTurn(turn.t);
   }
   const a=el('button','sb-zone sb-prev'),b=el('button','sb-zone sb-next');
@@ -833,6 +1062,12 @@ function count(){
   const cur=turn?turn.to:idx;
   countEl.textContent=String(cur+1).padStart(2,'0')+' of '+String(M).padStart(2,'0');
   announce(cur);
+  /* The pages under each hand follow the reader through the book: few on the
+     left near the start, few on the right near the end. Never none — the
+     plates are bound among blank leaves, not at the covers. */
+  const through=M>1?cur/(M-1):.5;
+  sb3d.style.setProperty('--lk',(.4+.6*through).toFixed(3));
+  sb3d.style.setProperty('--rk',(.4+.6*(1-through)).toFixed(3));
 }
 
 /* Which plate the book is on, told to the page around it, so the index under
@@ -900,13 +1135,18 @@ addEventListener('resize',layout);
 
 /* ------------------------------------------------------ spring loop */
 let spring=null;
-function animateTo(target,onDone,stiff,damp){
-  spring={kind:'spring',v:0,target:target,done:onDone,k:stiff||150,c:damp||22};
+/* `v0` carries the reader's hand into the spring: a leaf let go mid-flick
+   keeps the speed it had, rather than stopping dead for a frame and being
+   pulled on again. */
+function animateTo(target,onDone,stiff,damp,v0){
+  spring={kind:'spring',v:v0||0,target:target,done:onDone,k:stiff||150,c:damp||22};
   kick();
 }
-/* a fixed tempo, rather than a spring settling time */
+/* a fixed tempo, rather than a spring settling time — for a turn nobody is
+   holding: an arrow, a key, a tap. It eases in as the leaf is lifted and
+   out as it settles, so it lands without a bounce. */
 function tweenTo(target,dur,onDone){
-  spring={kind:'tween',from:turn?turn.t:0,target:target,dur:dur,e:0,done:onDone};
+  spring={kind:'tween',from:turn?turn.t:0,target:target,dur:dur,t0:performance.now(),done:onDone};
   kick();
 }
 let raf=null,last=0;
@@ -916,16 +1156,21 @@ function tick(now){
   if(spring&&turn){
     const s=spring;
     if(s.kind==='tween'){
-      s.e+=dt;
-      const k=Math.min(1,s.e/s.dur);
-      turn.t=s.from+(s.target-s.from)*k;
+      /* measured on the clock, not summed from frames: dropped frames on a
+         slow machine would otherwise stretch the turn and make it stutter */
+      const k=Math.max(0,Math.min(1,(now-s.t0)/1000/s.dur));
+      turn.t=s.from+(s.target-s.from)*(.5-.5*Math.cos(Math.PI*k));
       applyTurn(turn.t);
       if(k>=1){spring=null;const d=s.done;d&&d();}
     }else{
       const x=turn.t-s.target;
       s.v+= (-s.k*x - s.c*s.v)*dt;
       turn.t+=s.v*dt;
-      if(Math.abs(turn.t-s.target)<0.002&&Math.abs(s.v)<0.02){
+      /* A leaf cannot pass through the page it is landing on. A step past
+         the end would swing it beyond flat and back — the little bounce at
+         the landing — so arriving is arriving. */
+      const through=(s.target>=1&&turn.t>=1)||(s.target<=0&&turn.t<=0);
+      if(through||(Math.abs(turn.t-s.target)<0.002&&Math.abs(s.v)<0.02)){
         turn.t=s.target;spring=null;
         applyTurn(turn.t);
         const d=s.done;d&&d();
@@ -945,8 +1190,12 @@ function kick(){ if(raf===null){last=performance.now();raf=requestAnimationFrame
    crossing a corner threw the whole spread over far enough that the type
    on the far leaf moved while you were reading it. Halved and a little
    more, it does what it is for — the book acknowledges the pointer — and
-   nothing else. */
-const TILT_X=1.8, TILT_Y=2.6;
+   nothing else.
+
+   Halved again, and eased in more slowly (TILT_EASE below): a heavy old
+   volume on a desk does not swing to follow a hand, it settles toward it. */
+const TILT_X=0.8, TILT_Y=1.2;
+const TILT_EASE=0.06, ZOOM_EASE=0.14;
 const ZOOM_MIN=0.9, ZOOM_MAX=1.5;
 const view={rx:0,ry:0,z:1, trx:0,try_:0,tz:1};
 let viewActive=false;
@@ -959,9 +1208,8 @@ function applyView(){
   if(view.z!==lastZ){lastZ=view.z;if(typeof placeLoupe==='function')placeLoupe();}
 }
 function viewSpring(){
-  const e=0.14;
   let moved=false;
-  for(const [k,t] of [['rx','trx'],['ry','try_'],['z','tz']]){
+  for(const [k,t,e] of [['rx','trx',TILT_EASE],['ry','try_',TILT_EASE],['z','tz',ZOOM_EASE]]){
     const d=view[t]-view[k];
     if(Math.abs(d)>0.0006){view[k]+=d*e;moved=true;}
     else view[k]=view[t];
@@ -1045,7 +1293,7 @@ function endDrag(e){
     commit();return;
   }
   const go = turn.t>0.42 || d.vel>1.1;
-  if(go)commit(); else cancel();
+  if(go)commit(Math.max(0,d.vel)); else cancel(Math.min(0,d.vel));
 }
 stage.addEventListener('dragstart',e=>e.preventDefault());
 stage.addEventListener('selectstart',e=>e.preventDefault());
@@ -1061,15 +1309,21 @@ function startTurn(dir,t){
   turn={dir:dir,from:from,to:dir==='next'?(from+1)%M:(from-1+M)%M,t:t||0};
   paint();
 }
-function commit(){
+/* Released by a hand, a leaf goes on at the speed it was let go with, on a
+   spring damped just past critical so it cannot overshoot. Sent over by an
+   arrow, a key or a tap, it is a timed turn eased at both ends, shorter the
+   less of it there is left to travel. */
+function commit(v){
   if(!turn)return;
   if(REDUCED){idx=turn.to;turn=null;paint();return;}
-  animateTo(1,()=>{idx=turn.to;turn=null;paint();},170,26);
+  const done=()=>{idx=turn.to;turn=null;paint();};
+  if(v===undefined)tweenTo(1,.22+.42*(1-turn.t),done);
+  else animateTo(1,done,240,32,Math.min(v,3.6));
   kick();
 }
-function cancel(){
+function cancel(v){
   if(!turn)return;
-  animateTo(0,()=>{turn=null;paint();},150,24);
+  animateTo(0,()=>{turn=null;paint();},220,30,Math.max(v||0,-3.6));
   kick();
 }
 function step(dir){
@@ -1134,6 +1388,11 @@ function syncZoomLayer(){
   zoomInner.textContent='';
   for(const c of book.children){
     if(c.classList.contains('sb-zone'))continue;      /* hit targets need no copy */
+    /* Nor does a leaf in flight. The glass is shoved aside as it sweeps
+       past, and copying the leaf doubled the heaviest thing on the page —
+       two dozen copies of the spread — at the start and end of every turn,
+       for a copy nobody could see. */
+    if(c.classList.contains('curl'))continue;
     zoomInner.appendChild(c.cloneNode(true));
   }
 }

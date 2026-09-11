@@ -330,12 +330,12 @@ export function AdminDashboard({ user }) {
     setLoggingOut(true);
     try {
       const res = await fetch("/api/admin/auth", { method: "DELETE" });
-      if (!res.ok) throw new Error("Could not log out — please try again.");
+      if (!res.ok) throw new Error("Could not log out. Please try again.");
       router.replace("/admin/login");
       router.refresh();
     } catch (err) {
       setLoggingOut(false);
-      showToast(err.message || "Could not log out — please try again.", "error");
+      showToast(err.message || "Could not log out. Please try again.", "error");
     }
   };
 
@@ -750,12 +750,12 @@ export function AdminDashboard({ user }) {
                               {row.metal_type || "Gold"} {row.gold_quality || ""}
                             </p>
                             <p className="mt-0.5 text-xs text-neutral-400">
-                              {row.gross_weight_g ? `${row.gross_weight_g}g` : "—"} /{" "}
-                              {row.net_weight_g ? `${row.net_weight_g}g` : "—"}
+                              {row.gross_weight_g ? `${row.gross_weight_g}g` : "N/A"} /{" "}
+                              {row.net_weight_g ? `${row.net_weight_g}g` : "N/A"}
                             </p>
                           </td>
                           <td className="px-4 py-4 text-sm text-neutral-300 max-w-[15rem] align-middle">
-                            <p className="line-clamp-2 leading-relaxed">{row.stones || "—"}</p>
+                            <p className="line-clamp-2 leading-relaxed">{row.stones || "N/A"}</p>
                           </td>
                         </>
                       )}
@@ -776,8 +776,8 @@ export function AdminDashboard({ user }) {
                             {row.address}
                           </td>
                           <td className="px-4 py-4 text-neutral-300 whitespace-nowrap align-middle">
-                            <p className="text-sm text-white">{row.phone || "—"}</p>
-                            <p className="mt-0.5 text-xs text-neutral-400">{row.timings || "—"}</p>
+                            <p className="text-sm text-white">{row.phone || "N/A"}</p>
+                            <p className="mt-0.5 text-xs text-neutral-400">{row.timings || "N/A"}</p>
                           </td>
                         </>
                       )}
@@ -842,13 +842,13 @@ export function AdminDashboard({ user }) {
                             <p className="text-sm font-medium uppercase text-[#e3bb93]">
                               {row.contact_via}
                             </p>
-                            <p className="text-xs text-neutral-400">{row.phone || row.email || "—"}</p>
+                            <p className="text-xs text-neutral-400">{row.phone || row.email || "N/A"}</p>
                           </td>
                           <td className="px-4 py-4 text-xs sm:text-sm text-neutral-400 max-w-[16rem] truncate align-middle">
-                            {row.message || "—"}
+                            {row.message || "N/A"}
                           </td>
                           <td className="px-4 py-4 text-xs text-neutral-400 whitespace-nowrap align-middle">
-                            {row.created_at ? new Date(row.created_at).toLocaleDateString() : "—"}
+                            {row.created_at ? new Date(row.created_at).toLocaleDateString() : "N/A"}
                           </td>
                         </>
                       )}
@@ -876,7 +876,7 @@ export function AdminDashboard({ user }) {
                                   dateStyle: "medium",
                                   timeStyle: "short",
                                 })
-                              : "—"}
+                              : "N/A"}
                           </td>
                         </>
                       )}

@@ -3,7 +3,7 @@ import { getAdminSession } from "@/lib/adminAuth";
 import { AdminDashboard } from "./components/AdminDashboard";
 
 export const metadata = {
-  title: "Admin Console — Vasundhara Diamond Roof",
+  title: "Admin Console | Vasundhara Diamond Roof",
   description: "Administrative console and table-by-table database CRUD operations.",
 };
 
