@@ -1,112 +1,39 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
-
+import DepthCarousel from "./DepthCarousel";
 import { Ghost, Ground, Plate, TONE } from "./Folio";
+import { HeritageFrame } from "./HeritageFrame";
 
 const DEFAULT_IMAGE = "/photos/web/full/VD_12.03.25_96696.webp";
 
-// Time for one full set of cards to drift past, and for an arrow nudge to settle.
-const LOOP_MS = 55000;
-const NUDGE_MS = 500;
-
 export function Achievements({ achievements = [] }) {
+  const [activeIndex, setActiveIndex] = useState(0);
   const [selectedAchievement, setSelectedAchievement] = useState(null);
-  // How many back-to-back copies of the set the rail needs to cover the viewport.
-  const [copies, setCopies] = useState(2);
-  const viewportRef = useRef(null);
-  const trackRef = useRef(null);
-  // Rail position in px, wrapped into one set's width when drawn, so the
-  // auto drift and the arrows share it and the rail never runs out.
-  const rail = useRef({
-    pos: 0,
-    setWidth: 0,
-    step: 0,
-    nudge: null,
-    hovered: false,
-    focused: false,
-    modal: false,
-    reduced: false,
-  });
+
   const count = achievements?.length ?? 0;
 
-  // Measure one set and one card, and add copies until a wrap is never visible.
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    const track = trackRef.current;
-    if (!viewport || !track || count === 0) return;
+  // Ensure there are at least 12 items (repeating the achievements array)
+  // so that 1 card is in front and exactly 3 cards are ALWAYS visible in the background stack!
+  const carouselItems = useMemo(() => {
+    if (!achievements || achievements.length === 0) return [];
+    const minItems = 12;
+    const repeatCount = Math.max(3, Math.ceil(minItems / achievements.length));
+    const repeated = Array.from({ length: repeatCount }, () => achievements).flat();
+    return repeated.map((item, idx) => ({
+      ...item,
+      carouselKey: `${item.id || item.title}-${idx}`,
+      image: item.image || DEFAULT_IMAGE,
+      alt: item.title || "Vasundhara Milestone",
+    }));
+  }, [achievements]);
 
-    const measure = () => {
-      const cells = track.children;
-      if (cells.length <= count) return;
-      const setWidth = cells[count].offsetLeft - cells[0].offsetLeft;
-      if (setWidth <= 0) return;
-
-      const r = rail.current;
-      if (r.setWidth) r.pos = (r.pos / r.setWidth) * setWidth;
-      r.setWidth = setWidth;
-      r.step = setWidth / count;
-      // Enough copies for the rail at twice this width, and never fewer
-      // than before: browser zoom resizes the viewport, and a copy mounted
-      // or dropped there would fetch its photographs all over again.
-      const needed = Math.max(2, Math.ceil((viewport.clientWidth * 2) / setWidth) + 1);
-      setCopies((current) => Math.max(current, needed));
-    };
-
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(viewport);
-    observer.observe(track);
-    return () => observer.disconnect();
-  }, [count]);
-
-  // One frame loop drives both the continuous drift and the arrow nudges.
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track || count === 0) return;
-
-    const r = rail.current;
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    r.reduced = media.matches;
-    const onMotionChange = (e) => {
-      r.reduced = e.matches;
-    };
-    media.addEventListener("change", onMotionChange);
-
-    let frame;
-    let last = performance.now();
-    const tick = (now) => {
-      const dt = Math.min(now - last, 100);
-      last = now;
-
-      if (r.setWidth > 0) {
-        if (r.nudge) {
-          const t = Math.min((now - r.nudge.start) / NUDGE_MS, 1);
-          r.pos = r.nudge.from + r.nudge.delta * (1 - (1 - t) ** 3);
-          if (t === 1) r.nudge = null;
-        } else if (!(r.hovered || r.focused || r.modal || r.reduced)) {
-          r.pos += (r.setWidth / LOOP_MS) * dt;
-        }
-
-        const offset = ((r.pos % r.setWidth) + r.setWidth) % r.setWidth;
-        if (!r.nudge) r.pos = offset;
-        track.style.transform = `translate3d(${-offset}px, 0, 0)`;
-      }
-
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      media.removeEventListener("change", onMotionChange);
-    };
-  }, [count]);
-
-  useEffect(() => {
-    rail.current.modal = Boolean(selectedAchievement);
-  }, [selectedAchievement]);
+  const activeItem = useMemo(() => {
+    if (count === 0) return null;
+    const safeIdx = ((activeIndex % count) + count) % count;
+    return achievements[safeIdx] || achievements[0];
+  }, [achievements, activeIndex, count]);
 
   // Lock body scroll when modal is open & listen for ESC key
   useEffect(() => {
@@ -133,190 +60,164 @@ export function Achievements({ achievements = [] }) {
     return null;
   }
 
-  // Back-to-back copies of the set; the rail wraps by exactly one set's width.
-  const run = Array.from({ length: copies }, () => achievements).flat();
-
-  // Move one card along, landing on a card edge. Clicks during a nudge stack.
-  const handleNudge = (direction) => {
-    const r = rail.current;
-    if (!r.step) return;
-    const base = r.nudge ? r.nudge.from + r.nudge.delta : r.pos;
-    const target =
-      direction === "next"
-        ? (Math.floor(base / r.step + 0.01) + 1) * r.step
-        : (Math.ceil(base / r.step - 0.01) - 1) * r.step;
-
-    if (r.reduced) {
-      r.nudge = null;
-      r.pos = target;
-    } else {
-      r.nudge = { from: r.pos, delta: target - r.pos, start: performance.now() };
-    }
-  };
-
   return (
     <>
       <section
         id="house-achievements"
         aria-labelledby="achievements-heading"
-        className="relative py-10 sm:py-14 md:py-16 overflow-x-clip select-none"
+        className="relative py-12 sm:py-16 md:py-20 overflow-x-clip select-none"
       >
         <Ground tone={TONE.milestones} />
 
-        {/* The lake: deer and the fort on one side, the chhatri and its
-            peacock on the other, framing the rail. It is the folio's
-            ink-only plate, already thinned to a whisper behind the cards,
-            so the sandstone shows through its middle; soft-ends fades
-            whatever top and foot a wide screen's cover crop leaves. On a
-            phone the section is taller than the plate, so it is anchored
-            to the foot and the figures stand under the rail. */}
+        {/* Folio lake plate and flora framing */}
         <Plate
           name="lake"
           className="folio-soft-ends inset-x-0 bottom-0 h-auto w-full md:inset-0 md:h-full md:object-cover md:object-center"
         />
 
-        {/* A spray of the lake's flowers carried down into the exhibitions. */}
         <Ghost
           name="flowers-right"
           opacity={0.3}
           className="-bottom-24 right-[4%] hidden w-[20rem] md:block lg:w-[24rem]"
         />
 
-        {/* Header with Navigation Controls (Autoplay button removed) */}
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-4">
-            <div className="text-center sm:text-left">
-              <p className="text-[0.65rem] sm:text-[0.7rem] tracking-[0.28em] text-earth uppercase font-display mb-1.5 flex items-center justify-center sm:justify-start gap-2">
-                <span className="inline-block h-px w-5 bg-gold/60" />
-                <span>HOUSE DISTINCTIONS</span>
-                <span className="inline-block h-px w-5 bg-gold/60" />
-              </p>
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 z-10">
+          {/* Section Header */}
+          <div className="text-center mb-8 sm:mb-12">
+            <p className="text-[0.65rem] sm:text-[0.7rem] tracking-[0.28em] text-earth uppercase font-display mb-2 flex items-center justify-center gap-2">
+              <span className="inline-block h-px w-6 bg-gold/60" />
+              <span>HOUSE DISTINCTIONS</span>
+              <span className="inline-block h-px w-6 bg-gold/60" />
+            </p>
 
-              <h2
-                id="achievements-heading"
-                className="text-base sm:text-lg md:text-xl text-ink tracking-[0.14em] uppercase font-display leading-snug"
-              >
-                Enduring Milestones & Honours
-              </h2>
+            <h2
+              id="achievements-heading"
+              className="text-xl sm:text-2xl md:text-3xl text-ink tracking-[0.14em] uppercase font-display leading-snug"
+            >
+              Enduring Milestones &amp; Honours
+            </h2>
 
-              <p className="text-[0.72rem] sm:text-xs text-soft font-description italic mt-1 max-w-md">
-                Generational trust, master karigar craftsmanship, and national acclaim. Click any card to read story.
-              </p>
-            </div>
-
-            {/* Manual Navigation Arrows */}
-            <div className="flex items-center justify-center sm:justify-end gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleNudge("prev")}
-                aria-label="Previous achievement"
-                className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-gold/60 bg-[#fbf4e6] text-earth transition-colors duration-200 hover:bg-earth hover:text-paper focus:outline-none focus:ring-1 focus:ring-earth/50"
-              >
-                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleNudge("next")}
-                aria-label="Next achievement"
-                className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-gold/60 bg-[#fbf4e6] text-earth transition-colors duration-200 hover:bg-earth hover:text-paper focus:outline-none focus:ring-1 focus:ring-earth/50"
-              >
-                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
-              </button>
-            </div>
+            <p className="text-[0.75rem] sm:text-xs text-soft font-description italic mt-1.5 max-w-lg mx-auto">
+              Generational trust, master karigar craftsmanship, and national acclaim. Click any card in the stack to explore.
+            </p>
           </div>
-        </div>
 
-        {/* Full-bleed rail, screen edge to screen edge, moved by the frame loop above */}
-        <div
-          ref={viewportRef}
-          className="achievements-viewport py-3"
-          onPointerEnter={(e) => {
-            if (e.pointerType === "mouse") rail.current.hovered = true;
-          }}
-          onPointerLeave={() => {
-            rail.current.hovered = false;
-          }}
-          onFocus={() => {
-            rail.current.focused = true;
-          }}
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) rail.current.focused = false;
-          }}
-        >
-          <div ref={trackRef} className="achievements-track">
-              {run.map((item, idx) => {
-                const echo = idx >= achievements.length;
-                const originalIndex = idx % achievements.length;
-                const imageSrc = item.image || DEFAULT_IMAGE;
+          {/* 2-Column Showcase (Swapped: Left = Description, Right = 3D Depth Carousel Animation) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left Column: Synchronized Description Panel */}
+            <div className="lg:col-span-5 flex flex-col justify-center order-2 lg:order-1">
+              {activeItem && (
+                <article
+                  key={activeItem.id || activeIndex}
+                  className="heritage-card overflow-hidden flex flex-col px-7 py-8 sm:px-10 sm:py-10 lg:px-11 lg:py-11"
+                >
+                  {/* Ivory paper, a jaali at the margins and a fine gold
+                      frame with cusped corners: drawn, so it stays neat at
+                      any size and never competes with the words. */}
+                  <HeritageFrame />
 
-                return (
-                  <div
-                    key={`${item.id || item.title}-${idx}`}
-                    className="achievements-cell"
-                    data-echo={echo ? "" : undefined}
-                    aria-hidden={echo ? "true" : undefined}
-                  >
-                    <article
-                      onClick={() => setSelectedAchievement(item)}
-                      className="folio-card flex flex-col h-full overflow-hidden cursor-pointer"
-                    >
-                      {/* Top Badge Bar */}
-                      <div className="flex items-center justify-between px-3.5 py-2 border-b border-gold/25">
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-gold/10 text-earth text-[0.62rem] font-display font-medium tracking-[0.14em] uppercase border border-gold/35">
-                          <span>✦</span>
-                          <span>{item.highlight || "Milestone"}</span>
-                        </span>
+                  <div className="relative z-10 flex flex-col flex-1">
+                    {/* Top Badge Bar */}
+                    <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-gold/25">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 text-earth text-[0.68rem] font-display font-medium tracking-[0.16em] uppercase border border-gold/40">
+                        <span>✦</span>
+                        <span>{activeItem.highlight || "Milestone"}</span>
+                      </span>
 
-                        <span className="text-[0.6rem] font-mono tracking-[0.16em] text-faint">
-                          NO. 0{originalIndex + 1}
-                        </span>
+                      <span className="text-[0.65rem] font-mono tracking-[0.2em] text-faint">
+                        RECORD 0{activeIndex + 1} / 0{count}
+                      </span>
+                    </div>
+
+                    {/* Category / Subtitle */}
+                    {activeItem.subtitle && (
+                      <p className="text-[0.68rem] sm:text-[0.72rem] tracking-[0.22em] uppercase text-earth font-display font-medium mb-2">
+                        {activeItem.subtitle}
+                      </p>
+                    )}
+
+                    {/* Main Milestone Title */}
+                    <h3 className="text-lg sm:text-xl md:text-2xl text-ink font-display font-medium leading-snug mb-3 tracking-wide">
+                      {activeItem.title}
+                    </h3>
+
+                    {/* Delicate Gold Accent Divider */}
+                    <div className="h-px w-12 bg-gold/60 mb-4" />
+
+                    {/* Description Narrative */}
+                    <p className="text-[0.84rem] sm:text-[0.9rem] font-description text-neutral-800 leading-relaxed mb-4">
+                      {activeItem.description}
+                    </p>
+
+                    {/* Extended Body if Available */}
+                    {activeItem.body && (
+                      <p className="text-[0.78rem] sm:text-[0.84rem] font-description text-neutral-600 leading-relaxed mb-4">
+                        {activeItem.body}
+                      </p>
+                    )}
+
+                    {/* Milestone Navigation Indicators & Read Story Button */}
+                    <div className="pt-4 mt-auto border-t border-gold/25 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        {achievements.map((item, idx) => (
+                          <span
+                            key={item.id || idx}
+                            className={`inline-block transition-all duration-300 rounded-full ${
+                              idx === activeIndex
+                                ? "w-7 h-1.5 bg-earth"
+                                : "w-1.5 h-1.5 bg-gold/40"
+                            }`}
+                            title={`Milestone ${idx + 1}: ${item.highlight || ""}`}
+                          />
+                        ))}
                       </div>
 
-                      {/* Image Showcase (Clean, Stable, NO hover zoom or scale) */}
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-tan">
-                        <Image
-                          src={imageSrc}
-                          alt={echo ? "" : item.title}
-                          fill
-                          sizes="(min-width: 1024px) 22rem, (min-width: 640px) 19rem, 17rem"
-                          loading={!echo && idx < 4 ? "eager" : "lazy"}
-                          className="object-cover"
-                          unoptimized={Boolean(imageSrc?.startsWith("http"))}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#3a2616]/25 via-transparent to-transparent pointer-events-none" />
-                      </div>
-
-                      {/* Content Box */}
-                      <div className="flex flex-col flex-1 p-3.5 sm:p-4">
-                        {item.subtitle && (
-                          <p className="text-[0.6rem] tracking-[0.2em] uppercase text-earth font-display font-medium mb-1">
-                            {item.subtitle}
-                          </p>
-                        )}
-
-                        <h3 className="text-xs sm:text-[0.84rem] text-ink font-display font-medium leading-snug mb-1.5">
-                          {item.title}
-                        </h3>
-
-                        <p className="text-[0.7rem] sm:text-[0.74rem] font-description text-soft leading-relaxed line-clamp-2 mb-3">
-                          {item.description}
-                        </p>
-
-                        {/* Hallmark Footer with Tap to read prompt */}
-                        <div className="mt-auto pt-2 border-t border-gold/25 flex items-center justify-between text-[0.58rem] tracking-[0.18em] uppercase text-faint font-display">
-                          <span className="text-earth/90">Read Story →</span>
-                          <span className="text-earth">✦ Verified</span>
-                        </div>
-                      </div>
-                    </article>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedAchievement(activeItem)}
+                        className="inline-flex items-center gap-1.5 text-[0.68rem] sm:text-[0.74rem] font-display uppercase tracking-[0.18em] text-earth hover:text-bark transition-colors cursor-pointer font-medium"
+                      >
+                        <span>Read Story</span>
+                        <span>→</span>
+                      </button>
+                    </div>
                   </div>
-                );
-              })}
+                </article>
+              )}
+            </div>
+
+            {/* Right Column: 3D Depth Carousel Animation with larger images */}
+            <div className="lg:col-span-7 relative flex items-center justify-center w-full min-h-[500px] sm:min-h-[540px] md:min-h-[580px] lg:min-h-[620px] order-1 lg:order-2">
+              <div className="w-full h-[510px] sm:h-[550px] md:h-[580px] lg:h-[600px] relative">
+                <DepthCarousel
+                  items={carouselItems}
+                  cardWidth={360}
+                  cardHeight={470}
+                  radius={18}
+                  tint="#140f0a"
+                  depth={180}
+                  spread={65}
+                  tilt={16}
+                  tiltDirection="right"
+                  perspective={1400}
+                  visibleCards={4}
+                  falloff={0.18}
+                  blur={3}
+                  duration={700}
+                  autoplay={true}
+                  autoplayDelay={3000}
+                  loop={true}
+                  showControls={false}
+                  showIndicators={false}
+                  onChange={(idx) => {
+                    if (count > 0) {
+                      const realIdx = ((idx % count) + count) % count;
+                      setActiveIndex(realIdx);
+                    }
+                  }}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>

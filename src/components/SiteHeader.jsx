@@ -5,13 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Lockup } from "./Logo";
 import { NavbarSearch } from "./NavbarSearch";
+import { MusicButton, useHouseMusic } from "./HouseMusic";
 
 /* Split either side of the centred lockup, in the order a visitor is most
    likely to want them. */
 const NAV_LEFT = [
+  { href: "/our-story", label: "Our story" },
   { href: "/jewellery", label: "Jewellery" },
   { href: "/wedding", label: "Wedding" },
-  { href: "/our-story", label: "Our story" },
   { href: "/experience", label: "Experience" },
 ];
 
@@ -62,6 +63,14 @@ export function SiteHeader() {
   const [inHero, setInHero] = useState(true);
   const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
+  const music = useHouseMusic();
+
+  /* The dashboard has no header, so no button to stop the music with. */
+  const isAdmin = pathname?.startsWith("/admin");
+  const { on: musicOn, toggle: toggleMusic } = music;
+  useEffect(() => {
+    if (isAdmin && musicOn) toggleMusic();
+  }, [isAdmin, musicOn, toggleMusic]);
 
   useEffect(() => {
     let accumulatedUp = 0;
@@ -166,7 +175,7 @@ export function SiteHeader() {
     !open &&
     (isHero || (pathname === "/our-story" && !scrolled));
 
-  if (pathname?.startsWith("/admin")) return null;
+  if (isAdmin) return null;
 
   return (
     <header
@@ -242,21 +251,29 @@ export function SiteHeader() {
 
         <div className="hidden justify-end items-center gap-5 xl:gap-7 lg:flex">
           <NavList items={NAV_RIGHT} pathname={pathname} isHero={isHero} />
-          <NavbarSearch isHero={isHero} />
+          <div className="flex items-center gap-2">
+            <NavbarSearch isHero={isHero} />
+            <MusicButton {...music} isHero={isHero} />
+          </div>
         </div>
 
-        {/* Below 640px this would sit hard against the lockup; the drawer
-            carries it there, so it steps aside rather than crowding. */}
-        <Link
-          href="/private-viewing"
-          className={`script hidden justify-self-end whitespace-nowrap text-sm font-medium transition-colors sm:block lg:hidden ${
-            isHero
-              ? "text-paper hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
-              : "text-soft hover:text-ink"
-          }`}
-        >
-          Private viewing
-        </Link>
+        {/* The mobile counterpart of the right-hand side: the music, and
+            from 640px the private viewing link. Below 640px the link would
+            sit hard against the lockup; the drawer carries it there, so it
+            steps aside rather than crowding. */}
+        <div className="flex items-center gap-3 justify-self-end lg:hidden">
+          <Link
+            href="/private-viewing"
+            className={`script hidden whitespace-nowrap text-sm font-medium transition-colors sm:block ${
+              isHero
+                ? "text-paper hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
+                : "text-soft hover:text-ink"
+            }`}
+          >
+            Private viewing
+          </Link>
+          <MusicButton {...music} isHero={isHero} round />
+        </div>
       </div>
 
       <nav

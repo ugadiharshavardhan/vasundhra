@@ -1,27 +1,27 @@
 import Link from "next/link";
 
-import { OFFERINGS } from "@/data/experience";
+import { IN_STORE } from "@/data/experience";
 
 import { Ghost, Ground, TONE } from "./Folio";
 
 /* The way in to the Experience page.
 
-   It stands between the arcade and the House, which are both full-bleed
-   miniature panels, so this one is deliberately quiet: rules and type, and
-   no third painting. Three painted panels in a row would read as wallpaper
-   and none of them would land.
+   It stands between the House and the milestones, which are both
+   full-bleed miniature panels, so this one is deliberately quiet: rules and
+   type, and no third painting. Three painted panels in a row would read as
+   wallpaper and none of them would land.
 
    It is not, however, a separate sheet. It is the folio's champagne, a
-   shade deeper than the arcade's, washed in across the join, and the
+   shade deeper than the House's ivory, washed in across the join, and the
    margins keep a memory of the paintings either side: a spray of the
-   lake's flowers low on the left, running on into the House, and a
-   chhatri faint on the right. Both stay out at the edges; the centre is
-   paper.
+   lake's flowers low on the left, running on into the milestones' lake,
+   and a chhatri faint on the right. Both stay out at the edges; the centre
+   is paper.
 
-   The three offerings are set exactly as the Experience page sets them —
-   a hairline over each, the title, the body — so arriving there after
-   pressing the button feels like the same page continuing rather than a
-   different treatment of the same words. */
+   It says less than the Experience page on purpose: what it is like inside
+   the salon, three short lines (IN_STORE), set the way that page sets its
+   offerings, with a hairline over each, the title and the body, so pressing
+   the button feels like the same page continuing. */
 export function ExperienceIntro() {
   return (
     <section
@@ -42,7 +42,7 @@ export function ExperienceIntro() {
         sizes="10rem"
       />
 
-      <div className="mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:px-10 lg:py-28">
+      <div className="mx-auto max-w-[84rem] px-4 py-12 sm:px-8 sm:py-16 md:py-20 lg:px-10 lg:py-24">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="stamp text-faint">The experience</p>
@@ -51,13 +51,11 @@ export function ExperienceIntro() {
               id="experience-heading"
               className="mt-2.5 max-w-[18ch] text-section leading-[1.1]"
             >
-              From your side of the counter
+              Inside the salon
             </h2>
 
             <p className="line-clamp-2 prose-line mt-3 max-w-[52ch] text-soft sm:mt-4">
-              Buying jewellery of this kind is slow on purpose: seeing a piece,
-              commissioning one, and looking after it for as long as you have
-              it.
+              Unhurried, in daylight, with every piece within reach.
             </p>
           </div>
 
@@ -83,15 +81,15 @@ export function ExperienceIntro() {
           </Link>
         </div>
 
-        <ol className="mt-8 grid gap-8 sm:mt-14 sm:gap-10 lg:mt-20 lg:grid-cols-3 lg:gap-12">
-          {OFFERINGS.map((offering) => (
+        <ol className="mt-8 grid gap-8 sm:mt-12 sm:gap-10 lg:mt-14 lg:grid-cols-3 lg:gap-12">
+          {IN_STORE.map((moment) => (
             <li
-              key={offering.id}
+              key={moment.id}
               className="border-t border-gold/35 pt-6 sm:pt-8"
             >
-              <h3 className="text-title leading-tight">{offering.title}</h3>
-              <p className="line-clamp-2 mt-3 max-w-[44ch] leading-relaxed text-soft sm:mt-4">
-                {offering.body}
+              <h3 className="text-title leading-tight">{moment.title}</h3>
+              <p className="line-clamp-2 mt-3 max-w-[44ch] text-balance leading-relaxed text-soft sm:mt-4">
+                {moment.body}
               </p>
             </li>
           ))}

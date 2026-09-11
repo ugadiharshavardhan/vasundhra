@@ -6,6 +6,9 @@ import { canOptimize } from "@/lib/imageUrl";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { ArrowIcon, DiamondIcon, LotusIcon, RosetteIcon } from "./StoryOrnaments";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export const metadata = {
   title: "Our Story",
   description:
@@ -316,31 +319,40 @@ export default async function OurStoryPage() {
               {founders.map((person) => (
                 <li
                   key={person.name}
-                  className="folio-card flex flex-col px-5 pb-7 pt-7 text-center"
+                  className="folio-card relative overflow-hidden flex flex-col px-5 pb-7 pt-7 text-center border border-gold/35 shadow-md bg-cover bg-center transition-all hover:border-earth/60 hover:shadow-lg"
+                  style={{
+                    backgroundImage: "url('/miniatures/founders.jpg')",
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                  }}
                 >
-                  {person.image && <FounderPortrait person={person} />}
-                  {person.rank && <span className={EYEBROW}>{person.rank}</span>}
-                  <h3
-                    className={`${HEADING} mt-3 text-[clamp(1.1rem,1.4vw,1.3rem)] leading-snug`}
-                  >
-                    {person.name}
-                  </h3>
-                  {person.role && (
-                    <span className="font-display mt-1.5 block text-[clamp(0.78rem,0.9vw,0.86rem)] leading-snug text-soft">
-                      {person.role}
-                    </span>
-                  )}
-                  {person.body && (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="mx-auto mt-4 block h-px w-8 bg-gold/50"
-                      />
-                      <p className="mt-4 line-clamp-2 font-description text-[clamp(0.86rem,1vw,0.95rem)] leading-[1.6] text-soft">
-                        {person.body}
-                      </p>
-                    </>
-                  )}
+                  {/* Parchment wash so the miniature art shows through while keeping the founder details easily readable */}
+                  <div className="absolute inset-0 bg-[#fdfbf6]/82 backdrop-blur-[1px] pointer-events-none" />
+                  <div className="relative z-10 flex flex-col flex-1">
+                    {person.image && <FounderPortrait person={person} />}
+                    {person.rank && <span className={EYEBROW}>{person.rank}</span>}
+                    <h3
+                      className={`${HEADING} mt-3 text-[clamp(1.1rem,1.4vw,1.3rem)] leading-snug`}
+                    >
+                      {person.name}
+                    </h3>
+                    {person.role && (
+                      <span className="font-display mt-1.5 block text-[clamp(0.78rem,0.9vw,0.86rem)] leading-snug text-soft">
+                        {person.role}
+                      </span>
+                    )}
+                    {person.body && (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="mx-auto mt-4 block h-px w-8 bg-gold/50"
+                        />
+                        <p className="mt-4 line-clamp-2 font-description text-[clamp(0.86rem,1vw,0.95rem)] leading-[1.6] text-soft">
+                          {person.body}
+                        </p>
+                      </>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

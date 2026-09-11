@@ -32,7 +32,9 @@ import "./DriftWall.css";
    - A hovered or focused tile shows its title.
    - The colours the original hard-coded (tile ground, shadow, focus ring,
      overlay strength) are CSS variables, set from props.
-   - The frame loop does nothing while the wall is off screen. */
+   - The frame loop does nothing while the wall is off screen.
+   - Every column stays covered for the whole of its loop, however few
+     items it is given (see columnItems and columnMeta). */
 
 const DEFAULT_ITEMS = Array.from({ length: 15 }, (_, i) => {
   const ids = [1015, 1025, 1039, 1043, 1044, 1050, 1062, 1069, 1074, 1080, 1084, 106, 110, 133, 164];
@@ -46,6 +48,16 @@ const DEFAULT_ITEMS = Array.from({ length: 15 }, (_, i) => {
 /* The plane is drawn at this scale (see applyPlaneTransform), which the
    automatic column count has to allow for. */
 const PLANE_SCALE = 1.18;
+
+/* How tall the plane is, as a multiple of the wall's height: the stretch
+   of every column that has to be covered by tiles at all times. It is
+   more than the wall itself because the tilt and the pointer's parallax
+   swing the plane's edges into view. */
+const COVER = 1.6;
+
+/* A column that runs out of photographs repeats the set rather than one
+   picture, so a short set (a single category) still fills the wall. */
+const MIN_PER_COLUMN = 3;
 
 /* Reduced motion, read as an external store: the server and the first
    paint assume motion, and the wall stands still as soon as the query says
@@ -122,20 +134,35 @@ const DriftWall = ({
     return Math.max(2, Math.ceil(containerSize.width / unit) + 2);
   }, [columns, containerSize.width, tileWidth, gap]);
 
+  /* Dealt round the columns like cards. When there are too few to give
+     every column MIN_PER_COLUMN, the set is dealt again, so neighbouring
+     columns show the same photographs in a different order. Only the
+     first appearance of each item is an `echo: false` tile. */
   const columnItems = useMemo(() => {
+    if (!items.length) return [];
     const cols = Array.from({ length: columnCount }, () => []);
-    items.forEach((item, i) => cols[i % columnCount].push(item));
-    return cols.map((col) => (col.length ? col : items.slice(0, 1)));
+    const dealt = Math.max(items.length, columnCount * MIN_PER_COLUMN);
+    for (let i = 0; i < dealt; i++) {
+      cols[i % columnCount].push({ item: items[i % items.length], echo: i >= items.length });
+    }
+    return cols;
   }, [items, columnCount]);
+
+  /* Each track is translated up by an offset anywhere in [0, copyHeight),
+     so its lowest copy always has to reach past the foot of the plane:
+     `copies` is enough to cover the plane's whole height after one copy
+     has scrolled off the top. Counting against the plane, and not the
+     tallest track, is what keeps a column from ending mid-wall. */
+  const span = containerSize.height * COVER;
 
   const columnMeta = useMemo(() => {
     const unit = tileHeight + gap;
     return columnItems.map((col) => {
       const copyHeight = Math.max(unit, col.length * unit);
-      const copies = Math.max(2, Math.ceil((containerSize.height * 1.6) / copyHeight) + 1);
+      const copies = Math.max(2, Math.ceil(span / copyHeight) + 1);
       return { copyHeight, copies };
     });
-  }, [columnItems, tileHeight, gap, containerSize.height]);
+  }, [columnItems, tileHeight, gap, span]);
 
   useLayoutEffect(() => {
     const el = containerRef.current;
@@ -287,9 +314,11 @@ const DriftWall = ({
       "--dw-shadow": shadowColor,
       "--dw-focus": focusColor,
       "--dw-edge": `${Math.max(0, (1 - fade) * 100)}%`,
+      "--dw-span": `${span}px`,
       ...style,
     }),
     [
+      span,
       tileWidth,
       tileHeight,
       gap,
@@ -400,12 +429,12 @@ const DriftWall = ({
             <div className="drift-wall__col" key={`col-${c}`}>
               <div className="drift-wall__track" ref={(el) => (trackRefs.current[c] = el)}>
                 {copies.map((_, copyIndex) =>
-                  col.map((item, itemIndex) =>
+                  col.map(({ item, echo }, itemIndex) =>
                     renderTile(
                       item,
                       `${c}-${copyIndex}-${itemIndex}`,
                       c,
-                      copyIndex > 0,
+                      copyIndex > 0 || echo,
                       copyIndex === 0 && itemIndex < 3
                     )
                   )

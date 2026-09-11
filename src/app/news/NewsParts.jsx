@@ -34,11 +34,37 @@ export const formatDate = (iso) => {
   });
 };
 
+export const formatDateRange = (start, end) => {
+  if (!start && !end) return "";
+  if (start && !end) return formatDate(start);
+  if (!start && end) return formatDate(end);
+  if (start === end) return formatDate(start);
+  try {
+    const s = new Date(start);
+    const e = new Date(end);
+    if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return "";
+    const sMonth = s.toLocaleDateString("en-IN", { month: "short" });
+    const eMonth = e.toLocaleDateString("en-IN", { month: "short" });
+    const sYear = s.getFullYear();
+    const eYear = e.getFullYear();
+    if (sYear === eYear && sMonth === eMonth) {
+      return `${s.getDate()} – ${e.getDate()} ${sMonth} ${sYear}`;
+    }
+    if (sYear === eYear) {
+      return `${s.getDate()} ${sMonth} – ${e.getDate()} ${eMonth} ${sYear}`;
+    }
+    return `${s.getDate()} ${sMonth} ${sYear} – ${e.getDate()} ${eMonth} ${eYear}`;
+  } catch {
+    return "";
+  }
+};
+
 /* Today in India, as YYYY-MM-DD, to compare with the dashboard's dates. */
 const todayInIndia = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
 export const isUpcoming = (entry) =>
-  Boolean(entry?.date) && String(entry.date).slice(0, 10) > todayInIndia();
+  Boolean(entry?.start_date || entry?.date) &&
+  String(entry.start_date || entry.date).slice(0, 10) > todayInIndia();
 
 /* The summary and the body together, at a steady 200 words a minute. */
 export const readingTime = (entry) => {
@@ -58,17 +84,34 @@ export function UpcomingMark({ className = "" }) {
   );
 }
 
-/* Category, then date, then reading time: the line over a headline. */
-export function Meta({ entry, withReadingTime = false, className = "" }) {
-  const date = formatDate(entry.date);
+/* Category, then date duration, location, reading time: the line over a headline. */
+export function Meta({ entry, withReadingTime = false, withLocation = true, className = "" }) {
+  const dateRange = formatDateRange(entry.start_date, entry.end_date);
+  const date = dateRange || formatDate(entry.date);
+  const mapQuery = [entry.location, entry.address].filter(Boolean).join(", ");
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
   return (
     <p className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 ${className}`}>
       {entry.category && <span className="stamp text-earth">{entry.category}</span>}
       {entry.category && date && <Dot />}
       {date && (
-        <time dateTime={entry.date} className="script figures text-faint">
+        <time dateTime={entry.start_date || entry.date} className="script figures text-faint">
           {date}
         </time>
+      )}
+      {withLocation && entry.location && (
+        <>
+          <Dot />
+          <a
+            href={mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative z-20 script text-earth hover:underline underline-offset-2 transition-colors cursor-pointer"
+            title="Open venue in Google Maps"
+          >
+            {entry.location}
+          </a>
+        </>
       )}
       {withReadingTime && (
         <>
@@ -118,6 +161,8 @@ const CARD_FOCUS =
 /* The lead story: the picture wide on the left, the story beside it from
    lg, one above the other below that. */
 export function FeaturedStory({ entry }) {
+  const mapQuery = [entry.location, entry.address].filter(Boolean).join(", ");
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
   return (
     <article className={`group relative grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-center lg:gap-12 ${CARD_FOCUS}`}>
       <Picture
@@ -137,6 +182,19 @@ export function FeaturedStory({ entry }) {
             {entry.summary}
           </p>
         )}
+        {entry.address && (
+          <p className="mt-2.5 text-[0.8rem] text-soft/80 max-w-[52ch]">
+            <a
+              href={mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative z-20 hover:text-earth hover:underline cursor-pointer"
+              title="Open address in Google Maps"
+            >
+              {entry.address}
+            </a>
+          </p>
+        )}
         <ReadMore className="mt-6">Read the article</ReadMore>
       </div>
     </article>
@@ -146,6 +204,8 @@ export function FeaturedStory({ entry }) {
 /* One story in the grid. */
 export function StoryCard({ entry, headingLevel = "h3" }) {
   const Heading = headingLevel;
+  const mapQuery = [entry.location, entry.address].filter(Boolean).join(", ");
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
   return (
     <article className={`group relative flex h-full flex-col ${CARD_FOCUS}`}>
       <Picture
@@ -160,6 +220,19 @@ export function StoryCard({ entry, headingLevel = "h3" }) {
         </Heading>
         {entry.summary && (
           <p className="line-clamp-2 prose-line mt-2.5 text-body text-soft">{entry.summary}</p>
+        )}
+        {entry.address && (
+          <p className="mt-2 text-[0.75rem] text-faint line-clamp-1">
+            <a
+              href={mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative z-20 hover:text-earth hover:underline cursor-pointer"
+              title="Open address in Google Maps"
+            >
+              {entry.address}
+            </a>
+          </p>
         )}
         <p className="script mt-auto pt-4 text-faint">{readingTime(entry)}</p>
       </div>

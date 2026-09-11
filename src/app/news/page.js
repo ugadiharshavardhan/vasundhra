@@ -2,6 +2,9 @@ import Link from "next/link";
 import { getNews } from "@/lib/news";
 import { Arrow, FeaturedStory, StoryCard, categoryHref, isUpcoming } from "./NewsParts";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export const metadata = {
   title: "News and exhibitions",
   description:

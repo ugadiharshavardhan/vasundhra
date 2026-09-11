@@ -30,3 +30,26 @@ export const OFFERINGS = [
       "Settings loosen and gold wears thin. Both are ordinary, and both are fixable. Bring a piece back whenever it needs checking.",
   },
 ];
+
+/* The home page's glimpse of the same thing: only what it is like inside
+   the salon, a line each, so the section reads at a glance and leaves the
+   full account to the Experience page. Every line here is already said
+   elsewhere on the site (daylight in the gallery, the gemmologist on the
+   private viewing page, pieces brought out in OFFERINGS above). */
+export const IN_STORE = [
+  {
+    id: "daylight",
+    title: "Seen in daylight",
+    body: "Every piece is shown in daylight, never under a display lamp.",
+  },
+  {
+    id: "in-hand",
+    title: "In your hands",
+    body: "Anything in the salon can be brought out and tried on.",
+  },
+  {
+    id: "private",
+    title: "A private room",
+    body: "A quiet hour with a gemmologist and the pieces you choose.",
+  },
+];

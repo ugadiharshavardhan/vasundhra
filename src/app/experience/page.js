@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Branches } from "@/components/Branches";
 import { getBranches } from "@/lib/branches";
 import { FacetRule } from "@/components/Ornaments";
+import { WalkthroughFilm } from "@/components/WalkthroughFilm";
 import { OFFERINGS } from "@/data/experience";
 
 export const metadata = {
@@ -28,6 +29,9 @@ export default async function ExperiencePage() {
           <FacetRule className="mt-10 sm:mt-14 max-w-[22rem] text-earth/55" />
         </div>
       </section>
+
+      {/* the walk up to the salon, scrubbed by the scroll */}
+      <WalkthroughFilm />
 
       <section className="bg-paper">
         <div className="mx-auto max-w-[78rem] px-4 pb-16 sm:px-8 lg:px-10 lg:pb-32">

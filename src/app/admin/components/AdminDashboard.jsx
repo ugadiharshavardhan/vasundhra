@@ -40,9 +40,9 @@ const TABLES = [
   },
   {
     id: "founders",
-    label: "Founders",
+    label: "Executors",
     icon: "🏛️",
-    description: "Leadership team, directorship offices, and bios",
+    description: "Executive leadership, directorship offices, and bios",
   },
   {
     id: "branches",
@@ -94,8 +94,11 @@ const TONES = {
   stopped: { borderColor: "rgba(239,68,68,0.3)", backgroundColor: "rgba(239,68,68,0.1)", color: "#f87171" },
 };
 
-const statusTone = (row) => {
+const statusTone = (row, table) => {
   if (row.status === "cancelled") return TONES.stopped;
+  if (table === "founders") {
+    return row.is_active !== false ? TONES.done : TONES.stopped;
+  }
   if (row.is_active || row.published || row.status === "closed" || row.status === "completed") {
     return TONES.done;
   }
@@ -234,6 +237,7 @@ export function AdminDashboard({ user }) {
   }, [activeTable, search, categoryFilter, statusFilter, router]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
   }, [fetchData]);
 
@@ -278,9 +282,16 @@ export function AdminDashboard({ user }) {
         updates = { status: NEXT_STATUS[activeTable][item.status] ?? "new" };
       } else if (activeTable === "news") {
         updates = { published: !item.published };
+      } else if (activeTable === "founders") {
+        updates = { is_active: item.is_active === false ? true : false, name: item.name };
       } else {
         updates = { is_active: !item.is_active };
       }
+
+      // Optimistic update
+      setData((prev) =>
+        prev.map((r) => (r.id === item.id ? { ...r, ...updates } : r))
+      );
 
       const res = await fetch("/api/admin/crud", {
         method: "PUT",
@@ -525,7 +536,7 @@ export function AdminDashboard({ user }) {
                   }}
                   className="rounded-md bg-[#9a6a3e] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#83572e] transition-colors shadow-xs"
                 >
-                  + Add Record
+                  {activeTable === "founders" ? "+ Add Executor" : "+ Add Record"}
                 </button>
               </>
             )}
@@ -615,7 +626,7 @@ export function AdminDashboard({ user }) {
                 }}
                 className="mt-4 rounded-md bg-[#9a6a3e] px-4 py-2 text-xs font-medium text-white hover:bg-[#83572e]"
               >
-                + Add Record Now
+                {activeTable === "founders" ? "+ Add Executor Now" : "+ Add Record Now"}
               </button>
             </div>
           ) : (
@@ -643,7 +654,8 @@ export function AdminDashboard({ user }) {
                     {activeTable === "news" && (
                       <>
                         <th className="px-4 py-3.5">Category</th>
-                        <th className="px-4 py-3.5">Date</th>
+                        <th className="px-4 py-3.5">Date & Duration</th>
+                        <th className="px-4 py-3.5">Location & Address</th>
                         <th className="px-4 py-3.5">Summary</th>
                       </>
                     )}
@@ -790,10 +802,23 @@ export function AdminDashboard({ user }) {
                               {row.category}
                             </span>
                           </td>
-                          <td className="px-4 py-4 text-xs text-neutral-400 whitespace-nowrap align-middle">
-                            {row.date}
+                          <td className="px-4 py-4 text-xs text-neutral-300 whitespace-nowrap align-middle">
+                            <p className="font-medium text-white">{row.date}</p>
+                            {row.start_date && row.end_date && (
+                              <p className="mt-0.5 text-[0.7rem] text-[#e3bb93]">
+                                {row.start_date} – {row.end_date}
+                              </p>
+                            )}
                           </td>
-                          <td className="px-4 py-4 text-xs sm:text-sm text-neutral-300 max-w-[20rem] truncate align-middle">
+                          <td className="px-4 py-4 text-xs text-neutral-300 max-w-[16rem] align-middle">
+                            <p className="font-medium text-white truncate">{row.location || "N/A"}</p>
+                            {row.address && (
+                              <p className="mt-0.5 text-[0.7rem] text-neutral-400 line-clamp-1">
+                                {row.address}
+                              </p>
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-xs sm:text-sm text-neutral-300 max-w-[18rem] truncate align-middle">
                             {row.summary}
                           </td>
                         </>
@@ -886,9 +911,15 @@ export function AdminDashboard({ user }) {
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(row)}
-                          title="Click to toggle status"
+                          title={
+                            activeTable === "founders"
+                              ? row.is_active !== false
+                                ? "Click to set Hidden"
+                                : "Click to set Appear"
+                              : "Click to toggle status"
+                          }
                           className="group inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium uppercase tracking-wider transition-colors"
-                          style={statusTone(row)}
+                          style={statusTone(row, activeTable)}
                         >
                           <span className="h-1.5 w-1.5 rounded-full bg-current" />
                           <span>
@@ -898,6 +929,10 @@ export function AdminDashboard({ user }) {
                               ? row.published
                                 ? "Published"
                                 : "Draft"
+                              : activeTable === "founders"
+                              ? row.is_active !== false
+                                ? "Appear"
+                                : "Hidden"
                               : row.is_active
                               ? "Active"
                               : "Hidden"}

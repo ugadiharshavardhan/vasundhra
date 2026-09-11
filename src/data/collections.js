@@ -28,14 +28,46 @@ const WEB = "/photos/web";
    the View more button. The four chosen span both groups — two everyday
    shelves and two wedding ones — so neither half of the catalogue is
    invisible from the home page. */
+/* The featured four are pointed at the database photograph that reads as
+   the shelf's name at a glance (the jhumkas for Occasion, a single bangle
+   for Everyday, a bride for Bridal, a ring on the hand for Engagement), and
+   `alt` describes that photograph rather than the catalogue's piece. */
 const SHELVES = [
-  { id: "occasion", name: "Occasion", plate: "VDR-OCC-101", group: "jewellery", featured: true },
-  { id: "daily", name: "Everyday", plate: "VDR-DLY-205", group: "jewellery", featured: true },
+  {
+    id: "occasion",
+    name: "Occasion",
+    plate: "VDR-OCC-103",
+    group: "jewellery",
+    featured: true,
+    alt: "Emerald and diamond jhumkas with an emerald bead fringe, set on marble",
+  },
+  {
+    id: "daily",
+    name: "Everyday",
+    plate: "VDR-DLY-203",
+    group: "jewellery",
+    featured: true,
+    alt: "A textured 22kt gold bangle worn on the wrist beside a pink rose",
+  },
   { id: "cocktail", name: "Cocktail", plate: "VDR-CKT-401", group: "jewellery" },
   { id: "baby", name: "Baby", plate: "VDR-BBY-303", group: "jewellery" },
-  { id: "bride", name: "Bridal", plate: "VDR-BRD-503", group: "wedding", featured: true },
+  {
+    id: "bride",
+    name: "Bridal",
+    plate: "VDR-BRD-504",
+    group: "wedding",
+    featured: true,
+    alt: "A bride in a silk saree wearing layered temple gold harams",
+  },
   { id: "groom", name: "Groom", plate: "VDR-GRM-601", group: "wedding" },
-  { id: "engagement", name: "Engagement", plate: "VDR-ENG-704", group: "wedding", featured: true },
+  {
+    id: "engagement",
+    name: "Engagement",
+    plate: "VDR-ENG-703",
+    group: "wedding",
+    featured: true,
+    alt: "A bride's hennaed hand wearing a diamond ring beside a lotus garland",
+  },
 ];
 
 function plateFor(code, shelfId) {
@@ -57,11 +89,13 @@ export const COLLECTION_SHELVES = SHELVES.map((shelf) => {
   return {
     id: shelf.id,
     name: shelf.name,
+    code: plate.code,
     featured: Boolean(shelf.featured),
     srLabel: CATEGORY_LABEL[shelf.id] ?? shelf.name,
     href: `/${shelf.group}?category=${shelf.id}`,
+    // the file's photograph; the arcade swaps in the database's when it can
     image: `${WEB}/full/${plate.image}.webp`,
-    alt: plate.alt,
+    alt: shelf.alt ?? plate.alt,
   };
 });
 

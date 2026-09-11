@@ -61,27 +61,37 @@ export function FoundersSection({ founders, index }) {
           {founders.map((person) => (
             <li
               key={person.name}
-              className="flex items-start sm:items-center gap-5 sm:gap-7 border border-hairline/80 bg-leaf p-5 sm:p-7 shadow-[0_4px_24px_rgba(0,0,0,0.02)] transition-colors hover:border-earth/40"
+              className="relative overflow-hidden flex items-start sm:items-center gap-5 sm:gap-7 border border-gold/35 p-5 sm:p-7 shadow-[0_4px_24px_rgba(0,0,0,0.02)] transition-all hover:border-earth/60 hover:shadow-md bg-cover bg-center"
+              style={{
+                backgroundImage: "url('/miniatures/founders.jpg')",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
             >
-              <Portrait person={person} />
+              {/* Parchment wash so the miniature art shows through while keeping the founder details easily readable */}
+              <div className="absolute inset-0 bg-[#fdfbf6]/82 backdrop-blur-[1px] pointer-events-none" />
 
-              <div className="min-w-0 flex-1">
-                <h3 className="text-title leading-tight text-ink font-medium">{person.name}</h3>
-                {person.role && (
-                  <p className="script mt-1.5 text-earth">{person.role}</p>
-                )}
-                {person.rank && (
-                  <p className="font-mono text-[0.68rem] tracking-wider uppercase mt-0.5 text-faint">{person.rank}</p>
-                )}
-                <span
-                  aria-hidden="true"
-                  className="mt-3.5 block h-px w-10 bg-earth/30"
-                />
-                {person.body && (
-                  <p className="prose-line mt-3 text-sm text-soft leading-relaxed">
-                    {person.body}
-                  </p>
-                )}
+              <div className="relative z-10 flex items-start sm:items-center gap-5 sm:gap-7 w-full">
+                <Portrait person={person} />
+
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-title leading-tight text-ink font-medium">{person.name}</h3>
+                  {person.role && (
+                    <p className="script mt-1.5 text-earth">{person.role}</p>
+                  )}
+                  {person.rank && (
+                    <p className="font-mono text-[0.68rem] tracking-wider uppercase mt-0.5 text-faint">{person.rank}</p>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="mt-3.5 block h-px w-10 bg-earth/30"
+                  />
+                  {person.body && (
+                    <p className="prose-line mt-3 text-sm text-soft leading-relaxed">
+                      {person.body}
+                    </p>
+                  )}
+                </div>
               </div>
             </li>
           ))}

@@ -27,14 +27,14 @@ export default async function Home() {
       {/* 1. Our Collections — the arcade of four featured shelves */}
       <CollectionArches />
 
-      {/* 2. The Experience — the way in to visiting and commissioning */}
-      <ExperienceIntro />
+      {/* 2. Heritage Indic Craftsmanship Pillars */}
+      <ValuePillars />
 
       {/* 3. The House — Everything here begins as a story */}
       <House />
 
-      {/* 4. Heritage Indic Craftsmanship Pillars */}
-      <ValuePillars />
+      {/* 4. The Experience — the way in to visiting and commissioning */}
+      <ExperienceIntro />
 
       {/* 5. House Distinctions & Milestones (Horizontal Scrolling) */}
       <Achievements achievements={achievements} />

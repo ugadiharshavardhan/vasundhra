@@ -21,9 +21,11 @@ import Image from "next/image";
    into the next across the join, under the paintings and the grain. */
 export const TONE = {
   collections: "#f3e5ce",
-  experience: "#ebd9ba",
+  // a shade of sand between the arcade's champagne and the House's ivory
+  pillars: "#efdfc3",
   heritage: "#f6e9d2",
-  pillars: "#eddcbd",
+  // steps down from the House toward the milestones' sandstone
+  experience: "#ebd9ba",
   milestones: "#e4cda8",
   exhibitions: "#f0dfc5",
   // the store deepens into the footer, which begins on its last tone

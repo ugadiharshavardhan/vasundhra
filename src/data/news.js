@@ -10,6 +10,10 @@ export const NEWS_ENTRIES = [
     title: "Archival Heritage Showcase: Rare Nizam-Era Polki & Emerald Suites",
     category: "Exhibition",
     date: "2026-08-20",
+    start_date: "2026-08-20",
+    end_date: "2026-08-25",
+    location: "Jubilee Hills Salon, Hyderabad",
+    address: "Plot No. 1202, Road No. 36, Jubilee Hills, Hyderabad, Telangana 500033",
     image: "/photos/web/full/VD_12.03.25_96696.webp",
     summary:
       "A private curation of closed-setting syndicate polki and antique Colombian emerald masterpieces exhibited at the flagship Jubilee Hills salon, commemorating three decades of artisanal goldsmithing.",
@@ -24,6 +28,10 @@ export const NEWS_ENTRIES = [
     title: "The Bespoke Bridal Atelier: New Season Private Viewings in Vijayawada & Vizag",
     category: "Bridal Atelier",
     date: "2026-07-15",
+    start_date: "2026-07-15",
+    end_date: "2026-07-22",
+    location: "Vijayawada & Visakhapatnam",
+    address: "MG Road Salon, Vijayawada & VIP Road Salon, Visakhapatnam",
     image: "/photos/web/full/VD_12.03.25_96762.webp",
     summary:
       "Introducing private bridal consultations for the upcoming wedding season. Master designers work one-on-one with brides to design generational trousseau suites and reset heirloom stones.",
@@ -38,6 +46,10 @@ export const NEWS_ENTRIES = [
     title: "The Living Tradition of Hand-Poured Kundan and Jadau Settings",
     category: "Atelier Journal",
     date: "2026-06-02",
+    start_date: "2026-06-02",
+    end_date: "2026-06-10",
+    location: "Atelier Workshop, Hyderabad",
+    address: "Road No. 36, Jubilee Hills, Hyderabad",
     image: "/photos/web/full/VD_12.03.25_96819.webp",
     summary:
       "Inside the Hyderabad workshop: how fourth-generation karigars continue the meticulous art of pure 24kt gold foil setting without synthetic adhesives, preserving techniques passed down over centuries.",
@@ -47,3 +59,4 @@ export const NEWS_ENTRIES = [
     sortOrder: 3,
   },
 ];
+

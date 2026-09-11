@@ -1,0 +1,74 @@
+[
+  {
+    "id": "5447efe4-c930-4fef-a3f9-ada01c22d5cc",
+    "name": "Mr. Anil Kumar Kasaraneni",
+    "rank": "Executive Director",
+    "role": "Co-Director",
+    "body": "Mr. Anil Kumar provides strategic oversight and institutional strength to the business, serving as a foundational pillar behind the brand's sustainable commercial expansion.",
+    "image": "",
+    "alt": "Mr. Anil Kumar Kasaraneni, Co-Director",
+    "is_active": true,
+    "sort_order": 1,
+    "created_at": "2026-09-07T09:47:12.40193+00:00"
+  },
+  {
+    "id": "a81ef9f2-2aca-4977-8ee2-5a4f8699c5d7",
+    "name": "Ms. Ayushi Kasaraneni",
+    "rank": "Executive Director",
+    "role": "Director of Sales & Marketing",
+    "body": "Representing the dynamic second generation of leadership, Ayushi drives brand strategy, consumer experience, and digital transformation, connecting the house's heritage with contemporary communication and customer experience.",
+    "image": "",
+    "alt": "Ms. Ayushi Kasaraneni, Director of Sales & Marketing",
+    "is_active": true,
+    "sort_order": 2,
+    "created_at": "2026-09-07T09:47:12.40193+00:00"
+  },
+  {
+    "id": "3cfc7edd-dc3b-4cdb-a03b-1deb9090f6c9",
+    "name": "Mr. Ashish Kasaraneni",
+    "rank": "Executive Director",
+    "role": "Director of Operations",
+    "body": "Ashish oversees operational networks, supply chain infrastructure, and inventory frameworks that support a seamless experience across the house.",
+    "image": "",
+    "alt": "Mr. Ashish Kasaraneni, Director of Operations",
+    "is_active": true,
+    "sort_order": 3,
+    "created_at": "2026-09-07T09:47:12.40193+00:00"
+  },
+  {
+    "id": "5d80baf6-bc2a-4f4c-9e00-2d7323b681d2",
+    "name": "Ms. Neha Anumolu",
+    "rank": "Executive Director",
+    "role": "Director of Design & Production",
+    "body": "Working closely with master artisans, Neha translates design concepts into finely crafted jewellery, ensuring that technical production meets the house's standards of quality and detail.",
+    "image": "",
+    "alt": "Ms. Neha Anumolu, Director of Design & Production",
+    "is_active": true,
+    "sort_order": 4,
+    "created_at": "2026-09-07T09:47:12.40193+00:00"
+  },
+  {
+    "id": "c3f5946d-7c10-4518-bd39-fcf0b3c6d22c",
+    "name": "Mr. Vikram Reddy",
+    "rank": "Executive Director",
+    "role": "Director of Finance",
+    "body": "Vikram steers the financial planning and governance of the house, keeping every salon and workshop on a steady footing as it grows.",
+    "image": "",
+    "alt": "Mr. Vikram Reddy, Director of Finance",
+    "is_active": true,
+    "sort_order": 5,
+    "created_at": "2026-09-11T07:40:52.058711+00:00"
+  },
+  {
+    "id": "8fe7070a-3f1e-409b-b13c-8b84288508d7",
+    "name": "Ms. Kavya Rao",
+    "rank": "Executive Director",
+    "role": "Director of Client Experience",
+    "body": "Kavya shapes how every visitor is received, from the first private viewing to the aftercare of a finished piece, across all three salons.",
+    "image": "",
+    "alt": "Ms. Kavya Rao, Director of Client Experience",
+    "is_active": true,
+    "sort_order": 6,
+    "created_at": "2026-09-11T07:40:52.058711+00:00"
+  }
+]

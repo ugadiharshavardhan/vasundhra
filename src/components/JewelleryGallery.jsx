@@ -1,41 +1,33 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback, useSyncExternalStore } from "react";
+import {
+  useState,
+  useMemo,
+  useEffect,
+  useCallback,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import DriftWall from "@/components/DriftWall";
-import { GALLERY_PHOTOS } from "@/data/galleryPhotos";
 
 /* The full salon archive — the Gallery route.
 
-   It opens on the whole archive as a drifting wall (DriftWall, from React
-   Bits): the photographs in columns sliding past each other in
-   perspective, beside the title. A photograph lifts when the pointer finds
-   it, its column stops under it, and pressing it opens it whole. Under the
-   wall the same archive is a still grid, filtered by kind — the way to go
-   through it piece by piece, and the way in for anyone who has asked for
-   less motion, for whom the wall stands still.
+   It opens on the archive as a drifting wall (DriftWall, from React Bits):
+   the photographs in columns sliding past each other in perspective, beside
+   the title. A photograph lifts when the pointer finds it, its column stops
+   under it, and pressing it opens it whole. Under the wall the same archive
+   is a still grid — the way to go through it piece by piece, and the way in
+   for anyone who has asked for less motion, for whom the wall stands still.
 
-   Every picture is a web derivative, not one of the 28MB masters the page
-   used to hand the browser: the grid loads the 760px copy (the wall a copy
-   next/image cuts from it at tile size) and the lightbox the 1600px one.
-   See scripts/build-photo-derivatives.js. */
+   The pieces are the catalogue's, and so are the categories: Occasion,
+   Daily, Baby and Cocktail under Jewellery; Bride, Groom and Engagement under
+   Wedding. The categories are chosen above the grid, and the choice drives
+   both the grid and the wall, which fades across to the new set rather than
+   cutting to it. The title beside the wall carries no filter of its own. */
 
-const CATEGORIES = [
-  "All",
-  "Necklaces",
-  "Chokers",
-  "Bridal",
-  "Bangles",
-  "Rings",
-  "Earrings",
-];
-
-const WALL_ITEMS = GALLERY_PHOTOS.map((photo) => ({
-  image: photo.thumb,
-  title: photo.title,
-  photo,
-}));
+const ALL = "all";
 
 /* The wall in the site's own colours: the tiles rest a little sunk into the
    parchment, washed with it, and come up to full colour when lifted. */
@@ -66,6 +58,9 @@ const WALL_MASK =
   "linear-gradient(to right, transparent 0%, #000 16%, #000 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 14%, #000 80%, transparent 100%)";
 const WALL_EDGES = { maskImage: WALL_MASK, WebkitMaskImage: WALL_MASK };
 
+/* How long the wall takes to fade out before it is handed the new set. */
+const WALL_FADE_MS = 280;
+
 /* Tile size by screen: portrait, like the photographs, and smaller on a
    phone so three columns still show across it. */
 const TILE_PHONE = { tileWidth: 124, tileHeight: 164 };
@@ -84,23 +79,119 @@ function usePhoneWidth() {
   return useSyncExternalStore(subscribePhone, readPhone, readPhoneOnServer);
 }
 
-export function JewelleryGallery() {
-  const [activeCategory, setActiveCategory] = useState("All");
+/* Under its group's heading "Occasion jewellery" only needs to say
+   "Occasion". */
+const shortLabel = (label) => label.replace(/\s+jewellery$/i, "");
+
+const toPhoto = (plate) => ({
+  key: String(plate.code || plate.id),
+  title: plate.title,
+  alt: plate.alt || plate.title,
+  category: plate.category,
+  categoryLabel: plate.categoryLabel,
+  thumb: plate.thumb,
+  full: plate.full,
+});
+
+function CategoryFilter({ groups, total, active, onChange, className = "" }) {
+  const button = (id, label, count) => {
+    const isActive = active === id;
+    return (
+      <button
+        key={id}
+        type="button"
+        onClick={() => onChange(id)}
+        aria-pressed={isActive}
+        className={`script border-b pb-0.5 transition-colors ${
+          isActive
+            ? "border-earth text-ink"
+            : "border-transparent text-soft hover:text-ink"
+        }`}
+      >
+        {label} <span className="figures text-faint">{count}</span>
+      </button>
+    );
+  };
+
+  return (
+    <div role="group" aria-label="Choose a category" className={`flex flex-col gap-2.5 sm:gap-3 ${className}`}>
+      <div className="flex items-baseline gap-x-5">
+        <span className="stamp w-[5.75rem] shrink-0 text-faint">Every piece</span>
+        {button(ALL, "All", total)}
+      </div>
+      {groups.map((group) => (
+        <div key={group.id} className="flex items-baseline gap-x-5">
+          <span className="stamp w-[5.75rem] shrink-0 text-faint">{group.label}</span>
+          <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2 sm:gap-x-6">
+            {group.categories.map((category) =>
+              button(category.id, shortLabel(category.label), category.count)
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function JewelleryGallery({ plates = [], groups = [] }) {
+  const photos = useMemo(() => plates.map(toPhoto), [plates]);
+
+  const [activeCategory, setActiveCategory] = useState(ALL);
+  /* The wall follows the choice a beat behind, so it can fade out on the
+     old set and back in on the new one. */
+  const [wallCategory, setWallCategory] = useState(ALL);
+  const [wallShown, setWallShown] = useState(true);
+  const swapTimer = useRef(null);
+
   /* The lightbox steps through the set it was opened from: the filtered
-     grid, or the whole archive when a photograph is taken off the wall. */
+     grid, or whatever the wall is showing. */
   const [lightbox, setLightbox] = useState(null);
   const phone = usePhoneWidth();
 
-  const filteredPhotos = useMemo(() => {
-    if (activeCategory === "All") return GALLERY_PHOTOS;
-    return GALLERY_PHOTOS.filter(
-      (photo) => photo.category.toLowerCase() === activeCategory.toLowerCase()
-    );
-  }, [activeCategory]);
+  const labelFor = useCallback(
+    (id) => {
+      if (id === ALL) return "the archive";
+      for (const group of groups) {
+        const category = group.categories.find((c) => c.id === id);
+        if (category) return category.label;
+      }
+      return id;
+    },
+    [groups]
+  );
 
-  const openPhoto = useCallback((photos, photo, setLabel) => {
-    const index = photos.findIndex((p) => p.id === photo.id);
-    if (index >= 0) setLightbox({ photos, index, setLabel });
+  const photosIn = useCallback(
+    (id) => (id === ALL ? photos : photos.filter((photo) => photo.category === id)),
+    [photos]
+  );
+
+  const filteredPhotos = useMemo(() => photosIn(activeCategory), [photosIn, activeCategory]);
+  const wallPhotos = useMemo(() => photosIn(wallCategory), [photosIn, wallCategory]);
+
+  const wallItems = useMemo(
+    () => wallPhotos.map((photo) => ({ image: photo.thumb, title: photo.title, photo })),
+    [wallPhotos]
+  );
+
+  const chooseCategory = useCallback(
+    (id) => {
+      if (id === activeCategory) return;
+      setActiveCategory(id);
+      clearTimeout(swapTimer.current);
+      setWallShown(false);
+      swapTimer.current = setTimeout(() => {
+        setWallCategory(id);
+        setWallShown(true);
+      }, WALL_FADE_MS);
+    },
+    [activeCategory]
+  );
+
+  useEffect(() => () => clearTimeout(swapTimer.current), []);
+
+  const openPhoto = useCallback((set, photo, setLabel) => {
+    const index = set.findIndex((p) => p.key === photo.key);
+    if (index >= 0) setLightbox({ photos: set, index, setLabel });
   }, []);
 
   const closePhoto = useCallback(() => setLightbox(null), []);
@@ -118,8 +209,8 @@ export function JewelleryGallery() {
   }, []);
 
   const handleWallSelect = useCallback(
-    (item) => openPhoto(GALLERY_PHOTOS, item.photo, "the archive"),
-    [openPhoto]
+    (item) => openPhoto(wallPhotos, item.photo, labelFor(wallCategory)),
+    [openPhoto, wallPhotos, labelFor, wallCategory]
   );
 
   useEffect(() => {
@@ -145,30 +236,34 @@ export function JewelleryGallery() {
       <div className="relative overflow-hidden lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center lg:pl-[max(2.5rem,calc((100vw-84rem)/2+2.5rem))]">
         <div className="relative z-10 px-4 pt-12 sm:px-8 sm:pt-16 md:pt-20 lg:px-0 lg:py-24">
           <p className="stamp text-faint">
-            <span className="figures">{GALLERY_PHOTOS.length}</span> photographs
+            <span className="figures">{photos.length}</span> pieces
           </p>
           <h1 className="mt-3 text-display leading-[1.04] sm:mt-4">The salon archive</h1>
           <p className="line-clamp-2 prose-line mt-4 max-w-[40ch] text-soft sm:mt-6">
             Uncut polki, kundan settings, step-cut court stones and gold worked
             by hand, photographed as the pieces left the workshop.
           </p>
-          <p className="line-clamp-2 script mt-5 hidden max-w-[36ch] text-faint sm:block">
-            Rest the pointer on a piece to lift it; press it to see it whole.
-          </p>
+
           <a href="#archive" className="rule-link script mt-6 sm:mt-8">
             Browse every photograph
           </a>
         </div>
 
-        <div className="relative h-[24rem] sm:h-[32rem] lg:h-[min(86vh,52rem)]">
+        <div
+          className={`relative h-[24rem] transition-opacity duration-300 ease-out motion-reduce:transition-none sm:h-[32rem] lg:h-[min(86vh,52rem)] ${
+            wallShown ? "opacity-100" : "opacity-0"
+          }`}
+        >
           <DriftWall
-            items={WALL_ITEMS}
+            items={wallItems}
             columns="auto"
             {...WALL_STYLE}
             {...(phone ? TILE_PHONE : TILE_WIDE)}
             onSelect={handleWallSelect}
             style={WALL_EDGES}
-            label="The salon archive, drifting. Press a photograph to open it."
+            label={`${
+              wallCategory === ALL ? "The salon archive" : labelFor(wallCategory)
+            }, drifting. Press a photograph to open it.`}
           />
         </div>
       </div>
@@ -179,47 +274,26 @@ export function JewelleryGallery() {
       >
         <h2 className="text-title leading-tight">Every piece, by kind</h2>
 
-        <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 sm:gap-x-7 sm:gap-y-3 border-y border-hairline py-3.5 sm:py-4">
-          {CATEGORIES.map((category) => {
-            const isActive = activeCategory === category;
-            const count =
-              category === "All"
-                ? GALLERY_PHOTOS.length
-                : GALLERY_PHOTOS.filter(
-                    (p) => p.category.toLowerCase() === category.toLowerCase()
-                  ).length;
-
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setActiveCategory(category)}
-                aria-pressed={isActive}
-                className={`script border-b pb-0.5 transition-colors ${
-                  isActive
-                    ? "border-earth text-ink"
-                    : "border-transparent text-soft hover:text-ink"
-                }`}
-              >
-                {category}{" "}
-                <span className="figures text-faint">{count}</span>
-              </button>
-            );
-          })}
-        </div>
+        <CategoryFilter
+          groups={groups}
+          total={photos.length}
+          active={activeCategory}
+          onChange={chooseCategory}
+          className="mt-5 border-y border-hairline py-3.5 sm:mt-6 sm:py-4"
+        />
 
         <ul className="mt-8 sm:mt-14 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
           {filteredPhotos.map((photo) => (
-            <li key={photo.id}>
+            <li key={photo.key}>
               <button
                 type="button"
-                onClick={() => openPhoto(filteredPhotos, photo, activeCategory)}
+                onClick={() => openPhoto(filteredPhotos, photo, labelFor(activeCategory))}
                 className="group block w-full text-left"
               >
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan">
                   <Image
                     src={photo.thumb}
-                    alt={photo.title}
+                    alt={photo.alt}
                     fill
                     sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
                     className="object-cover object-center"
@@ -231,7 +305,7 @@ export function JewelleryGallery() {
                     {photo.title}
                   </span>
                   <span className="script figures shrink-0 text-faint">
-                    {photo.category}
+                    {photo.categoryLabel}
                   </span>
                 </div>
               </button>
@@ -268,7 +342,7 @@ export function JewelleryGallery() {
             <div className="flex items-baseline justify-between gap-6 border-b border-hairline px-6 py-4">
               <div>
                 <h3 className="text-title leading-tight">{selectedPhoto.title}</h3>
-                <p className="script mt-1 text-faint">{selectedPhoto.category}</p>
+                <p className="script mt-1 text-faint">{selectedPhoto.categoryLabel}</p>
               </div>
               <button
                 type="button"
@@ -283,7 +357,7 @@ export function JewelleryGallery() {
             <div className="relative min-h-[50vh] flex-1 sm:min-h-[62vh]">
               <Image
                 src={selectedPhoto.full}
-                alt={selectedPhoto.title}
+                alt={selectedPhoto.alt}
                 fill
                 sizes="90vw"
                 className="object-contain"

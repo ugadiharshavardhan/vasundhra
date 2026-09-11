@@ -1,0 +1,40 @@
+/* The header's music button: four bars that rise and fall while the music
+   plays and rest low while it does not. */
+.music-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.music-bars > span {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleY(0.3);
+  transform-origin: bottom;
+  transition: transform 0.3s ease;
+}
+
+.music-bars > span:nth-child(2) { transform: scaleY(0.55); }
+.music-bars > span:nth-child(3) { transform: scaleY(0.4); }
+
+.music-bars[data-playing="true"] > span {
+  animation: music-bar 1.1s ease-in-out infinite;
+}
+.music-bars[data-playing="true"] > span:nth-child(2) { animation-delay: -0.45s; }
+.music-bars[data-playing="true"] > span:nth-child(3) { animation-delay: -0.8s; }
+.music-bars[data-playing="true"] > span:nth-child(4) { animation-delay: -0.2s; }
+
+@keyframes music-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-bars[data-playing="true"] > span {
+    animation: none;
+    transform: scaleY(0.8);
+  }
+}

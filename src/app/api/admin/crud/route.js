@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
+import { revalidateTag, revalidatePath } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { getAdminSession } from "@/lib/adminAuth";
 import { BRANCHES } from "@/data/branches";
@@ -9,6 +9,8 @@ import { BRANCHES_TAG } from "@/lib/branches";
 import { FOUNDERS_TAG } from "@/lib/founders";
 import { JEWELLERY_TAG } from "@/lib/jewellery";
 import { NEWS_TAG } from "@/lib/news";
+import { FOUNDERS } from "@/data/house";
+import { NEWS_ENTRIES } from "@/data/news";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -49,7 +51,17 @@ const PUBLIC_TAGS = {
 
 function refreshPublicSite(table) {
   const tag = PUBLIC_TAGS[table];
-  if (tag) revalidateTag(tag, { expire: 0 });
+  if (tag) {
+    try {
+      revalidateTag(tag);
+    } catch {}
+  }
+  try {
+    revalidatePath("/our-story");
+    revalidatePath("/news");
+    revalidatePath("/news/[slug]", "page");
+    revalidatePath("/");
+  } catch {}
 }
 
 const BRANCHES_STORE_FILE = path.join(
@@ -65,6 +77,87 @@ const ACHIEVEMENTS_STORE_FILE = path.join(
   "data",
   "achievements-store.json"
 );
+
+const FOUNDERS_STORE_FILE = path.join(
+  process.cwd(),
+  "src",
+  "data",
+  "founders-store.json"
+);
+
+const NEWS_STORE_FILE = path.join(
+  process.cwd(),
+  "src",
+  "data",
+  "news-store.json"
+);
+
+function isMissingColumnError(err) {
+  return err?.code === "PGRST204" || err?.code === "42703";
+}
+
+async function readFoundersStore() {
+  try {
+    const raw = await fs.readFile(FOUNDERS_STORE_FILE, "utf-8");
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch {
+    // ignore read error
+  }
+
+  return FOUNDERS.map((f, i) => ({
+    id: `founder-${i + 1}`,
+    name: f.name,
+    rank: f.rank || "Executive Director",
+    role: f.role,
+    body: f.body,
+    image: f.image || "",
+    alt: f.alt || `${f.name}, ${f.role}`,
+    is_active: true,
+    sort_order: i + 1,
+    created_at: new Date().toISOString(),
+  }));
+}
+
+async function writeFoundersStore(data) {
+  await fs.writeFile(FOUNDERS_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
+}
+
+async function readNewsStore() {
+  try {
+    const raw = await fs.readFile(NEWS_STORE_FILE, "utf-8");
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch {
+    // ignore read error
+  }
+
+  return NEWS_ENTRIES.map((n, i) => ({
+    id: n.id || `news-${i + 1}`,
+    slug: n.slug,
+    title: n.title,
+    category: n.category,
+    date: n.date,
+    summary: n.summary,
+    body: n.body,
+    image: n.image,
+    location: n.location || "Jubilee Hills Salon, Hyderabad",
+    address: n.address || "",
+    start_date: n.start_date || n.date,
+    end_date: n.end_date || n.date,
+    published: n.published !== false,
+    sort_order: n.sortOrder ?? i + 1,
+    created_at: new Date().toISOString(),
+  }));
+}
+
+async function writeNewsStore(data) {
+  await fs.writeFile(NEWS_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
+}
 
 function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -235,13 +328,64 @@ export async function GET(request) {
 
     query = query.range(from, to);
 
-    const { data, count, error } = await query;
+    let { data, count, error } = await query;
 
-    if (error) throw error;
+    if (error) {
+      if (table === "founders" && (isMissingTable(error) || isMissingColumnError(error))) {
+        data = await readFoundersStore();
+        count = data.length;
+      } else if (table === "news" && (isMissingTable(error) || isMissingColumnError(error))) {
+        data = await readNewsStore();
+        count = data.length;
+      } else {
+        throw error;
+      }
+    }
+
+    let resultData = data || [];
+    let resultCount = count || resultData.length;
+
+    if (table === "founders") {
+      const foundersStore = await readFoundersStore();
+      const storeMap = new Map(foundersStore.map((f) => [String(f.id).toLowerCase(), f.is_active]));
+      const nameMap = new Map(foundersStore.map((f) => [String(f.name).toLowerCase(), f.is_active]));
+      resultData = resultData.map((row) => ({
+        ...row,
+        is_active:
+          row.is_active !== undefined
+            ? row.is_active
+            : (storeMap.get(String(row.id).toLowerCase()) ?? nameMap.get(String(row.name).toLowerCase()) ?? true),
+      }));
+      if (status && status !== "all") {
+        const wantActive = status === "active" || status === "appear";
+        resultData = resultData.filter((f) => (f.is_active !== false) === wantActive);
+        resultCount = resultData.length;
+      }
+    }
+
+    if (table === "news") {
+      const newsStore = await readNewsStore();
+      const storeMap = new Map(newsStore.map((n) => [String(n.id).toLowerCase(), n]));
+      const slugMap = new Map(newsStore.map((n) => [String(n.slug).toLowerCase(), n]));
+      resultData = resultData.map((row, i) => {
+        const fallback =
+          storeMap.get(String(row.id).toLowerCase()) ||
+          slugMap.get(String(row.slug).toLowerCase()) ||
+          NEWS_ENTRIES[i % NEWS_ENTRIES.length] ||
+          {};
+        return {
+          ...row,
+          location: row.location ?? fallback.location ?? "Jubilee Hills Salon, Hyderabad",
+          address: row.address ?? fallback.address ?? "",
+          start_date: row.start_date ?? fallback.start_date ?? row.date,
+          end_date: row.end_date ?? fallback.end_date ?? row.date,
+        };
+      });
+    }
 
     return NextResponse.json({
-      data: data || [],
-      count: count || (data ? data.length : 0),
+      data: resultData,
+      count: resultCount,
       page,
       limit,
     });
@@ -303,6 +447,52 @@ export async function GET(request) {
       return NextResponse.json({
         data: paginated,
         count: total,
+        page,
+        limit,
+      });
+    }
+
+    if (table === "founders" && (isMissingTable(err) || isMissingColumnError(err))) {
+      let list = await readFoundersStore();
+      if (status && status !== "all") {
+        const wantActive = status === "active" || status === "appear";
+        list = list.filter((f) => (f.is_active !== false) === wantActive);
+      }
+      if (search) {
+        const q = search.toLowerCase();
+        list = list.filter(
+          (f) =>
+            (f.name && f.name.toLowerCase().includes(q)) ||
+            (f.role && f.role.toLowerCase().includes(q)) ||
+            (f.rank && f.rank.toLowerCase().includes(q))
+        );
+      }
+      list.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+      return NextResponse.json({
+        data: list.slice(from, to + 1),
+        count: list.length,
+        page,
+        limit,
+      });
+    }
+
+    if (table === "news" && (isMissingTable(err) || isMissingColumnError(err))) {
+      let list = await readNewsStore();
+      if (status && status !== "all") {
+        list = list.filter((n) => n.published === (status === "published"));
+      }
+      if (search) {
+        const q = search.toLowerCase();
+        list = list.filter(
+          (n) =>
+            (n.title && n.title.toLowerCase().includes(q)) ||
+            (n.summary && n.summary.toLowerCase().includes(q))
+        );
+      }
+      list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      return NextResponse.json({
+        data: list.slice(from, to + 1),
+        count: list.length,
         page,
         limit,
       });
@@ -397,6 +587,59 @@ export async function POST(request) {
         refreshPublicSite(table);
         return NextResponse.json({ success: true, data: newRecord });
       }
+
+      if (table === "founders") {
+        const list = await readFoundersStore();
+        const genId = `founder-${Date.now()}`;
+        const newRecord = {
+          id: genId,
+          ...payload,
+          sort_order: payload.sort_order ?? list.length + 1,
+          is_active: payload.is_active !== undefined ? payload.is_active : true,
+          created_at: new Date().toISOString(),
+        };
+        list.push(newRecord);
+        await writeFoundersStore(list);
+
+        if (isMissingColumnError(insertErr)) {
+          const stripped = { ...payload };
+          delete stripped.is_active;
+          const { data: sData } = await db.from(table).insert(stripped).select().single();
+          if (sData) newRecord.id = sData.id;
+        }
+        refreshPublicSite(table);
+        return NextResponse.json({ success: true, data: newRecord });
+      }
+
+      if (table === "news") {
+        const list = await readNewsStore();
+        const genId = `news-${Date.now()}`;
+        const newRecord = {
+          id: genId,
+          ...payload,
+          location: payload.location || "Jubilee Hills Salon, Hyderabad",
+          address: payload.address || "",
+          start_date: payload.start_date || payload.date,
+          end_date: payload.end_date || payload.date,
+          published: payload.published !== false,
+          sort_order: payload.sort_order ?? list.length + 1,
+          created_at: new Date().toISOString(),
+        };
+        list.push(newRecord);
+        await writeNewsStore(list);
+
+        if (isMissingColumnError(insertErr)) {
+          const stripped = { ...payload };
+          delete stripped.location;
+          delete stripped.address;
+          delete stripped.start_date;
+          delete stripped.end_date;
+          const { data: sData } = await db.from(table).insert(stripped).select().single();
+          if (sData) newRecord.id = sData.id;
+        }
+        refreshPublicSite(table);
+        return NextResponse.json({ success: true, data: newRecord });
+      }
       throw insertErr;
     }
   } catch (err) {
@@ -465,6 +708,39 @@ export async function PUT(request) {
         .single();
 
       if (error) throw error;
+
+      if (table === "founders") {
+        try {
+          const list = await readFoundersStore();
+          const strId = String(id).toLowerCase();
+          const strName = String(payload.name || data?.name || "").toLowerCase();
+          const idx = list.findIndex(
+            (f) => String(f.id || "").toLowerCase() === strId || (strName && String(f.name || "").toLowerCase() === strName)
+          );
+          if (idx !== -1) {
+            list[idx] = { ...list[idx], ...payload, updated_at: new Date().toISOString() };
+          } else {
+            list.push({ id, ...payload, updated_at: new Date().toISOString() });
+          }
+          await writeFoundersStore(list);
+        } catch {}
+      } else if (table === "news") {
+        try {
+          const list = await readNewsStore();
+          const strId = String(id).toLowerCase();
+          const strSlug = String(payload.slug || data?.slug || "").toLowerCase();
+          const idx = list.findIndex(
+            (n) => String(n.id || "").toLowerCase() === strId || (strSlug && String(n.slug || "").toLowerCase() === strSlug)
+          );
+          if (idx !== -1) {
+            list[idx] = { ...list[idx], ...payload, updated_at: new Date().toISOString() };
+          } else {
+            list.push({ id, ...payload, updated_at: new Date().toISOString() });
+          }
+          await writeNewsStore(list);
+        } catch {}
+      }
+
       refreshPublicSite(table);
       return NextResponse.json({ success: true, data });
     } catch (updateErr) {
@@ -524,6 +800,67 @@ export async function PUT(request) {
         }
 
         await writeAchievementsStore(list);
+        refreshPublicSite(table);
+        return NextResponse.json({ success: true, data: updatedRecord });
+      }
+
+      if (table === "founders") {
+        const list = await readFoundersStore();
+        const strId = String(id).toLowerCase();
+        const strName = String(payload.name || "").toLowerCase();
+        const idx = list.findIndex(
+          (f) => String(f.id || "").toLowerCase() === strId || (strName && String(f.name || "").toLowerCase() === strName)
+        );
+
+        let updatedRecord;
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], ...payload, updated_at: new Date().toISOString() };
+          updatedRecord = list[idx];
+        } else {
+          updatedRecord = { id, ...payload, updated_at: new Date().toISOString() };
+          list.push(updatedRecord);
+        }
+        await writeFoundersStore(list);
+
+        if (isMissingColumnError(updateErr)) {
+          const stripped = { ...payload };
+          delete stripped.is_active;
+          if (Object.keys(stripped).length > 0) {
+            await db.from(table).update(stripped).eq("id", id);
+          }
+        }
+        refreshPublicSite(table);
+        return NextResponse.json({ success: true, data: updatedRecord });
+      }
+
+      if (table === "news") {
+        const list = await readNewsStore();
+        const strId = String(id).toLowerCase();
+        const strSlug = String(payload.slug || "").toLowerCase();
+        const idx = list.findIndex(
+          (n) => String(n.id || "").toLowerCase() === strId || (strSlug && String(n.slug || "").toLowerCase() === strSlug)
+        );
+
+        let updatedRecord;
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], ...payload, updated_at: new Date().toISOString() };
+          updatedRecord = list[idx];
+        } else {
+          updatedRecord = { id, ...payload, updated_at: new Date().toISOString() };
+          list.push(updatedRecord);
+        }
+        await writeNewsStore(list);
+
+        if (isMissingColumnError(updateErr)) {
+          const stripped = { ...payload };
+          delete stripped.location;
+          delete stripped.address;
+          delete stripped.start_date;
+          delete stripped.end_date;
+          if (Object.keys(stripped).length > 0) {
+            await db.from(table).update(stripped).eq("id", id);
+          }
+        }
         refreshPublicSite(table);
         return NextResponse.json({ success: true, data: updatedRecord });
       }

@@ -24,24 +24,28 @@ export const FOUNDERS = [
     rank: "Executive Director",
     role: "Co-Director",
     body: "Mr. Anil Kumar provides strategic oversight and institutional strength to the business, serving as a foundational pillar behind the brand's sustainable commercial expansion.",
+    is_active: true,
   },
   {
     name: "Ms. Ayushi Kasaraneni",
     rank: "Executive Director",
     role: "Director of Sales & Marketing",
     body: "Representing the dynamic second generation of leadership, Ayushi drives brand strategy, consumer experience, and digital transformation, connecting the house's heritage with contemporary communication and customer experience.",
+    is_active: true,
   },
   {
     name: "Mr. Ashish Kasaraneni",
     rank: "Executive Director",
     role: "Director of Operations",
     body: "Ashish oversees operational networks, supply chain infrastructure, and inventory frameworks that support a seamless experience across the house.",
+    is_active: true,
   },
   {
     name: "Ms. Neha Anumolu",
     rank: "Executive Director",
     role: "Director of Design & Production",
     body: "Working closely with master artisans, Neha translates design concepts into finely crafted jewellery, ensuring that technical production meets the house's standards of quality and detail.",
+    is_active: true,
   },
 ];
 

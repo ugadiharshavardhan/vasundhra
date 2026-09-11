@@ -18,6 +18,31 @@ const formatDate = (iso) => {
   }
 };
 
+const formatDateRange = (start, end) => {
+  if (!start && !end) return "";
+  if (start && !end) return formatDate(start);
+  if (!start && end) return formatDate(end);
+  if (start === end) return formatDate(start);
+  try {
+    const s = new Date(start);
+    const e = new Date(end);
+    if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return "";
+    const sMonth = s.toLocaleDateString("en-US", { month: "short" });
+    const eMonth = e.toLocaleDateString("en-US", { month: "short" });
+    const sYear = s.getFullYear();
+    const eYear = e.getFullYear();
+    if (sYear === eYear && sMonth === eMonth) {
+      return `${sMonth} ${s.getDate()} – ${e.getDate()}, ${sYear}`;
+    }
+    if (sYear === eYear) {
+      return `${sMonth} ${s.getDate()} – ${eMonth} ${e.getDate()}, ${sYear}`;
+    }
+    return `${sMonth} ${s.getDate()}, ${sYear} – ${eMonth} ${e.getDate()}, ${eYear}`;
+  } catch {
+    return "";
+  }
+};
+
 export function NewsIntro({ news = [] }) {
   if (!news || news.length === 0) return null;
 
@@ -58,43 +83,78 @@ export function NewsIntro({ news = [] }) {
         {/* 2-Column Grid (Image, Date, Title only) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
           {topNews.map((item) => {
-            const dateStr = formatDate(item?.date);
+            const dateRangeStr = formatDateRange(item?.start_date, item?.end_date);
+            const dateStr = dateRangeStr || formatDate(item?.date);
             const imageSrc = item?.image || DEFAULT_IMAGE;
+            const articleHref = item.slug ? `/news/${item.slug}` : "/news";
+            const mapQuery = [item.location, item.address].filter(Boolean).join(", ");
+            const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
 
             return (
               <article key={item.id || item.slug} className="group flex flex-col">
+                {/* News Image */}
                 <Link
-                  href={item.slug ? `/news/${item.slug}` : "/news"}
-                  className="block focus:outline-none focus:ring-1 focus:ring-earth/50"
+                  href={articleHref}
+                  className="relative aspect-[16/10] w-full overflow-hidden bg-tan mb-4 sm:mb-5 ring-1 ring-gold/45 ring-offset-4 ring-offset-[#f0dfc5] block focus:outline-none focus:ring-1 focus:ring-earth/50"
                   aria-label={item.title}
                 >
-                  {/* News Image */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-tan mb-4 sm:mb-5 ring-1 ring-gold/45 ring-offset-4 ring-offset-[#f0dfc5]">
-                    <Image
-                      src={imageSrc}
-                      alt={item.title}
-                      fill
-                      sizes="(min-width: 768px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                      unoptimized={imageSrc.startsWith("http")}
-                    />
-                  </div>
+                  <Image
+                    src={imageSrc}
+                    alt={item.title}
+                    fill
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    unoptimized={imageSrc.startsWith("http")}
+                  />
+                </Link>
 
-                  {/* Centered Date */}
+                {/* Centered Date Range & Location */}
+                <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center text-xs font-description text-faint tracking-wide mb-2 sm:mb-2.5">
                   {dateStr && (
                     <time
-                      dateTime={item.date}
-                      className="block text-center text-xs font-description text-faint tracking-wide mb-2 sm:mb-2.5"
+                      dateTime={item.start_date || item.date}
+                      className="figures text-faint"
                     >
                       {dateStr}
                     </time>
                   )}
+                  {dateStr && item.location && (
+                    <span aria-hidden="true" className="h-[3px] w-[3px] rounded-full bg-faint" />
+                  )}
+                  {item.location && (
+                    <a
+                      href={mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-earth hover:underline underline-offset-2 transition-colors cursor-pointer font-medium"
+                      title="Open venue in Google Maps"
+                    >
+                      {item.location}
+                    </a>
+                  )}
+                </div>
 
-                  {/* Centered Title */}
-                  <h3 className="text-base sm:text-lg md:text-xl text-ink text-center leading-snug group-hover:text-earth transition-colors max-w-lg mx-auto">
+                {/* Centered Title */}
+                <h3 className="text-base sm:text-lg md:text-xl text-ink text-center leading-snug max-w-lg mx-auto">
+                  <Link
+                    href={articleHref}
+                    className="hover:text-earth transition-colors block"
+                  >
                     {item.title}
-                  </h3>
-                </Link>
+                  </Link>
+                </h3>
+
+                {item.address && (
+                  <a
+                    href={mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1.5 block text-center text-[0.75rem] text-soft/80 hover:text-earth hover:underline line-clamp-1 max-w-md mx-auto cursor-pointer"
+                    title="Open address in Google Maps"
+                  >
+                    {item.address}
+                  </a>
+                )}
               </article>
             );
           })}

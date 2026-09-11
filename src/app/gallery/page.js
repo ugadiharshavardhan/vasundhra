@@ -1,18 +1,29 @@
 import { JewelleryGallery } from "@/components/JewelleryGallery";
+import { GROUPS } from "@/data/jewelleryCatalogue";
+import { categoriesFor, getPlates } from "@/lib/jewellery";
 
 export const metadata = {
   title: "Gallery",
   description:
-    "The salon archive: every piece photographed as it left the workshop: uncut polki, kundan settings, step-cut court stones and gold worked by hand.",
+    "Every piece in the house, photographed: occasion, daily, baby and cocktail jewellery, and the wedding collection for the bride, the groom and the engagement.",
 };
 
-/* The photographs. The book that used to live at this address has moved to
-   the Jewellery page, where the four traditions it illustrates are; this
-   route is now what its name says it is. */
-export default function GalleryPage() {
+/* The photographs. The gallery reads the same catalogue as the Jewellery and
+   Wedding pages, so its categories are theirs (Occasion, Daily, Baby and
+   Cocktail; Bride, Groom and Engagement), and a piece added to either book
+   in the dashboard is on this wall at the next visit. */
+export default async function GalleryPage() {
+  const plates = await getPlates();
+
+  const groups = GROUPS.map((group) => ({
+    id: group.id,
+    label: group.label,
+    categories: categoriesFor(plates.filter((plate) => plate.group === group.id)),
+  })).filter((group) => group.categories.length);
+
   return (
     <main>
-      <JewelleryGallery />
+      <JewelleryGallery plates={plates} groups={groups} />
     </main>
   );
 }

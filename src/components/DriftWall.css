@@ -32,10 +32,16 @@
   mask-composite: intersect;
 }
 
+/* The plane has a fixed height (the stretch that must stay covered, set
+   from the component) and its columns stretch to it; each track runs on
+   past the plane's foot and is clipped by the wall. Left to size itself,
+   the plane took the height of its tallest track and was centred on it,
+   so a track scrolled up by most of a copy ended halfway down the wall. */
 .drift-wall__plane {
   position: absolute;
   top: 50%;
   left: 50%;
+  height: var(--dw-span, 960px);
   display: flex;
   flex-direction: row;
   transform-style: preserve-3d;

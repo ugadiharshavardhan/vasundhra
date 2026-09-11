@@ -12,7 +12,7 @@ import {
 } from "@/data/privateViewing";
 
 /* Tables with no photograph to upload. */
-const NO_IMAGE_TABLES = ["item_enquiries", "private_viewings"];
+const NO_IMAGE_TABLES = ["item_enquiries", "private_viewings", "founders"];
 
 const resolveImageUrl = (img) => {
   if (!img) return "";
@@ -48,6 +48,7 @@ export function RecordModal({
 
   useEffect(() => {
     uploadSeq.current += 1;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsUploading(false);
     setUploadName("");
     if (record) {
@@ -86,6 +87,10 @@ export function RecordModal({
           title: "",
           category: "Exhibition",
           date: new Date().toISOString().split("T")[0],
+          location: "Jubilee Hills Salon, Hyderabad",
+          address: "",
+          start_date: new Date().toISOString().split("T")[0],
+          end_date: new Date().toISOString().split("T")[0],
           summary: "",
           body: "",
           image: "",
@@ -109,7 +114,7 @@ export function RecordModal({
           rank: "Executive Director",
           role: "Director of Operations",
           body: "",
-          image: "",
+          is_active: true,
         });
       } else if (table === "achievements") {
         setFormData({
@@ -288,10 +293,18 @@ export function RecordModal({
         <div className="flex items-center justify-between border-b border-[#212630] pb-4">
           <div>
             <span className="text-[0.68rem] uppercase tracking-[0.22em] text-[#9a6a3e]">
-              {table.replace(/_/g, " ")}
+              {table === "founders" ? "Executors" : table.replace(/_/g, " ")}
             </span>
             <h2 className="text-xl font-medium text-white tracking-tight">
-              {readOnly ? "View Details" : isEditing ? "Edit Item Details" : "Create New Item"}
+              {readOnly
+                ? "View Details"
+                : isEditing
+                ? table === "founders"
+                  ? "Edit Executor Details"
+                  : "Edit Item Details"
+                : table === "founders"
+                ? "Create New Executor"
+                : "Create New Item"}
             </h2>
           </div>
           <button
@@ -659,6 +672,58 @@ export function RecordModal({
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Venue / City Location
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Jubilee Hills Salon, Hyderabad"
+                    value={formData.location || ""}
+                    onChange={(e) => handleChange("location", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Full Venue Address
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Plot No. 1202, Road No. 36, Jubilee Hills"
+                    value={formData.address || ""}
+                    onChange={(e) => handleChange("address", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Start Date
+                  </label>
+                  <input
+                    type="date"
+                    value={formData.start_date || ""}
+                    onChange={(e) => handleChange("start_date", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    End Date
+                  </label>
+                  <input
+                    type="date"
+                    value={formData.end_date || ""}
+                    onChange={(e) => handleChange("end_date", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Lead Summary (Excerpt) *
@@ -701,9 +766,52 @@ export function RecordModal({
             </>
           )}
 
-          {/* ── FOUNDERS FORM ── */}
+          {/* ── FOUNDERS / EXECUTORS FORM ── */}
           {table === "founders" && (
             <>
+              {/* Appear / Hidden Visibility Status Toggle */}
+              <div className="flex items-center justify-between rounded-xl border border-[#262c36] bg-[#161a22] p-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs uppercase tracking-wider text-neutral-400">
+                      Visibility Status:
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${
+                        formData.is_active !== false
+                          ? "border-emerald-500/40 bg-emerald-950/40 text-emerald-300"
+                          : "border-neutral-700 bg-neutral-800 text-neutral-400"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          formData.is_active !== false ? "bg-emerald-400" : "bg-neutral-500"
+                        }`}
+                      />
+                      {formData.is_active !== false ? "Appear" : "Hidden"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-neutral-400">
+                    {formData.is_active !== false
+                      ? "This executor currently appears on the public website."
+                      : "This executor is hidden from public view."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleChange("is_active", formData.is_active === false ? true : false)
+                  }
+                  className={`rounded-lg border px-3.5 py-2 text-xs font-medium uppercase tracking-wider transition-colors ${
+                    formData.is_active !== false
+                      ? "border-neutral-700 bg-[#1f242d] text-neutral-300 hover:border-red-500/50 hover:bg-red-950/30 hover:text-red-300"
+                      : "border-emerald-500/50 bg-emerald-950/40 text-emerald-300 hover:bg-emerald-900/40"
+                  }`}
+                >
+                  {formData.is_active !== false ? "Switch to Hidden" : "Switch to Appear"}
+                </button>
+              </div>
+
               <div>
                 <label className="block text-xs uppercase tracking-wider text-neutral-400">
                   Full Name *

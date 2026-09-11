@@ -1,0 +1,143 @@
+/* The heritage card: ivory paper, a jaali lattice kept to its margins, and
+   a fine gold frame with cusped corners and a lozenge crest top and foot.
+   Every line is drawn, not photographed, so it stays a single hairline at
+   any size. Classes are prefixed heritage-card. */
+
+.heritage-card {
+  --hc-inset: 12px; /* how far the inner frame sits inside the edge */
+  --hc-corner: 22px; /* the cusped corner's reach along each side */
+  --hc-crest: 18px; /* half the break in the top and foot rules */
+  --hc-line: color-mix(in srgb, var(--color-gold) 62%, transparent);
+
+  position: relative;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 50%, transparent);
+  border-radius: 2px;
+  background-color: #fbf4e6;
+  background-image: url("/miniatures/folio/grain.png");
+  background-size: 256px 256px;
+  box-shadow:
+    0 1px 2px rgba(92, 64, 36, 0.06),
+    0 18px 40px -22px rgba(92, 64, 36, 0.35);
+}
+
+.heritage-card__art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--hc-line);
+}
+
+/* The lattice: diamonds with a rosette at every crossing, strongest at the
+   edges and gone by the middle, where the words are. */
+.heritage-card__jaali {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cg fill='none' stroke='%23b08d57' stroke-width='0.7'%3E%3Cpath d='M13 0 26 13 13 26 0 13Z'/%3E%3Ccircle cx='13' cy='13' r='2.4'/%3E%3Ccircle cx='0' cy='0' r='2.4'/%3E%3Ccircle cx='26' cy='0' r='2.4'/%3E%3Ccircle cx='0' cy='26' r='2.4'/%3E%3Ccircle cx='26' cy='26' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 26px 26px;
+  background-position: center;
+  opacity: 0.34;
+  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, transparent 42%, #000 100%);
+  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, transparent 42%, #000 100%);
+}
+
+/* The four runs of the inner frame. They stop short of the corners, where
+   the cusps take over, and the top and foot break for the crest. */
+.heritage-card__rule {
+  position: absolute;
+  background: currentColor;
+}
+
+.heritage-card__rule--top-l,
+.heritage-card__rule--top-r,
+.heritage-card__rule--foot-l,
+.heritage-card__rule--foot-r {
+  height: 1px;
+}
+
+.heritage-card__rule--top-l,
+.heritage-card__rule--top-r {
+  top: var(--hc-inset);
+}
+
+.heritage-card__rule--foot-l,
+.heritage-card__rule--foot-r {
+  bottom: var(--hc-inset);
+}
+
+.heritage-card__rule--top-l,
+.heritage-card__rule--foot-l {
+  left: calc(var(--hc-inset) + var(--hc-corner));
+  right: calc(50% + var(--hc-crest));
+}
+
+.heritage-card__rule--top-r,
+.heritage-card__rule--foot-r {
+  left: calc(50% + var(--hc-crest));
+  right: calc(var(--hc-inset) + var(--hc-corner));
+}
+
+.heritage-card__rule--side-l,
+.heritage-card__rule--side-r {
+  top: calc(var(--hc-inset) + var(--hc-corner));
+  bottom: calc(var(--hc-inset) + var(--hc-corner));
+  width: 1px;
+}
+
+.heritage-card__rule--side-l {
+  left: var(--hc-inset);
+}
+
+.heritage-card__rule--side-r {
+  right: var(--hc-inset);
+}
+
+/* One corner drawing, turned to each corner. */
+.heritage-card__corner {
+  position: absolute;
+  width: var(--hc-corner);
+  height: var(--hc-corner);
+  overflow: visible;
+}
+
+.heritage-card__corner--tl {
+  top: var(--hc-inset);
+  left: var(--hc-inset);
+}
+
+.heritage-card__corner--tr {
+  top: var(--hc-inset);
+  right: var(--hc-inset);
+  transform: scaleX(-1);
+}
+
+.heritage-card__corner--bl {
+  bottom: var(--hc-inset);
+  left: var(--hc-inset);
+  transform: scaleY(-1);
+}
+
+.heritage-card__corner--br {
+  bottom: var(--hc-inset);
+  right: var(--hc-inset);
+  transform: scale(-1, -1);
+}
+
+.heritage-card__crest {
+  position: absolute;
+  left: 50%;
+  width: calc(var(--hc-crest) * 2);
+  height: 12px;
+  overflow: visible;
+}
+
+.heritage-card__crest--top {
+  top: calc(var(--hc-inset) + 0.5px);
+  transform: translate(-50%, -50%);
+}
+
+.heritage-card__crest--foot {
+  bottom: calc(var(--hc-inset) + 0.5px);
+  transform: translate(-50%, 50%);
+}

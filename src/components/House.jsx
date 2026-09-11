@@ -1,9 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/siteSettings";
+import { optimizedSrc } from "@/lib/imageUrl";
 
 import { ARCH } from "./CollectionArches";
 import { GoldRule, Ground, Plate, TONE } from "./Folio";
+import { StoryFilm } from "./StoryFilm";
 
 /* The House.
    ══════════════════════════════════════════════════════════════════════
@@ -19,7 +20,7 @@ import { GoldRule, Ground, Plate, TONE } from "./Folio";
    font-size preference) the section grows too and the plate crops a little
    rather than the words overflowing it.
 
-   There is no rule along the top either. The Experience section above
+   There is no rule along the top either. The pillars band above
    washes into this one on the folio's sheet, so the two meet on one ground
    and the plate simply begins — a hairline between them would draw the
    join the reader is not meant to notice.
@@ -89,6 +90,7 @@ function Floret({ className = "" }) {
 
 export async function House() {
   const settings = await getSiteSettings();
+  const poster = settings.veena_photo || "/photos/Vasundhara1544 1 1.jpg";
 
   return (
     <section
@@ -251,17 +253,16 @@ export async function House() {
         {/* ── the plate in its arch ────────────────────────────────────── */}
         <div className="mt-8 lg:absolute lg:left-[52%] lg:top-1/2 lg:mt-0 lg:h-[80%] lg:-translate-y-1/2">
           <div className="relative mx-auto aspect-[2/3] w-full max-w-[22rem] lg:h-full lg:w-auto lg:max-w-none">
-            {/* the photograph, inset so both rules stand off it */}
+            {/* the film, inset so both rules stand off it. The photograph
+                that used to stand here is its poster. */}
             <div
               className="absolute inset-[9px] overflow-hidden bg-tan"
               style={{ clipPath: `url(#${ARCH_CLIP})` }}
             >
-              <Image
-                src={settings.veena_photo || "/photos/Vasundhara1544 1 1.jpg"}
-                alt={settings.veena_photo_alt || "Vasundhara royal heirloom diamond craftsmanship"}
-                fill
-                sizes="(min-width: 1024px) 28vw, 80vw"
-                className="object-cover object-center"
+              <StoryFilm
+                poster={optimizedSrc(poster, 1080)}
+                label="A film of the Vasundhara house and its heirloom jewellery"
+                className="absolute inset-0 h-full w-full object-cover object-center"
               />
             </div>
 

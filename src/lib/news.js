@@ -40,22 +40,66 @@ export async function getNews() {
       auth: { persistSession: false, autoRefreshToken: false },
       global: {
         fetch: (input, init) =>
-          fetch(input, { ...init, next: { revalidate: 1800, tags: [NEWS_TAG] } }),
+          fetch(input, { ...init, cache: "no-store", next: { revalidate: 0, tags: [NEWS_TAG] } }),
       },
     });
 
     const { data, error } = await db
       .from("news")
-      .select("id, slug, title, category, date, summary, body, image, published, sort_order")
+      .select("*")
       .eq("published", true)
       .order("date", { ascending: false })
       .order("sort_order", { ascending: true });
 
-    if (error || !data || data.length === 0) {
-      return FALLBACK;
+    let entries = data;
+    if (error || !entries || entries.length === 0) {
+      entries = FALLBACK;
     }
 
-    return withImages(data);
+    // Try reading local store for any updated location, address, or dates
+    try {
+      const fs = await import("node:fs/promises");
+      const path = await import("node:path");
+      const storeFile = path.join(process.cwd(), "src", "data", "news-store.json");
+      const raw = await fs.readFile(storeFile, "utf-8");
+      const storeList = JSON.parse(raw);
+      if (Array.isArray(storeList)) {
+        const storeMap = new Map();
+        storeList.forEach((n) => {
+          if (n.id) storeMap.set(String(n.id).toLowerCase(), n);
+          if (n.slug) storeMap.set(String(n.slug).toLowerCase(), n);
+        });
+        entries = entries.map((n) => {
+          const fallback =
+            (n.id && storeMap.get(String(n.id).toLowerCase())) ||
+            (n.slug && storeMap.get(String(n.slug).toLowerCase())) ||
+            {};
+          return {
+            ...n,
+            location: n.location || fallback.location || "Jubilee Hills Salon, Hyderabad",
+            address: n.address || fallback.address || "",
+            start_date: n.start_date || fallback.start_date || n.date,
+            end_date: n.end_date || fallback.end_date || n.date,
+          };
+        });
+      }
+    } catch {
+      // ignore
+    }
+
+    // Ensure location/dates have default values if not present
+    entries = entries.map((n, i) => {
+      const defaultEntry = NEWS_ENTRIES[i % NEWS_ENTRIES.length];
+      return {
+        ...n,
+        location: n.location || defaultEntry?.location || "Jubilee Hills Salon, Hyderabad",
+        address: n.address || defaultEntry?.address || "",
+        start_date: n.start_date || defaultEntry?.start_date || n.date,
+        end_date: n.end_date || defaultEntry?.end_date || n.date,
+      };
+    });
+
+    return withImages(entries);
   } catch {
     return FALLBACK;
   }

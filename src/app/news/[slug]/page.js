@@ -10,6 +10,7 @@ import {
   UpcomingMark,
   categoryHref,
   formatDate,
+  formatDateRange,
   isUpcoming,
 } from "../NewsParts";
 import { ShareBar } from "../ShareBar";
@@ -34,6 +35,9 @@ import { ShareBar } from "../ShareBar";
    The stories are known up front, so each gets its page at build and is
    kept fresh by the same "news" tag the dashboard expires on save; one
    published after the build is rendered on its first visit. */
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateStaticParams() {
   const entries = await getNews();
@@ -136,23 +140,75 @@ export default async function NewsArticlePage({ params }) {
         {/* ── the text, and the margin beside it ─────────────────────── */}
         <div className="mx-auto grid max-w-[84rem] gap-12 px-4 pb-16 pt-10 sm:px-8 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16 lg:px-10 lg:pb-24 xl:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0 max-w-[44rem]">
-            {upcoming && (
+            {(article.location || article.address || article.start_date || upcoming) && (
               <aside
-                aria-label="Exhibition notice"
+                aria-label="Exhibition details"
                 className="mb-10 border-l-2 border-earth bg-tan/50 px-5 py-5 sm:px-6"
               >
-                <p className="stamp text-earth">Coming up</p>
-                <p className="mt-3 text-title leading-snug">
-                  Opens <time dateTime={article.date}>{formatDate(article.date)}</time>
-                </p>
-                <p className="line-clamp-2 prose-line mt-2 text-body text-soft">
-                  Viewings before the opening are by appointment at our salons.
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="stamp text-earth">
+                    {upcoming ? "Exhibition Notice" : "Exhibition & Atelier Details"}
+                  </p>
+                  {article.location && (
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([article.location, article.address].filter(Boolean).join(", "))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded border border-earth/30 bg-earth/10 px-2.5 py-1 text-[0.7rem] font-medium uppercase tracking-wider text-earth hover:bg-earth hover:text-paper transition-colors inline-flex items-center gap-1 cursor-pointer"
+                      title="Open venue in Google Maps"
+                    >
+                      <span>{article.location}</span>
+                      <span className="text-[0.65rem] opacity-75">↗</span>
+                    </a>
+                  )}
+                </div>
+
+                <div className="mt-3">
+                  <p className="text-title leading-snug">
+                    {article.start_date && article.end_date
+                      ? formatDateRange(article.start_date, article.end_date)
+                      : `Opens ${formatDate(article.date)}`}
+                  </p>
+                  {(article.start_date || article.end_date) && (
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-faint font-description">
+                      {article.start_date && (
+                        <span>
+                          <strong className="text-ink font-medium">Start:</strong> {formatDate(article.start_date)}
+                        </span>
+                      )}
+                      {article.start_date && article.end_date && <span aria-hidden="true">·</span>}
+                      {article.end_date && (
+                        <span>
+                          <strong className="text-ink font-medium">End:</strong> {formatDate(article.end_date)}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
+
+                {article.address && (
+                  <p className="mt-2.5 text-body text-soft text-xs sm:text-sm leading-relaxed">
+                    <strong className="text-ink font-medium">Venue Address:</strong>{" "}
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([article.location, article.address].filter(Boolean).join(", "))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-earth hover:underline cursor-pointer"
+                      title="Open address in Google Maps"
+                    >
+                      {article.address} ↗
+                    </a>
+                  </p>
+                )}
+
+                <p className="line-clamp-2 prose-line mt-3 text-body text-soft">
+                  Viewings and consultations are by private appointment at our salons.
                 </p>
                 <Link
                   href="/private-viewing"
                   className="script group mt-4 inline-flex items-center gap-2 text-earth transition-colors hover:text-bark"
                 >
-                  Book a viewing
+                  Book a private viewing
                   <Arrow className="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
                 </Link>
               </aside>
@@ -190,21 +246,6 @@ export default async function NewsArticlePage({ params }) {
                   </p>
                 )}
                 <ShareBar title={article.title} />
-              </div>
-
-              <div className="mt-10 bg-tan/45 px-6 py-8 sm:px-8">
-                <h2 className="text-title">See the pieces in person</h2>
-                <p className="line-clamp-2 prose-line mt-2 max-w-[48ch] text-soft">
-                  Arrange a private viewing at one of our salons, at a time that
-                  suits you.
-                </p>
-                <Link
-                  href="/private-viewing"
-                  className="script group mt-5 inline-flex items-center gap-2 border border-earth bg-earth px-5 py-2.5 text-paper transition-colors duration-300 hover:bg-bark"
-                >
-                  Book a private viewing
-                  <Arrow className="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
-                </Link>
               </div>
             </div>
           </div>

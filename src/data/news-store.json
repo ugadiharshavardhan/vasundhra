@@ -1,0 +1,61 @@
+[
+  {
+    "id": "news-1",
+    "slug": "archival-heritage-showcase-jubilee-hills",
+    "title": "Archival Heritage Showcase: Rare Nizam-Era Polki & Emerald Suites",
+    "category": "Exhibition",
+    "date": "2026-08-20",
+    "summary": "A private curation of closed-setting syndicate polki and antique Colombian emerald masterpieces exhibited at the flagship Jubilee Hills salon, commemorating three decades of artisanal goldsmithing.",
+    "body": "The showcase brings together rare heirloom ornaments crafted across three decades of the atelier's history. Each piece is mounted in hallmarked 22kt and 24kt gold, hand-burnished by hereditary karigars, and set with untreated gemstones that reflect the architectural grandeur of South Indian and Deccan jewellery traditions.",
+    "image": "/photos/web/full/VD_12.03.25_96696.webp",
+    "location": "Jubilee Hills Salon, Hyderabad",
+    "address": "Plot No. 1202, Road No. 36, Jubilee Hills, Hyderabad, Telangana 500033",
+    "start_date": "2026-08-20",
+    "end_date": "2026-08-25",
+    "published": true,
+    "sort_order": 1,
+    "created_at": "2026-09-11T10:28:10.703Z"
+  },
+  {
+    "id": "news-2",
+    "slug": "bespoke-bridal-atelier-viewings-2026",
+    "title": "The Bespoke Bridal Atelier: New Season Private Viewings in Vijayawada & Vizag",
+    "category": "Bridal Atelier",
+    "date": "2026-07-15",
+    "summary": "Introducing private bridal consultations for the upcoming wedding season. Master designers work one-on-one with brides to design generational trousseau suites and reset heirloom stones.",
+    "body": "Held within our private viewing suites in Vijayawada and Visakhapatnam, our bespoke bridal service offers families dedicated appointments with principal designers. From customising neckline curvatures to matching rare Basra pearls, every detail is engineered to endure across generations.",
+    "image": "/photos/web/full/VD_12.03.25_96762.webp",
+    "location": "Vijayawada & Visakhapatnam",
+    "address": "MG Road Salon, Vijayawada & VIP Road Salon, Visakhapatnam",
+    "start_date": "2026-07-15",
+    "end_date": "2026-07-22",
+    "published": true,
+    "sort_order": 2,
+    "created_at": "2026-09-11T10:28:10.703Z"
+  },
+  {
+    "id": "news-3",
+    "slug": "master-craftsman-retrospective-kundan-tradition",
+    "title": "The Living Tradition of Hand-Poured Kundan and Jadau Settings",
+    "category": "Atelier Journal",
+    "date": "2026-06-02",
+    "summary": "Inside the Hyderabad workshop: how fourth-generation karigars continue the meticulous art of pure 24kt gold foil setting without synthetic adhesives, preserving techniques passed down over centuries.",
+    "body": "A rare visual inquiry into the delicate method of Kundan setting. Using micro-layers of refined 24-carat gold leaf applied under constant hand pressure, master craftsmen securely encase uncut polki diamonds, producing a lustrous, water-clear finish that cannot be replicated by modern casting machines.",
+    "image": "/photos/web/full/VD_12.03.25_96819.webp",
+    "location": "Atelier Workshop, Hyderabad",
+    "address": "Road No. 36, Jubilee Hills, Hyderabad",
+    "start_date": "2026-06-02",
+    "end_date": "2026-06-10",
+    "published": true,
+    "sort_order": 3,
+    "created_at": "2026-09-11T10:28:10.703Z"
+  },
+  {
+    "id": "dfaad3f5-d34d-4d70-8789-9e1415ba5b00",
+    "location": "Jubilee Hills Salon, Hyderabad",
+    "address": "Plot No. 1202, Road No. 36, Jubilee Hills, Hyderabad",
+    "start_date": "2026-08-20",
+    "end_date": "2026-08-25",
+    "updated_at": "2026-09-11T10:28:10.703Z"
+  }
+]

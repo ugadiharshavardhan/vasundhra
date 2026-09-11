@@ -2,8 +2,23 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { FEATURED_SHELVES } from "@/data/collections";
+import { canOptimize } from "@/lib/imageUrl";
+import { getPlates } from "@/lib/jewellery";
 
 import { GoldRule, Ground, Plate, TONE } from "./Folio";
+
+/* Each niche shows the photograph the dashboard holds for its plate, so a
+   re-shoot uploaded there reaches the home page too. getPlates() falls back
+   to the catalogue file when the database is out of reach, and a plate that
+   has gone missing keeps the file's photograph rather than an empty arch. */
+async function shelvesWithPhotographs() {
+  const plates = await getPlates();
+
+  return FEATURED_SHELVES.map((shelf) => {
+    const plate = plates.find((item) => item.code === shelf.code);
+    return plate?.full ? { ...shelf, image: plate.full } : shelf;
+  });
+}
 
 /* The arcade.
    ══════════════════════════════════════════════════════════════════════
@@ -35,7 +50,7 @@ const ARCH_CLIP = "vdr-arch-niche";
 
 /* The plate's edges are no longer cut here. It is the folio's ink-only
    arcade (see components/Folio.jsx): its paper is the page's own, and its
-   deckled edge is baked in, so the hills run out into the Experience below
+   deckled edge is baked in, so the hills run out into the pillars below
    and the top meets the torn foot of the film. */
 
 /* One niche's share of the viewport, so the browser fetches a photograph
@@ -55,7 +70,9 @@ const NICHE_SIZES = "(min-width: 1024px) 18vw, (min-width: 640px) 22vw, 44vw";
    30px a side and at 1750 and above there is none at all. The trim that
    does happen is taken off sky and hills, which carry nothing. */
 
-export function CollectionArches() {
+export async function CollectionArches() {
+  const shelves = await shelvesWithPhotographs();
+
   return (
     <section
       id="collections"
@@ -143,7 +160,7 @@ export function CollectionArches() {
             stops four niches from growing to a third of a metre on a very
             wide display. */}
         <ul className="mt-9 flex flex-wrap justify-center gap-x-4 gap-y-8 sm:mt-12 sm:gap-x-6 lg:mx-auto lg:mt-5 lg:w-[70vw] lg:max-w-[72rem] lg:flex-nowrap lg:gap-x-6">
-          {FEATURED_SHELVES.map((shelf) => (
+          {shelves.map((shelf) => (
             <li
               key={shelf.id}
               className="w-[calc((100%-1rem)/2)] sm:w-[calc((100%-4.5rem)/4)] lg:w-auto lg:flex-1"
@@ -165,6 +182,7 @@ export function CollectionArches() {
                       alt={shelf.alt}
                       fill
                       sizes={NICHE_SIZES}
+                      unoptimized={!canOptimize(shelf.image)}
                       className="object-cover transition-transform duration-[900ms] ease-out will-change-transform group-hover:scale-[1.07] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                     />
                   </div>
