@@ -133,64 +133,66 @@ export function WalkthroughFilm() {
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      data-no-reveal
-      aria-labelledby="walkthrough-heading"
-      className="relative h-[165vh] bg-paper motion-reduce:h-auto"
-      style={{ "--p": 0 }}
-    >
-      {/* pinned under the fixed header, so the heading never slides
-          beneath it when the header comes back on a scroll up */}
-      <div ref={pinRef} className="sticky top-[var(--header-h)] flex h-[calc(100svh-var(--header-h))] flex-col justify-center motion-reduce:static motion-reduce:h-auto motion-reduce:py-12">
-        <div className="mx-auto w-full max-w-[78rem] px-4 sm:px-8 lg:px-10">
-          {/* One column for the heading, the frame and the rule, so they
-              share a left edge. From sm it is as wide as the page, unless
-              a 16:9 frame that wide would be taller than 58% of the
-              screen; then it narrows, so everything fits in the pin. */}
-          <div className="mx-auto w-full sm:w-[min(100%,calc(58svh*16/9))]">
-            <p className="stamp text-faint">A walk through</p>
-            <h2
-              id="walkthrough-heading"
-              className="mt-2.5 text-section leading-[1.1] text-earth"
-            >
-              Up the stairs to the salon
-            </h2>
+    <section aria-labelledby="walkthrough-heading" className="bg-paper">
+      {/* The heading scrolls past in the ordinary way rather than being
+          pinned, so the film has the whole screen under the header. */}
+      <div className="mx-auto w-full max-w-[78rem] px-4 pb-5 pt-6 sm:px-8 sm:pb-7 sm:pt-8 lg:px-10">
+        <p className="stamp text-faint">A walk through</p>
+        <h2
+          id="walkthrough-heading"
+          className="mt-2.5 text-section leading-[1.1] text-earth"
+        >
+          Up the stairs to the salon
+        </h2>
+      </div>
 
-            {/* 4:5 on a phone, where a 16:9 strip would leave most of the
-                screen empty; the stairs are centred, so the crop keeps
-                them. */}
-            <div className="relative mt-5 aspect-[4/5] max-h-[60svh] w-full overflow-hidden bg-tan ring-1 ring-gold/40 sm:mt-7 sm:aspect-video sm:max-h-none">
-              <video
-                ref={videoRef}
-                poster={POSTER}
-                muted
-                playsInline
-                preload="auto"
-                aria-label="A walk up the stairs of the Vasundhara salon, past framed portraits of brides"
-                className="absolute inset-0 h-full w-full object-cover"
+      {/* the scroll track: its height is how long the scrub lasts */}
+      <div
+        ref={sectionRef}
+        data-no-reveal
+        className="relative h-[165vh] motion-reduce:h-auto"
+        style={{ "--p": 0 }}
+      >
+        {/* Pinned to the top of the screen, the whole screen tall. The
+            header hides itself while the reader scrolls down, which is the
+            way through the film, so the film has the full height; on a
+            scroll back up the header returns over its top edge. */}
+        <div ref={pinRef} className="sticky top-0 flex h-svh flex-col motion-reduce:static motion-reduce:h-auto">
+          {/* The film runs the full width of the screen, edge to edge, and
+              the full height of the pin less the rule under it. Covering
+              that box crops a little off the top and foot on a wide screen
+              and the sides on a phone; the stairs are in the middle of
+              every frame, so the crop keeps them. */}
+          <div className="relative min-h-0 w-full flex-1 overflow-hidden border-y border-gold/30 bg-tan motion-reduce:aspect-video motion-reduce:flex-none">
+            <video
+              ref={videoRef}
+              poster={POSTER}
+              muted
+              playsInline
+              preload="auto"
+              aria-label="A walk up the stairs of the Vasundhara salon, past framed portraits of brides"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+
+          {/* how far up the stairs the reader is, across the full width */}
+          <div className="w-full shrink-0 pb-3 sm:pb-4">
+            <div className="h-px w-full bg-hairline">
+              <div
+                className="h-px origin-left bg-earth"
+                style={{ transform: "scaleX(var(--p))" }}
               />
             </div>
-
-            {/* how far up the stairs the reader is */}
-            <div className="mt-4 sm:mt-5">
-              <div className="h-px w-full bg-hairline">
-                <div
-                  className="h-px origin-left bg-earth"
-                  style={{ transform: "scaleX(var(--p))" }}
-                />
-              </div>
-              <div className="mt-2.5 flex items-baseline justify-between gap-4">
-                <span className="stamp text-faint">The door</span>
-                <span
-                  aria-hidden="true"
-                  className="script hidden text-sm text-soft motion-reduce:hidden sm:inline"
-                  style={{ opacity: "calc(1 - var(--p) * 6)" }}
-                >
-                  Scroll to climb the stairs
-                </span>
-                <span className="stamp text-faint">The salon</span>
-              </div>
+            <div className="mx-auto mt-2.5 flex max-w-[78rem] items-baseline justify-between gap-4 px-4 sm:px-8 lg:px-10">
+              <span className="stamp text-faint">The door</span>
+              <span
+                aria-hidden="true"
+                className="script hidden text-sm text-soft motion-reduce:hidden sm:inline"
+                style={{ opacity: "calc(1 - var(--p) * 6)" }}
+              >
+                Scroll to climb the stairs
+              </span>
+              <span className="stamp text-faint">The salon</span>
             </div>
           </div>
         </div>
