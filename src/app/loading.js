@@ -15,13 +15,19 @@ export default function Loading() {
   return (
     <SkeletonScreen label="Loading the home page" pulse={false}>
       <main className="relative bg-paper">
-        {/* The hero is a full-height video on ink, and it pulls itself up
-            under the fixed header — so the fallback has to do the same, or
-            the page jumps by the header's height when it swaps. */}
-        <section className="relative -mt-[var(--header-h)] flex min-h-svh items-center justify-center overflow-hidden bg-ink pt-[var(--header-h)]">
-          <div className="w-full max-w-2xl px-6 text-center animate-pulse motion-reduce:animate-none">
-            <SkeletonLine className="mx-auto h-10 w-[min(26rem,86%)] bg-paper/15 sm:h-14 lg:h-20" />
-            <SkeletonLine className="mx-auto mt-6 h-3.5 w-[min(20rem,66%)] bg-paper/10" />
+        {/* The hero is the house drawn full height with its words at one
+            side, and it pulls itself up under the fixed header — so the
+            fallback has to do the same, or the page jumps by the header's
+            height when it swaps. The drawing is not stood in for: paper
+            with nothing on it is closer to it than a grey block would be. */}
+        <section className="relative -mt-[var(--header-h)] flex min-h-svh items-center overflow-hidden pt-[var(--header-h)]">
+          <div className="mx-auto w-full max-w-[92rem] animate-pulse px-5 pb-[34vh] pt-12 motion-reduce:animate-none sm:px-10 sm:pb-[26vh] sm:pt-16 lg:px-14 lg:py-20 xl:px-20">
+            <div className="max-w-[19rem] sm:max-w-[26rem] lg:max-w-[31rem]">
+              <SkeletonLine className="h-2.5 w-44" />
+              <SkeletonLine className="mt-6 h-8 w-[min(26rem,94%)] sm:h-11 lg:h-14" />
+              <SkeletonLine className="mt-3 h-8 w-[min(16rem,62%)] sm:h-11 lg:h-14" />
+              <SkeletonBox className="mt-9 h-[2.9rem] w-48 border border-earth/30 sm:h-[3.4rem]" />
+            </div>
           </div>
         </section>
 

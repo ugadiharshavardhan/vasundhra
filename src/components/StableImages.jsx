@@ -26,11 +26,36 @@ import { useEffect } from "react";
      synchronously, so the browser keeps painting it through a re-raster
      instead of dropping it for a frame.
 
-   An <img> is touched only once React has hydrated it, because a changed
-   attribute on markup React has not yet claimed is a hydration mismatch.
-   After that React leaves these attributes alone unless its own props for
-   them change, and when they do — a new photograph in the same place — the
-   new file loads, and is pinned in its turn. */
+   An <img> is touched only once React has hydrated the page, because a
+   changed attribute on markup React has not yet claimed is read back as a
+   hydration mismatch. After that React leaves these attributes alone unless
+   its own props for them change, and when they do — a new photograph in the
+   same place — the new file loads, and is pinned in its turn.
+
+   Knowing when that moment has passed is the whole difficulty. This used to
+   ask each <img> whether it carried a React fiber, which looked exact and
+   was not: React puts __reactFiber$ on a DOM node in its development build
+   only, so on the site the answer was always no and nothing was ever
+   pinned, while on a dev server the answer came back yes a beat too early
+   and the page reported a hydration mismatch about three loads in eight.
+   One guard, wrong in both directions.
+
+   What is true in both builds is the window's load event: the document has
+   finished parsing, every boundary streamed into it has been handed to
+   React, and every image already in it has arrived. Two frames after that,
+   anything React had scheduled has been painted. Images that load later, as
+   a reader scrolls, come through the load listener, which is after
+   hydration by definition.
+
+   That is enough for the site and not for a dev server, where the route is
+   streamed in pieces with the overlay walking the tree behind it and a
+   boundary can still hydrate after the window has loaded: pinning there
+   still reported a mismatch about three loads in eight. So it is off in
+   development. The two builds differing is a real cost, paid because the
+   alternative is a warning that is not true, and a warning that is not true
+   teaches whoever reads it to ignore the ones that are. What is lost on
+   localhost is that zooming re-fetches a photograph; on the site it does
+   not. */
 
 const LARGE = 360 * 360; // drawn area, in CSS px², from which decoding is synchronous
 const REGROW = 2; // how much sharper an image must need to be to fetch again
@@ -56,10 +81,12 @@ export function StableImages() {
   useEffect(() => {
     const pinned = new WeakMap(); // img → what it was given, and the width it kept
 
-    const hydrated = (img) => Object.keys(img).some((key) => key.startsWith("__reactFiber$"));
+    if (process.env.NODE_ENV !== "production") return undefined;
+
+    let hydrated = false; // set two frames after the window has loaded
 
     const settle = (img) => {
-      if (!img.isConnected || !img.complete || !img.naturalWidth || !hydrated(img)) return;
+      if (!hydrated || !img.isConnected || !img.complete || !img.naturalWidth) return;
       if (img.parentElement?.tagName === "PICTURE") return; // its <source>s choose, not it
 
       const rect = img.getBoundingClientRect();
@@ -114,15 +141,31 @@ export function StableImages() {
     document.addEventListener("load", onLoad, true);
     window.addEventListener("resize", onResize);
 
-    /* Images already on the page, and again a little later for anything a
-       Suspense boundary hydrated after this effect ran. */
-    const first = requestAnimationFrame(settleAll);
-    const later = [1500, 4000].map((ms) => setTimeout(settleAll, ms));
+    /* Nothing is pinned until the page has stopped arriving and been
+       painted. The later pass catches anything a boundary hydrated in
+       between; everything after that comes through the load listener. */
+    let frames = [0, 0];
+    let later = [];
+    const begin = () => {
+      frames[0] = requestAnimationFrame(() => {
+        frames[1] = requestAnimationFrame(() => {
+          hydrated = true;
+          settleAll();
+        });
+      });
+      later = [600, 2500].map((ms) => setTimeout(settleAll, ms));
+    };
+
+    let start = 0;
+    if (document.readyState === "complete") start = setTimeout(begin, 0);
+    else window.addEventListener("load", begin, { once: true });
 
     return () => {
       document.removeEventListener("load", onLoad, true);
+      window.removeEventListener("load", begin);
       window.removeEventListener("resize", onResize);
-      cancelAnimationFrame(first);
+      clearTimeout(start);
+      frames.forEach(cancelAnimationFrame);
       later.forEach(clearTimeout);
       clearTimeout(resizeTimer);
     };

@@ -1,5 +1,14 @@
 import Image from "next/image";
 
+/* The masthead plate is imported rather than named by path, which is what
+   makes re-drawing it show up. Its URL then carries a hash of the file, so
+   swapping the artwork in public/ and running npm run folio changes the URL
+   and every cache between here and the screen — the browser's, the image
+   optimizer's, a CDN's — misses on it instead of serving what it already
+   had. The other plates are named by path because they have not changed
+   since they were painted; this is the one the house re-draws. */
+import heroPlate from "../../public/miniatures/folio/hero.webp";
+
 /* The folio: the pieces the home page is painted with.
    ══════════════════════════════════════════════════════════════════════
 
@@ -33,6 +42,7 @@ export const TONE = {
 };
 
 export const PLATES = {
+  hero: heroPlate,
   arcade: { src: "/miniatures/folio/arcade.webp", width: 2172, height: 724 },
   garden: { src: "/miniatures/folio/garden.webp", width: 1774, height: 887 },
   lake: { src: "/miniatures/folio/lake.webp", width: 1819, height: 818 },
@@ -60,8 +70,11 @@ export function Ground({ tone, last = false }) {
   );
 }
 
-/* A plate laid across the section. `className` places and fits it. */
-export function Plate({ name, className = "", sizes = "100vw", style }) {
+/* A plate laid across the section. `className` places and fits it.
+   `eager` is for a plate that reaches above the fold — the arcade runs up
+   under the masthead, where the drawing above it is line art and this is
+   the first picture on the page. */
+export function Plate({ name, className = "", sizes = "100vw", style, eager = false }) {
   const plate = PLATES[name];
   return (
     <Image
@@ -72,6 +85,8 @@ export function Plate({ name, className = "", sizes = "100vw", style }) {
       width={plate.width}
       height={plate.height}
       sizes={sizes}
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
       className={`folio-art select-none ${className}`}
       style={style}
     />

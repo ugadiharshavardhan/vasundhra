@@ -1,4 +1,5 @@
 import { Hero } from "@/components/Hero";
+import { GardenWall } from "@/components/GardenWall";
 import { CollectionArches } from "@/components/CollectionArches";
 import { ExperienceIntro } from "@/components/ExperienceIntro";
 import { House } from "@/components/House";
@@ -21,28 +22,31 @@ export default async function Home() {
     // in it by each section (see components/Folio.jsx). Its own colour is
     // the first section's tone, so the first wash has nothing to show.
     <main className="folio bg-[#f3e5ce]">
-      {/* Hero section with video & typography (kept clean without miniatures as requested) */}
+      {/* The masthead: the house drawn, with the words beside it */}
       <Hero />
 
-      {/* 1. Our Collections — the arcade of four featured shelves */}
+      {/* 1. The garden wall — three arches with a film playing in each */}
+      <GardenWall />
+
+      {/* 2. Our Collections — the arcade of four featured shelves */}
       <CollectionArches />
 
-      {/* 2. Heritage Indic Craftsmanship Pillars */}
+      {/* 3. Heritage Indic Craftsmanship Pillars */}
       <ValuePillars />
 
-      {/* 3. The House — Everything here begins as a story */}
+      {/* 4. The House — Everything here begins as a story */}
       <House />
 
-      {/* 4. The Experience — the way in to visiting and commissioning */}
+      {/* 5. The Experience — the way in to visiting and commissioning */}
       <ExperienceIntro />
 
-      {/* 5. House Distinctions & Milestones (Horizontal Scrolling) */}
+      {/* 6. House Distinctions & Milestones (Horizontal Scrolling) */}
       <Achievements achievements={achievements} />
 
-      {/* 6. Atelier Dispatches & Exhibitions */}
+      {/* 7. Atelier Dispatches & Exhibitions */}
       <NewsIntro news={news} />
 
-      {/* 7. Our Stores — Salons & showrooms seamlessly combined with above section */}
+      {/* 8. Our Stores — Salons & showrooms seamlessly combined with above section */}
       <Stores />
 
       <Grain />

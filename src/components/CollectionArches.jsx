@@ -51,7 +51,7 @@ const ARCH_CLIP = "vdr-arch-niche";
 /* The plate's edges are no longer cut here. It is the folio's ink-only
    arcade (see components/Folio.jsx): its paper is the page's own, and its
    deckled edge is baked in, so the hills run out into the pillars below
-   and the top meets the torn foot of the film. */
+   and the head runs up into the masthead. */
 
 /* One niche's share of the viewport, so the browser fetches a photograph
    the size it will actually paint: seven across the parchment at desktop,
@@ -114,20 +114,22 @@ export async function CollectionArches() {
           parchment. Any two without the third puts the niches on top of
           the painting.
 
-          The panel is lifted by the depth of the film's torn edge
-          (--folio-tear), so its top runs up under the film and the tear
-          opens onto the painting rather than onto a band of bare paper
-          with the panel's straight top edge under it. Lifted, not
-          stretched: a taller box would change the crop that keeps the
-          lady and the rider whole.
+          The panel is lifted by --folio-tear so that its top runs up into
+          the masthead above and the two sections overlap rather than meet
+          on their shared edge. Lifted, not stretched: a taller box would
+          change the crop that keeps the lady and the rider whole.
 
-          From lg the panel is cropped to the section, so its foot is a cut
-          edge rather than the painted deckle, and lifted it ends above the
-          section's own foot. Its lowest fifth fades out there, so the hills
-          run off into the parchment instead of stopping on a line. */}
+          From lg the panel is cropped to the section, so neither its head
+          nor its foot is the painted deckle but a cut edge, and both are
+          faded here instead. The head matters now that the masthead above
+          is paper: a film used to cover it, and with the film gone an
+          unfaded cut ran as a ruled line across the page, straight through
+          the drawing of the house. The foot fades for the same reason it
+          always did, so the hills run off into the parchment. */}
       <Plate
         name="arcade"
-        className="inset-x-0 top-0 h-auto w-full translate-y-[calc(var(--folio-tear)*-1)] lg:inset-0 lg:h-full lg:object-cover lg:object-center lg:[-webkit-mask-image:linear-gradient(to_bottom,#000_80%,transparent)] lg:[mask-image:linear-gradient(to_bottom,#000_80%,transparent)]"
+        eager
+        className="inset-x-0 top-0 h-auto w-full translate-y-[calc(var(--folio-tear)*-1)] lg:inset-0 lg:h-full lg:object-cover lg:object-center lg:[-webkit-mask-image:linear-gradient(to_bottom,transparent_0,#000_9%,#000_80%,transparent)] lg:[mask-image:linear-gradient(to_bottom,transparent_0,#000_9%,#000_80%,transparent)]"
       />
 
       <div className="relative mx-auto max-w-[86rem] px-4 sm:px-8 lg:px-10">

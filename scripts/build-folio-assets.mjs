@@ -21,7 +21,7 @@
    4. A torn-paper edge mask, and a tile of paper grain. */
 
 import sharp from "sharp";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const SRC = "public/miniatures";
@@ -220,6 +220,181 @@ async function ghost(plate, { out, feather = 0.22, ...box }) {
   console.log(`  ${out}  ${width}×${height}`);
 }
 
+/* ── the mural's three windows ──────────────────────────────────────── */
+
+/* The garden mural on the home page is a wall of three cusped arches, and a
+   film plays in each opening. Rather than trace those arches by hand, they
+   are read out of the painting: everything that frames them — the gold
+   columns, the green cusps, the floral border, the balustrade — is strongly
+   coloured, and the openings are the pale, barely-tinted landscape, so a
+   flood fill from the middle of each arch finds its exact silhouette.
+
+   Three things it needs help with. The fill walks around the grey trees
+   and palaces painted inside the openings, which would leave holes for the
+   painting to show through the film, so whatever the scan encloses is
+   closed after it. The middle opening runs out under the balustrade into
+   the lily pool, so the scan stops at the balustrade's own line. And the
+   result is pulled in a few pixels, so the film sits inside the painted
+   frame instead of against it.
+
+   Out come the mask the films are cut with and, beside it, the box each one
+   sits in — written as a file rather than copied into the component, so the
+   geometry cannot drift from the mask it belongs to. */
+async function archWindows({ file, out, seeds, floor }) {
+  const { data, info } = await sharp(path.join(SRC, file)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = info;
+  const limit = Math.round(height * floor);
+
+  const isOpening = new Uint8Array(width * height);
+  for (let i = 0; i < width * height; i++) {
+    if (((i / width) | 0) >= limit) continue;
+    const o = i * channels;
+    const r = data[o];
+    const g = data[o + 1];
+    const b = data[o + 2];
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
+    const sat = mx === 0 ? 0 : (mx - mn) / mx;
+    isOpening[i] = sat < 0.3 && luma([r, g, b]) > 170 ? 1 : 0;
+  }
+
+  const rgba = Buffer.alloc(width * height * 4);
+  const boxes = [];
+
+  for (const [sx, sy] of seeds) {
+    const seed = Math.round(width * sx) + Math.round(height * sy) * width;
+    if (!isOpening[seed]) throw new Error(`no opening under the seed at ${sx}, ${sy}`);
+    const seen = new Uint8Array(width * height);
+    const stack = [seed];
+    let minX = width;
+    let maxX = 0;
+    let minY = height;
+    let maxY = 0;
+    while (stack.length) {
+      const i = stack.pop();
+      if (seen[i] || !isOpening[i]) continue;
+      seen[i] = 1;
+      const x = i % width;
+      const y = (i / width) | 0;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (x > 0) stack.push(i - 1);
+      if (x < width - 1) stack.push(i + 1);
+      if (y > 0) stack.push(i - width);
+      if (y < height - 1) stack.push(i + width);
+    }
+    /* The scan walked around the grey trees and palaces painted inside the
+       opening, which would leave holes for the painting to show through the
+       film. They are closed by filling what the scan enclosed and nothing
+       else: everything outside the opening is reached from the edge of its
+       box, and whatever is left over is a hole. Filling between the first
+       and last pixel of each row would close them too, and did — along with
+       the peacock standing against the frame, whose head the film then cut
+       off, because on those rows the opening and the bird share a span. */
+    const bw = maxX - minX + 3;
+    const bh = maxY - minY + 3;
+    const outside = new Uint8Array(bw * bh);
+    const edge = [];
+    for (let x = 0; x < bw; x++) edge.push(x, (bh - 1) * bw + x);
+    for (let y = 0; y < bh; y++) edge.push(y * bw, y * bw + bw - 1);
+    for (const start of edge) {
+      if (outside[start]) continue;
+      const walk = [start];
+      while (walk.length) {
+        const i = walk.pop();
+        if (outside[i]) continue;
+        const bx = i % bw;
+        const by = (i / bw) | 0;
+        const px = minX - 1 + bx;
+        const py = minY - 1 + by;
+        if (px >= 0 && py >= 0 && px < width && py < height && seen[py * width + px]) continue;
+        outside[i] = 1;
+        if (bx > 0) walk.push(i - 1);
+        if (bx < bw - 1) walk.push(i + 1);
+        if (by > 0) walk.push(i - bw);
+        if (by < bh - 1) walk.push(i + bw);
+      }
+    }
+    const solid = new Uint8Array(width * height);
+    for (let by = 1; by < bh - 1; by++) {
+      for (let bx = 1; bx < bw - 1; bx++) {
+        if (outside[by * bw + bx]) continue;
+        solid[(minY - 1 + by) * width + (minX - 1 + bx)] = 1;
+      }
+    }
+
+    /* Pulled in a little, so the film sits inside the painted frame rather
+       than up against the gold, which read as a cut edge wherever the two
+       met. A separable minimum over a small square: the cheap erosion. */
+    const inset = Math.max(2, Math.round(width / 700));
+    const shrunk = new Uint8Array(width * height);
+    const tmp = new Uint8Array(width * height);
+    for (let y = minY - 1; y <= maxY + 1; y++) {
+      if (y < 0 || y >= height) continue;
+      for (let x = minX - 1; x <= maxX + 1; x++) {
+        if (x < 0 || x >= width) continue;
+        let keep = 1;
+        for (let d = -inset; d <= inset && keep; d++) {
+          const xx = x + d;
+          if (xx < 0 || xx >= width || !solid[y * width + xx]) keep = 0;
+        }
+        tmp[y * width + x] = keep;
+      }
+    }
+    for (let y = minY - 1; y <= maxY + 1; y++) {
+      if (y < 0 || y >= height) continue;
+      for (let x = minX - 1; x <= maxX + 1; x++) {
+        if (x < 0 || x >= width) continue;
+        let keep = 1;
+        for (let d = -inset; d <= inset && keep; d++) {
+          const yy = y + d;
+          if (yy < 0 || yy >= height || !tmp[yy * width + x]) keep = 0;
+        }
+        shrunk[y * width + x] = keep;
+      }
+    }
+    for (let i = 0; i < width * height; i++) if (shrunk[i]) rgba[i * 4 + 3] = 255;
+    boxes.push({
+      left: +((minX / width) * 100).toFixed(2),
+      top: +((minY / height) * 100).toFixed(2),
+      width: +(((maxX - minX + 1) / width) * 100).toFixed(2),
+      height: +(((maxY - minY + 1) / height) * 100).toFixed(2),
+    });
+  }
+
+  await sharp(rgba, { raw: { width, height, channels: 4 } }).png().toFile(path.join(OUT, out));
+
+  /* One opening on its own, for a phone: there the wall is too wide to put
+     a film in, so the three are stood one under another in this shape. */
+  const one = boxes[1];
+  const crop = {
+    left: Math.round((one.left / 100) * width),
+    top: Math.round((one.top / 100) * height),
+    width: Math.round((one.width / 100) * width),
+    height: Math.round((one.height / 100) * height),
+  };
+  await sharp(rgba, { raw: { width, height, channels: 4 } })
+    .extract(crop)
+    .png()
+    .toFile(path.join(OUT, "arch.png"));
+
+  /* ...and the painting behind that one opening, so a film stood on its own
+     on a phone has the same landscape waiting in it as the wall does. */
+  await sharp(path.join(SRC, file))
+    .extract(crop)
+    .webp({ quality: 86, effort: 5 })
+    .toFile(path.join(OUT, "arch-view.webp"));
+
+  await writeFile(
+    path.join(OUT, "arches.json"),
+    `${JSON.stringify({ boxes, one: { width: crop.width, height: crop.height } }, null, 2)}
+`,
+  );
+  return { width, height, boxes };
+}
+
 /* ── paper edge and grain ───────────────────────────────────────────── */
 
 /* A horizontal tear: opaque below a ragged line, with a short fibrous
@@ -303,6 +478,21 @@ const lake = await inkPlate({
 });
 console.log(`  lake.webp  ${lake.width}×${lake.height}`);
 
+/* The masthead. Drawn on its own cream, which is not this page's cream, so
+   it is keyed like every other plate: its paper drops out and the sheet the
+   home page is painted on shows through the whole of it. The key opens much
+   lower than the miniatures' — this is pencil on cream, not gouache, and at
+   the default the lightest of the trees and the jewels came away with the
+   paper. */
+const hero = await inkPlate({
+  file: "vasundhara-hero.png",
+  out: "hero.webp",
+  paper: [244, 227, 199],
+  key: [3, 26],
+  edges: { left: 0.05, right: 0.05, top: 0.06, bottom: 0.1 },
+});
+console.log(`  hero.webp  ${hero.width}×${hero.height}`);
+
 console.log("ghosts");
 const lakeFull = await inkPlate({
   file: "achivementsbg.png",
@@ -324,6 +514,21 @@ await ghost(lakeFull, { out: "ghost-flowers-right.webp", left: 1180, top: 560, w
 await ghost(lakeFull, { out: "ghost-bough.webp", left: 1440, top: 0, width: 379, height: 330, seed: 16 });
 // the lotus plants beside the lady's balustrade
 await ghost(gardenFull, { out: "ghost-lotuses.webp", left: 215, top: 580, width: 260, height: 307, seed: 19 });
+
+console.log("the mural's windows");
+const windows = await archWindows({
+  file: "ourstorybg.png",
+  out: "arches.png",
+  // the middle of each arch, as a fraction of the painting
+  seeds: [
+    [0.205, 0.38],
+    [0.495, 0.38],
+    [0.782, 0.38],
+  ],
+  // the balustrade, which is where an opening ends
+  floor: 0.812,
+});
+console.log(`  arches.png, arch.png, arches.json  ${windows.boxes.length} openings`);
 
 console.log("paper");
 await tearMask();

@@ -164,16 +164,23 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // Hero mode: home page has a dark video hero section requiring white typography
-  const isHero =
+  /* Over the home masthead, which pulls itself up under this header. */
+  const overHomeHero =
     pathname === "/" &&
     !open &&
     (inHero || (typeof window !== "undefined" && (window.scrollY || 0) <= 10));
 
+  /* Hero mode is white type with a shadow under it, for a header standing
+     on a dark picture. The home masthead is painted parchment now (see
+     components/Hero.jsx) and no route has such a picture, so nothing asks
+     for it; the header still goes transparent over that parchment, in the
+     ink it uses everywhere else. */
+  const isHero = false;
+
   // Transparent header: over home hero or at top of Our Story hero
   const isTransparent =
     !open &&
-    (isHero || (pathname === "/our-story" && !scrolled));
+    (overHomeHero || (pathname === "/our-story" && !scrolled));
 
   if (isAdmin) return null;
 
