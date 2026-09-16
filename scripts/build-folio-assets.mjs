@@ -21,11 +21,14 @@
    4. A torn-paper edge mask, and a tile of paper grain. */
 
 import sharp from "sharp";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, stat, watch as watchDir, rm } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const SRC = "public/miniatures";
-const OUT = "public/miniatures/folio";
+const SELF = fileURLToPath(import.meta.url);
+const ROOT = path.resolve(path.dirname(SELF), "..");
+const SRC = path.join(ROOT, "public/miniatures");
+const OUT = path.join(ROOT, "public/miniatures/folio");
 
 /* ── noise ──────────────────────────────────────────────────────────── */
 
@@ -220,6 +223,44 @@ async function ghost(plate, { out, feather = 0.22, ...box }) {
   console.log(`  ${out}  ${width}×${height}`);
 }
 
+/* Spread a mask out by `r` or pull it in by `r`, over the box it lies in
+   (padded, so a spread can reach outside it). Separable — a pass across and
+   a pass down — which is what makes a square kernel this size affordable at
+   all: a maximum for the spread, a minimum for the pull-in, and the same two
+   passes either way. */
+function morph(mask, { width, height, box, r, grow = false }) {
+  const pad = grow ? r : 0;
+  const pass = (src, dst, across) => {
+    for (let y = box.top - pad; y <= box.bottom + pad; y++) {
+      if (y < 0 || y >= height) continue;
+      for (let x = box.left - pad; x <= box.right + pad; x++) {
+        if (x < 0 || x >= width) continue;
+        let hit = grow ? 0 : 1;
+        for (let d = -r; d <= r; d++) {
+          const xx = across ? x + d : x;
+          const yy = across ? y : y + d;
+          const off = xx < 0 || xx >= width || yy < 0 || yy >= height;
+          if (grow) {
+            if (!off && src[yy * width + xx]) {
+              hit = 1;
+              break;
+            }
+          } else if (off || !src[yy * width + xx]) {
+            hit = 0;
+            break;
+          }
+        }
+        dst[y * width + x] = hit;
+      }
+    }
+  };
+  const halfway = new Uint8Array(width * height);
+  const done = new Uint8Array(width * height);
+  pass(mask, halfway, true);
+  pass(halfway, done, false);
+  return done;
+}
+
 /* ── the mural's three windows ──────────────────────────────────────── */
 
 /* The garden mural on the home page is a wall of three cusped arches, and a
@@ -237,13 +278,46 @@ async function ghost(plate, { out, feather = 0.22, ...box }) {
    result is pulled in a few pixels, so the film sits inside the painted
    frame instead of against it.
 
-   Out come the mask the films are cut with and, beside it, the box each one
-   sits in — written as a file rather than copied into the component, so the
-   geometry cannot drift from the mask it belongs to. */
-async function archWindows({ file, out, seeds, floor }) {
-  const { data, info } = await sharp(path.join(SRC, file)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+   `trim` is the part of the painting the wall is actually built from, as
+   fractions of the delivered artwork. Whatever a painting carries that is
+   not the arcade — a figure in a panel down each side, a long pool under
+   the balustrade, an ornamental band — pushes the arches, and so the films
+   in them, into the middle of the screen; trimmed away, the same band of
+   screen gives each opening a good deal more of it. How much there is to
+   take depends on the painting, so the numbers live with the painting in
+   the task below, not here. Everything after this works in the trimmed
+   frame, so the openings are found in it and the boxes come out as
+   fractions of it; `seeds` and `floor` stay in the coordinates of the
+   artwork as delivered, which are the ones anyone would measure off the
+   file.
+
+   Out come the wall itself, the mask the films are cut with and, beside it,
+   the box each one sits in — written as files rather than copied into the
+   component, so the geometry cannot drift from the mask it belongs to. */
+async function archWindows({ file, out, seeds, floor, trim }) {
+  const source = sharp(path.join(SRC, file)).removeAlpha();
+  const whole = await source.metadata();
+  const area = {
+    left: Math.round(whole.width * trim.left),
+    top: Math.round(whole.height * trim.top),
+    width: Math.round(whole.width * (trim.right - trim.left)),
+    height: Math.round(whole.height * (trim.bottom - trim.top)),
+  };
+  const { data, info } = await source.extract(area).raw().toBuffer({ resolveWithObject: true });
   const { width, height, channels } = info;
-  const limit = Math.round(height * floor);
+  const intoFrame = ([x, y]) => [
+    (x - trim.left) / (trim.right - trim.left),
+    (y - trim.top) / (trim.bottom - trim.top),
+  ];
+  seeds = seeds.map(intoFrame);
+  const limit = Math.round(height * intoFrame([0, floor])[1]);
+
+  /* The wall as the page shows it: the trimmed painting, in the same frame
+     as the mask and the boxes. The component imports this rather than the
+     artwork, so a re-trim carries to the page with everything else. */
+  await sharp(data, { raw: { width, height, channels } })
+    .webp({ quality: 88, effort: 5 })
+    .toFile(path.join(OUT, "wall.webp"));
 
   const isOpening = new Uint8Array(width * height);
   for (let i = 0; i < width * height; i++) {
@@ -325,42 +399,82 @@ async function archWindows({ file, out, seeds, floor }) {
       }
     }
 
+    /* Leaves are painted hanging over the lip of an arch — jasmine in one
+       painting, a spray over the cusp in another. Their flowers are pale
+       enough to scan as opening, their leaves are not, so the scan leaves a
+       scatter of leaf-shaped holes a little way inside the opening, and a
+       hole in the film is a bright chip of bare paper over a moving picture,
+       which is the one thing in this section the eye goes to first. They are
+       closed: the opening is spread by a leaf's width and pulled back by the
+       same, which fills anything narrower than a leaf and leaves the cusps,
+       which are several times that, where they were. */
+    const box = { left: minX - 1, top: minY - 1, right: maxX + 1, bottom: maxY + 1 };
+    const leaf = Math.max(3, Math.round(width / 62));
+    const inset = Math.max(2, Math.round(width / 700));
+    const closed = morph(morph(solid, { width, height, box, r: leaf, grow: true }), {
+      width,
+      height,
+      box,
+      r: leaf,
+    });
+
+    /* The window is the whole opening, down to the floor the arcade stands
+       on — not just the part of it the painter left as sky.
+
+       Painters fill the bottom of a window: flowering shrubs across the foot
+       of one arch, a bank of leaves across another, and those are as solid
+       to the scan as the frame is. So the scan stops at the top of the
+       planting and the film stops with it, half way down the opening, on a
+       ruled line with painted white garden below it. What the section wants
+       is the opposite — the film is the view out of the window, and the
+       planting is in front of the view.
+
+       So every column of the window is carried from wherever the opening
+       first appears in it down to the floor. Sideways it is the scan's own
+       silhouette that decides: a column the frame fills from top to bottom
+       is never opened, so the pier between two arches stays a pier. What
+       gets carried down is only ever inside the arch — and that leaves the
+       cusped head exactly as painted, because the carry starts wherever the
+       opening starts in that column and never above it. */
+    const filled = new Uint8Array(width * height);
+    for (let x = minX; x <= maxX; x++) {
+      let head = -1;
+      for (let y = minY; y <= limit && head < 0; y++) if (closed[y * width + x]) head = y;
+      if (head < 0) continue;
+      for (let y = head; y <= limit; y++) filled[y * width + x] = 1;
+    }
+
     /* Pulled in a little, so the film sits inside the painted frame rather
        than up against the gold, which read as a cut edge wherever the two
-       met. A separable minimum over a small square: the cheap erosion. */
-    const inset = Math.max(2, Math.round(width / 700));
-    const shrunk = new Uint8Array(width * height);
-    const tmp = new Uint8Array(width * height);
-    for (let y = minY - 1; y <= maxY + 1; y++) {
-      if (y < 0 || y >= height) continue;
-      for (let x = minX - 1; x <= maxX + 1; x++) {
-        if (x < 0 || x >= width) continue;
-        let keep = 1;
-        for (let d = -inset; d <= inset && keep; d++) {
-          const xx = x + d;
-          if (xx < 0 || xx >= width || !solid[y * width + xx]) keep = 0;
-        }
-        tmp[y * width + x] = keep;
+       met. */
+    const shrunk = morph(filled, {
+      width,
+      height,
+      box: { ...box, bottom: limit + 1 },
+      r: inset,
+    });
+
+    /* The box is read back off the finished mask rather than off the scan,
+       so what the component positions is exactly what the mask cuts. */
+    let left = width;
+    let right = 0;
+    let top = height;
+    let foot = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (!shrunk[y * width + x]) continue;
+        rgba[(y * width + x) * 4 + 3] = 255;
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > foot) foot = y;
       }
     }
-    for (let y = minY - 1; y <= maxY + 1; y++) {
-      if (y < 0 || y >= height) continue;
-      for (let x = minX - 1; x <= maxX + 1; x++) {
-        if (x < 0 || x >= width) continue;
-        let keep = 1;
-        for (let d = -inset; d <= inset && keep; d++) {
-          const yy = y + d;
-          if (yy < 0 || yy >= height || !tmp[yy * width + x]) keep = 0;
-        }
-        shrunk[y * width + x] = keep;
-      }
-    }
-    for (let i = 0; i < width * height; i++) if (shrunk[i]) rgba[i * 4 + 3] = 255;
     boxes.push({
-      left: +((minX / width) * 100).toFixed(2),
-      top: +((minY / height) * 100).toFixed(2),
-      width: +(((maxX - minX + 1) / width) * 100).toFixed(2),
-      height: +(((maxY - minY + 1) / height) * 100).toFixed(2),
+      left: +((left / width) * 100).toFixed(2),
+      top: +((top / height) * 100).toFixed(2),
+      width: +(((right - left + 1) / width) * 100).toFixed(2),
+      height: +(((foot - top + 1) / height) * 100).toFixed(2),
     });
   }
 
@@ -382,7 +496,7 @@ async function archWindows({ file, out, seeds, floor }) {
 
   /* ...and the painting behind that one opening, so a film stood on its own
      on a phone has the same landscape waiting in it as the wall does. */
-  await sharp(path.join(SRC, file))
+  await sharp(data, { raw: { width, height, channels } })
     .extract(crop)
     .webp({ quality: 86, effort: 5 })
     .toFile(path.join(OUT, "arch-view.webp"));
@@ -446,96 +560,256 @@ async function grain() {
   console.log("  grain.png");
 }
 
+/* ── what is built from what ────────────────────────────────────────── */
+
+/* Every derived file is listed against the miniatures it is drawn from, so
+   the build can tell what a change in public/miniatures has invalidated and
+   redraw only that. Swapping the masthead drawing re-keys the masthead and
+   nothing else, which is what makes it cheap enough to run on every
+   `npm run dev` and on every save while the server is up. */
+const TASKS = [
+  {
+    name: "arcade",
+    from: ["bg-image.png"],
+    makes: ["arcade.webp"],
+    async run() {
+      const plate = await inkPlate({
+        file: "bg-image.png",
+        out: "arcade.webp",
+        paper: [238, 228, 210],
+        // the lady and the rider are painted hard against the sides
+        edges: { left: 0.015, right: 0.015, top: 0.07, bottom: 0.2 },
+      });
+      console.log(`  arcade.webp  ${plate.width}×${plate.height}`);
+    },
+  },
+  {
+    name: "garden",
+    from: ["our-story.png"],
+    makes: ["garden.webp"],
+    async run() {
+      const plate = await inkPlate({
+        file: "our-story.png",
+        out: "garden.webp",
+        paper: [243, 233, 216],
+        edges: { left: 0.02, right: 0.02, top: 0.13, bottom: 0.15 },
+      });
+      console.log(`  garden.webp  ${plate.width}×${plate.height}`);
+    },
+  },
+  {
+    name: "lake",
+    from: ["achivementsbg.png"],
+    makes: ["lake.webp"],
+    async run() {
+      const plate = await inkPlate({
+        file: "achivementsbg.png",
+        out: "lake.webp",
+        paper: [243, 222, 190],
+        edges: { left: 0.02, right: 0.02, top: 0.1, bottom: 0.14 },
+        // behind the rail of cards the painting thins to a whisper
+        hole: { x: 0.5, y: 0.6, rx: 0.36, ry: 0.5, floor: 0.12 },
+      });
+      console.log(`  lake.webp  ${plate.width}×${plate.height}`);
+    },
+  },
+  {
+    /* The masthead. Drawn on its own cream, which is not this page's cream,
+       so it is keyed like every other plate: its paper drops out and the
+       sheet the home page is painted on shows through the whole of it. The
+       key opens much lower than the miniatures' — this is pencil on cream,
+       not gouache, and at the default the lightest of the trees and the
+       jewels came away with the paper.
+
+       It is laid full-bleed across the masthead, so its own deckled edge is
+       cropped away at the sides; the fade that hides that crop is in the
+       component (folio-soft-ends), not baked here, because where the crop
+       falls depends on the window. */
+    name: "masthead",
+    from: ["vasundhara-hero.png"],
+    makes: ["hero.webp"],
+    async run() {
+      const plate = await inkPlate({
+        file: "vasundhara-hero.png",
+        out: "hero.webp",
+        paper: [244, 227, 199],
+        key: [3, 26],
+        edges: { left: 0.05, right: 0.05, top: 0.06, bottom: 0.1 },
+      });
+      console.log(`  hero.webp  ${plate.width}×${plate.height}`);
+    },
+  },
+  {
+    name: "ghosts",
+    from: ["achivementsbg.png", "our-story.png"],
+    makes: [
+      "ghost-fort.webp",
+      "ghost-chhatri.webp",
+      "ghost-flowers-left.webp",
+      "ghost-flowers-right.webp",
+      "ghost-bough.webp",
+      "ghost-lotuses.webp",
+    ],
+    async run() {
+      const lakeFull = await inkPlate({
+        file: "achivementsbg.png",
+        out: "_lake-full.webp",
+        paper: [243, 222, 190],
+        edges: { left: 0, right: 0, top: 0, bottom: 0 },
+      });
+      const gardenFull = await inkPlate({
+        file: "our-story.png",
+        out: "_garden-full.webp",
+        paper: [243, 233, 216],
+        edges: { left: 0, right: 0, top: 0, bottom: 0 },
+      });
+
+      await ghost(lakeFull, { out: "ghost-fort.webp", left: 0, top: 230, width: 720, height: 440, seed: 11 });
+      await ghost(lakeFull, { out: "ghost-chhatri.webp", left: 1560, top: 60, width: 259, height: 560, feather: 0.18, seed: 13 });
+      await ghost(lakeFull, { out: "ghost-flowers-left.webp", left: 120, top: 560, width: 560, height: 258, seed: 14 });
+      await ghost(lakeFull, { out: "ghost-flowers-right.webp", left: 1180, top: 560, width: 560, height: 258, seed: 15 });
+      await ghost(lakeFull, { out: "ghost-bough.webp", left: 1440, top: 0, width: 379, height: 330, seed: 16 });
+      // the lotus plants beside the lady's balustrade
+      await ghost(gardenFull, { out: "ghost-lotuses.webp", left: 215, top: 580, width: 260, height: 307, seed: 19 });
+
+      // the full-bleed intermediates are only for cutting ghosts from
+      await Promise.all(
+        ["_lake-full.webp", "_garden-full.webp"].map((f) => rm(path.join(OUT, f), { force: true }))
+      );
+    },
+  },
+  {
+    name: "the mural's windows",
+    from: ["ourstorybg.png"],
+    makes: ["wall.webp", "arches.png", "arch.png", "arch-view.webp", "arches.json"],
+    async run() {
+      const windows = await archWindows({
+        file: "ourstorybg.png",
+        out: "arches.png",
+        // the middle of each arch, as a fraction of the painting
+        seeds: [
+          [0.205, 0.38],
+          [0.495, 0.38],
+          [0.782, 0.38],
+        ],
+        // the floor the arcade stands on, which is where a window ends
+        floor: 0.941,
+        /* This painting is all arcade: the outer two arches stand within a
+           few percent of its edges and it finishes itself top and bottom, so
+           there is nothing here to take. Taking even the ornamental band
+           down either side bought each opening two points of screen width
+           and cost the outer arches the frame on their outer side, which is
+           not a trade. The knob stays for the next painting. */
+        trim: { left: 0, right: 1, top: 0, bottom: 1 },
+      });
+      console.log(`  wall.webp, arches.png, arch.png, arches.json  ${windows.boxes.length} openings`);
+    },
+  },
+  {
+    // drawn from noise rather than from a miniature: only ever missing
+    name: "paper",
+    from: [],
+    makes: ["tear.png", "grain.png"],
+    async run() {
+      await tearMask();
+      await grain();
+    },
+  },
+];
+
 /* ── build ──────────────────────────────────────────────────────────── */
 
-await mkdir(OUT, { recursive: true });
+const mtime = (file) => stat(file).then((s) => s.mtimeMs, () => 0);
 
-console.log("ink plates");
-const arcade = await inkPlate({
-  file: "bg-image.png",
-  out: "arcade.webp",
-  paper: [238, 228, 210],
-  // the lady and the rider are painted hard against the sides
-  edges: { left: 0.015, right: 0.015, top: 0.07, bottom: 0.2 },
-});
-console.log(`  arcade.webp  ${arcade.width}×${arcade.height}`);
+/* A task is stale when any file it is drawn from — this script included, so
+   a change to the keying redraws everything — is newer than the oldest
+   thing it makes, or when anything it makes is missing. */
+async function isStale(task) {
+  const sources = await Promise.all([...task.from.map((f) => path.join(SRC, f)), SELF].map(mtime));
+  const outputs = await Promise.all(task.makes.map((f) => mtime(path.join(OUT, f))));
+  return Math.min(...outputs) === 0 || Math.max(...sources) > Math.min(...outputs);
+}
 
-const garden = await inkPlate({
-  file: "our-story.png",
-  out: "garden.webp",
-  paper: [243, 233, 216],
-  edges: { left: 0.02, right: 0.02, top: 0.13, bottom: 0.15 },
-});
-console.log(`  garden.webp  ${garden.width}×${garden.height}`);
+async function build({ force = false } = {}) {
+  await mkdir(OUT, { recursive: true });
+  const todo = force ? TASKS : (await Promise.all(TASKS.map(isStale))).reduce(
+    (list, stale, i) => (stale ? [...list, TASKS[i]] : list),
+    [],
+  );
+  if (!todo.length) return 0;
+  for (const task of todo) {
+    console.log(task.name);
+    await task.run();
+  }
+  return todo.length;
+}
 
-const lake = await inkPlate({
-  file: "achivementsbg.png",
-  out: "lake.webp",
-  paper: [243, 222, 190],
-  edges: { left: 0.02, right: 0.02, top: 0.1, bottom: 0.14 },
-  // behind the rail of cards the painting thins to a whisper
-  hole: { x: 0.5, y: 0.6, rx: 0.36, ry: 0.5, floor: 0.12 },
-});
-console.log(`  lake.webp  ${lake.width}×${lake.height}`);
+/* ── watch ──────────────────────────────────────────────────────────── */
 
-/* The masthead. Drawn on its own cream, which is not this page's cream, so
-   it is keyed like every other plate: its paper drops out and the sheet the
-   home page is painted on shows through the whole of it. The key opens much
-   lower than the miniatures' — this is pencil on cream, not gouache, and at
-   the default the lightest of the trees and the jewels came away with the
-   paper. */
-const hero = await inkPlate({
-  file: "vasundhara-hero.png",
-  out: "hero.webp",
-  paper: [244, 227, 199],
-  key: [3, 26],
-  edges: { left: 0.05, right: 0.05, top: 0.06, bottom: 0.1 },
-});
-console.log(`  hero.webp  ${hero.width}×${hero.height}`);
+/* Held open beside `next dev` (see scripts/dev.mjs): drop a new drawing into
+   public/miniatures and the plate it feeds is re-keyed within the second.
+   The masthead plate is a static import in Folio.jsx, so the dev server sees
+   the new file, re-hashes its URL, and the page swaps it without a reload.
 
-console.log("ghosts");
-const lakeFull = await inkPlate({
-  file: "achivementsbg.png",
-  out: "_lake-full.webp",
-  paper: [243, 222, 190],
-  edges: { left: 0, right: 0, top: 0, bottom: 0 },
-});
-const gardenFull = await inkPlate({
-  file: "our-story.png",
-  out: "_garden-full.webp",
-  paper: [243, 233, 216],
-  edges: { left: 0, right: 0, top: 0, bottom: 0 },
-});
+   Rebuilds are queued rather than overlapped, and the second pass after a
+   run picks up anything saved while it was working. */
+async function watch() {
+  const art = /\.(png|jpe?g|webp)$/i;
+  let running = false;
+  let again = false;
+  let timer = null;
 
-await ghost(lakeFull, { out: "ghost-fort.webp", left: 0, top: 230, width: 720, height: 440, seed: 11 });
-await ghost(lakeFull, { out: "ghost-chhatri.webp", left: 1560, top: 60, width: 259, height: 560, feather: 0.18, seed: 13 });
-await ghost(lakeFull, { out: "ghost-flowers-left.webp", left: 120, top: 560, width: 560, height: 258, seed: 14 });
-await ghost(lakeFull, { out: "ghost-flowers-right.webp", left: 1180, top: 560, width: 560, height: 258, seed: 15 });
-await ghost(lakeFull, { out: "ghost-bough.webp", left: 1440, top: 0, width: 379, height: 330, seed: 16 });
-// the lotus plants beside the lady's balustrade
-await ghost(gardenFull, { out: "ghost-lotuses.webp", left: 215, top: 580, width: 260, height: 307, seed: 19 });
+  const run = async () => {
+    if (running) {
+      again = true;
+      return;
+    }
+    running = true;
+    try {
+      const n = await build();
+      if (n) console.log("folio: up to date\n");
+    } catch (error) {
+      // a half-written file mid-copy is normal here; the next save fixes it
+      console.error(`folio: ${error.message}\n`);
+    }
+    running = false;
+    if (again) {
+      again = false;
+      await run();
+    }
+  };
 
-console.log("the mural's windows");
-const windows = await archWindows({
-  file: "ourstorybg.png",
-  out: "arches.png",
-  // the middle of each arch, as a fraction of the painting
-  seeds: [
-    [0.205, 0.38],
-    [0.495, 0.38],
-    [0.782, 0.38],
-  ],
-  // the balustrade, which is where an opening ends
-  floor: 0.812,
-});
-console.log(`  arches.png, arch.png, arches.json  ${windows.boxes.length} openings`);
+  await run();
+  console.log(`folio: watching ${path.relative(ROOT, SRC)}`);
 
-console.log("paper");
-await tearMask();
-await grain();
+  /* Windows reports a change under a watched folder as a path into it, so
+     what this build itself writes comes back as an event. Those are dropped
+     here rather than left to the staleness check, which would otherwise take
+     a pass over every task each time the build finishes.
 
-// the full-bleed intermediates are only for cutting ghosts from
-const { rm } = await import("node:fs/promises");
-await Promise.all(
-  ["_lake-full.webp", "_garden-full.webp"].map((f) => rm(path.join(OUT, f)))
-);
+     A watch can also fail outright — a file locked mid-copy, a drive that
+     blinks — and this runs beside the dev server (scripts/dev.mjs), which
+     stops when it stops. So a broken watch is picked up again rather than
+     thrown: dropping the server because a paint file was awkward would be a
+     far worse trade than a second's gap in watching. */
+  for (;;) {
+    try {
+      for await (const { filename } of watchDir(SRC)) {
+        if (!filename || !art.test(filename)) continue;
+        if (path.normalize(filename).split(path.sep)[0] === path.basename(OUT)) continue;
+        clearTimeout(timer);
+        timer = setTimeout(run, 400);
+      }
+    } catch (error) {
+      console.error(`folio: watch dropped (${error.message}); picking it up again`);
+    }
+    await new Promise((wake) => setTimeout(wake, 1000));
+  }
+}
+
+if (process.argv.includes("--watch")) {
+  await watch();
+} else {
+  const n = await build({ force: process.argv.includes("--force") });
+  if (!n) console.log("folio: everything already drawn (--force to redraw)");
+}

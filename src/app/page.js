@@ -38,7 +38,11 @@ export default async function Home() {
       <House />
 
       {/* 5. The Experience — the way in to visiting and commissioning */}
-      <ExperienceIntro />
+      {/* Hidden for now (kept in code, not removed) — client requested this
+          section be off the landing page. */}
+      <div className="hidden">
+        <ExperienceIntro />
+      </div>
 
       {/* 6. House Distinctions & Milestones (Horizontal Scrolling) */}
       <Achievements achievements={achievements} />

@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
+    "prebuild": "node scripts/build-folio-assets.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -11,6 +12,7 @@
     "download-assets": "node scripts/download-drive-assets.js",
     "photos": "node scripts/build-photo-derivatives.js",
     "folio": "node scripts/build-folio-assets.mjs",
+    "folio:watch": "node scripts/build-folio-assets.mjs --watch",
     "icons": "node scripts/build-icons.mjs",
     "seed:jewellery": "node --env-file=.env scripts/seed-jewellery.mjs",
     "seed:founders-news": "node --env-file=.env scripts/seed-founders-news.mjs",

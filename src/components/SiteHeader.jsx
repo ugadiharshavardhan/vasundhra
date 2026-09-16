@@ -206,14 +206,17 @@ export function SiteHeader() {
           <NavList items={NAV_LEFT} pathname={pathname} isHero={isHero} />
         </div>
 
-        {/* the mobile counterpart of the left-hand sections */}
-        <div className="flex items-center gap-2.5 justify-self-start lg:hidden">
+        {/* the mobile counterpart of the left-hand sections: the drawer
+            toggle alone, as an icon — "Menu"/"Close" only ever repeated
+            what the glyph already showed. */}
+        <div className="flex items-center justify-self-start lg:hidden">
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-controls="site-menu"
-            className={`script flex items-center gap-2 text-sm font-medium transition-colors ${
+            aria-label={open ? "Close menu" : "Open menu"}
+            className={`flex h-9 w-9 items-center justify-center transition-colors ${
               isHero
                 ? "text-paper hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
                 : "text-soft hover:text-ink"
@@ -236,9 +239,7 @@ export function SiteHeader() {
                 }`}
               />
             </span>
-            {open ? "Close" : "Menu"}
           </button>
-          <NavbarSearch isHero={isHero} />
         </div>
 
         <Link
@@ -279,6 +280,7 @@ export function SiteHeader() {
           >
             Private viewing
           </Link>
+          <NavbarSearch isHero={isHero} />
           <MusicButton {...music} isHero={isHero} round />
         </div>
       </div>

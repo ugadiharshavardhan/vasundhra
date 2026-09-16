@@ -1,26 +1,26 @@
 {
   "boxes": [
     {
-      "left": 9.05,
-      "top": 9.45,
-      "width": 24.82,
-      "height": 71.66
+      "left": 3.8,
+      "top": 11.78,
+      "width": 29.04,
+      "height": 82.1
     },
     {
-      "left": 36.73,
-      "top": 9.33,
-      "width": 26.42,
-      "height": 71.89
+      "left": 36.09,
+      "top": 11.78,
+      "width": 27.49,
+      "height": 82.1
     },
     {
-      "left": 66.08,
-      "top": 9.45,
-      "width": 24.82,
-      "height": 71.2
+      "left": 66.83,
+      "top": 11.78,
+      "width": 29.04,
+      "height": 82.1
     }
   ],
   "one": {
-    "width": 479,
-    "height": 624
+    "width": 499,
+    "height": 711
   }
 }

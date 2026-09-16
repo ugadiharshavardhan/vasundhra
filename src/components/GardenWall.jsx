@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
-import mural from "../../public/miniatures/ourstorybg.png";
+import wall from "../../public/miniatures/folio/wall.webp";
 import archView from "../../public/miniatures/folio/arch-view.webp";
 import ARCHES from "../../public/miniatures/folio/arches.json";
 
@@ -12,11 +12,26 @@ import ARCHES from "../../public/miniatures/folio/arches.json";
 
    A painted wall of three cusped arches looking out over a lake, and in
    each opening a film from the house. The openings are not traced here:
-   npm run folio reads them out of the painting itself (see archWindows in
-   scripts/build-folio-assets.mjs) and writes the mask the films are cut
-   with beside the box each one sits in, which is what arches.json holds.
-   Replace the painting and both follow it; nothing in this file needs to
-   know the shape of an arch.
+   the folio build reads them out of the painting itself (see archWindows in
+   scripts/build-folio-assets.mjs) and writes the wall, the mask the films
+   are cut with, and the box each one sits in, which is what arches.json
+   holds. Replace the painting and all three follow it; nothing in this file
+   needs to know the shape of an arch. Nor does anything need running by
+   hand: `npm run dev` watches public/miniatures and re-reads the wall when
+   the painting under it changes.
+
+   ── what is the section and what is its frame ────────────────────────
+   The films are the section; the wall is what they are set in. What keeps
+   it that way is the build's trim: the wall is cut down to the arcade, so
+   the arches fill the screen the section takes rather than sitting in the
+   middle of it with the painting's own margins either side.
+
+   The wall itself is hung as it was drawn — no wash over it, no colour
+   drawn out of it. A painting bright enough to pull the eye off the films
+   would want one, and an earlier one here did; this one is pale gold on
+   cream and quieter than anything a wash would make of it. If the painting
+   is ever replaced by a loud one, that is the knob to reach for, and the
+   fade belongs here on the wall rather than anywhere near the films.
 
    ── the films ────────────────────────────────────────────────────────
    They run on their own, muted and looping, with nothing to operate: the
@@ -155,17 +170,25 @@ export function GardenWall() {
       className="relative overflow-x-clip py-12 sm:py-16 lg:py-14"
     >
       <div className="relative">
-        {/* The painting, at its own proportion and the width of the page.
-            Its head and foot fade a long way into the parchment: the wall
-            has a painting above it and another below, and at a short fade
-            the three met on two ruled lines. */}
+        {/* The wall, at its own proportion and the width of the page: a wash
+            rather than a painting, and its colour drawn down with it, so the
+            films in it are the only strong colour on the screen.
+
+            It is shown whole, head and foot. A gradient used to dissolve
+            both into the parchment, which is how the folio joins one
+            painting to the next — but this painting finishes itself at both
+            ends, an ornamental band at its head and the floor the arcade
+            stands on at its foot, so all the fade had left to eat were the
+            two things that close the wall, and it hazed them white. The
+            cream it is drawn on is within a shade of the sheet it lies on,
+            which is what lets it sit there on its own edge. */}
         <Image
-          src={mural}
+          src={wall}
           alt=""
           aria-hidden="true"
           data-no-reveal
           sizes="100vw"
-          className="h-auto w-full select-none [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_12%,#000_85%,transparent)] [mask-image:linear-gradient(to_bottom,transparent,#000_12%,#000_85%,transparent)]"
+          className="h-auto w-full select-none"
         />
 
         {/* The films: over the painting and cut to its three openings from
@@ -188,7 +211,7 @@ export function GardenWall() {
                   "--arch-mask": ARCH_MASK,
                   "--arch": `${ARCHES.one.width} / ${ARCHES.one.height}`,
                 }}
-                className="relative aspect-[var(--arch)] w-[70%] max-w-[19rem] [-webkit-mask-image:var(--arch-mask)] [-webkit-mask-size:100%_100%] [mask-image:var(--arch-mask)] [mask-size:100%_100%] md:absolute md:left-[var(--l)] md:top-[var(--t)] md:aspect-auto md:h-[var(--h)] md:w-[var(--w)] md:max-w-none md:[-webkit-mask-image:none] md:[mask-image:none]"
+                className="relative aspect-[var(--arch)] w-[84%] max-w-[23rem] [-webkit-mask-image:var(--arch-mask)] [-webkit-mask-size:100%_100%] [mask-image:var(--arch-mask)] [mask-size:100%_100%] md:absolute md:left-[var(--l)] md:top-[var(--t)] md:aspect-auto md:h-[var(--h)] md:w-[var(--w)] md:max-w-none md:[-webkit-mask-image:none] md:[mask-image:none]"
               >
                 {/* Below md the wall is not behind the film, so the film
                     carries the painting's own opening with it: the same
@@ -198,7 +221,7 @@ export function GardenWall() {
                   alt=""
                   aria-hidden="true"
                   data-no-reveal
-                  sizes="(min-width: 768px) 1px, 70vw"
+                  sizes="(min-width: 768px) 1px, 84vw"
                   className="absolute inset-0 h-full w-full select-none object-cover md:hidden"
                 />
 

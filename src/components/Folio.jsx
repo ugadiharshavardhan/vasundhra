@@ -1,12 +1,14 @@
 import Image from "next/image";
 
 /* The masthead plate is imported rather than named by path, which is what
-   makes re-drawing it show up. Its URL then carries a hash of the file, so
-   swapping the artwork in public/ and running npm run folio changes the URL
-   and every cache between here and the screen — the browser's, the image
-   optimizer's, a CDN's — misses on it instead of serving what it already
-   had. The other plates are named by path because they have not changed
-   since they were painted; this is the one the house re-draws. */
+   makes re-drawing it show up. Its URL then carries a hash of the file and
+   its size comes from the file itself, so dropping a new drawing into
+   public/miniatures — which the dev server re-keys on its own, see
+   scripts/dev.mjs — changes the URL and every cache between here and the
+   screen misses on it instead of serving what it already had, and the new
+   drawing's proportions arrive with it. The other plates are named by path
+   because they have not changed since they were painted; this is the one
+   the house re-draws. */
 import heroPlate from "../../public/miniatures/folio/hero.webp";
 
 /* The folio: the pieces the home page is painted with.
@@ -20,8 +22,10 @@ import heroPlate from "../../public/miniatures/folio/hero.webp";
    The plates and ghosts are built by scripts/build-folio-assets.mjs from
    the miniatures in public/miniatures: each is the painting with its paper
    taken out and a deckled edge baked in, so it takes on whatever tone of
-   the sheet it is laid over. Run `npm run folio` after changing a source
-   plate.
+   the sheet it is laid over. Replacing one of those miniatures is enough —
+   `npm run dev` watches them and re-keys whatever a change invalidates, and
+   `npm run build` does the same before it compiles. `npm run folio` is the
+   same pass by hand, and `npm run folio -- --force` redraws everything.
 
    Nothing here moves or should be revealed on scroll, so every layer opts
    out of ScrollReveal with data-no-reveal. */

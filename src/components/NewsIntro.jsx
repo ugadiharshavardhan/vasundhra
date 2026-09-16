@@ -74,7 +74,7 @@ export function NewsIntro({ news = [] }) {
         {/* Centered Minimal Header */}
         <h2
           id="news-intro-heading"
-          className="text-xs sm:text-[0.8rem] tracking-[0.32em] text-ink uppercase text-center"
+          className="text-base sm:text-lg md:text-xl tracking-[0.28em] text-ink uppercase text-center"
         >
           EXHIBITIONS
         </h2>
