@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { canOptimize } from "@/lib/imageUrl";
 import { getNews, getNewsArticle } from "@/lib/news";
 import {
   Arrow,
@@ -131,7 +132,7 @@ export default async function NewsArticlePage({ params }) {
               fill
               priority
               sizes="(min-width: 1344px) 80rem, 100vw"
-              unoptimized={article.image.startsWith("http")}
+              unoptimized={!canOptimize(article.image)}
               className="object-cover"
             />
           </div>

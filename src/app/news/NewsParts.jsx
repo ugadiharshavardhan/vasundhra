@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { canOptimize } from "@/lib/imageUrl";
+
 /* The pieces the newsroom and its articles are set with.
    ══════════════════════════════════════════════════════════════════════
 
@@ -136,7 +138,7 @@ function Picture({ entry, sizes, priority = false, mark = true, className = "" }
         fill
         sizes={sizes}
         priority={priority}
-        unoptimized={entry.image.startsWith("http")}
+        unoptimized={!canOptimize(entry.image)}
         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       />
       {mark && isUpcoming(entry) && <UpcomingMark className="absolute left-3 top-3" />}

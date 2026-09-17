@@ -59,48 +59,62 @@ const EASE_CURTAIN = "cubic-bezier(0.65, 0, 0.35, 1)";
 
 /* Items that come into view together follow one another at this interval,
    top to bottom and left to right, up to a ceiling so a long row does not
-   keep the last card waiting. */
-const STAGGER_MS = 45;
-const STAGGER_STEPS = 4;
+   keep the last card waiting.
+
+   The ceiling matters more than the interval. A row of four cards used to
+   cost 4 x 45ms on top of the animation itself, so the last one finished a
+   fifth of a second after the reader had already looked at it. Three steps
+   of 28ms is still a sequence and no longer a queue. */
+const STAGGER_MS = 28;
+const STAGGER_STEPS = 3;
 
 const CURTAIN = [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)" }];
 
 /* The animations for one element, as [from, to] keyframe pairs. `opacity`
-   is the element's own, so a faint decorative image returns to faint. */
+   is the element's own, so a faint decorative image returns to faint.
+
+   These are deliberately brisk. The reveal is there to make the page arrive
+   rather than appear, and past about a third of a second it stops reading as
+   arrival and starts reading as waiting: a reader who has scrolled to a
+   paragraph is already looking at it, and every millisecond after that is one
+   they spend watching it finish. A photograph is given a little longer than
+   the words, because a curtain over a large area at speed reads as a flicker,
+   and its settle longer still, because that one is meant to be felt and not
+   seen. Nothing here should go back above these numbers. */
 function motionsFor(kind, opacity, settle) {
   switch (kind) {
     case "media":
       return [
-        { frames: CURTAIN, duration: 650, easing: EASE_CURTAIN },
+        { frames: CURTAIN, duration: 380, easing: EASE_CURTAIN },
         ...(settle
-          ? [{ frames: [{ transform: "scale(1.08)" }, { transform: "none" }], duration: 900, easing: EASE_OUT }]
+          ? [{ frames: [{ transform: "scale(1.05)" }, { transform: "none" }], duration: 520, easing: EASE_OUT }]
           : []),
       ];
     case "text":
       return [
         {
           frames: [
-            { opacity: 0, transform: "translate3d(0, 0.9rem, 0)" },
+            { opacity: 0, transform: "translate3d(0, 0.7rem, 0)" },
             { opacity, transform: "none" },
           ],
-          duration: 550,
+          duration: 320,
           easing: EASE_OUT,
         },
-        { frames: CURTAIN, duration: 600, easing: EASE_CURTAIN },
+        { frames: CURTAIN, duration: 360, easing: EASE_CURTAIN },
       ];
     case "block":
       return [
         {
           frames: [
-            { opacity: 0, transform: "translate3d(0, 1.5rem, 0)" },
+            { opacity: 0, transform: "translate3d(0, 1.1rem, 0)" },
             { opacity, transform: "none" },
           ],
-          duration: 550,
+          duration: 340,
           easing: EASE_OUT,
         },
       ];
     default:
-      return [{ frames: [{ opacity: 0 }, { opacity }], duration: 500, easing: EASE_OUT }];
+      return [{ frames: [{ opacity: 0 }, { opacity }], duration: 300, easing: EASE_OUT }];
   }
 }
 
@@ -163,11 +177,15 @@ export function ScrollReveal() {
       };
 
       /* A photograph is not uncovered before it has arrived — the curtain
-         would open on an empty box. It waits for the load, briefly. */
+         would open on an empty box. It waits for the load, briefly, and the
+         wait is capped because a slow photograph must not hold its own frame
+         off the page indefinitely: past the cap the curtain opens anyway and
+         the picture paints into it. The cap is shorter than the animations
+         are, so the wait can never be the longest part of a reveal. */
       if (el.tagName === "IMG" && !el.complete) {
         el.addEventListener("load", start, { once: true });
         el.addEventListener("error", start, { once: true });
-        window.setTimeout(start, 700);
+        window.setTimeout(start, 350);
       } else {
         start();
       }

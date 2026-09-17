@@ -10,6 +10,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import Image from "next/image";
+
+import { canOptimize } from "@/lib/imageUrl";
+
 import "./DriftWall.css";
 
 /* DriftWall, from React Bits (reactbits.dev), JavaScript + CSS variant.
@@ -352,7 +355,7 @@ const DriftWall = ({
           sizes={imageSizes}
           loading={eager ? "eager" : "lazy"}
           draggable={false}
-          unoptimized={typeof item.image === "string" && item.image.startsWith("http")}
+          unoptimized={!canOptimize(item.image)}
         />
         <span className="drift-wall__overlay" aria-hidden="true" />
         {showTitles && title && (

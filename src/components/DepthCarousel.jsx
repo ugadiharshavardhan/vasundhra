@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
+
+import { CARD_WIDTH, optimizedSrc } from "@/lib/imageUrl";
+
 import "./DepthCarousel.css";
 
 const DEFAULT_ITEMS = [
@@ -441,11 +444,20 @@ export default function DepthCarousel({
             aria-hidden={active !== i}
             onClick={() => onCardClick(i)}
           >
+            {/* A plain <img>: the carousel measures and transforms this
+                element itself, so it cannot be a next/image wrapper. It
+                still goes through the optimiser — see lib/imageUrl.js,
+                which is there for exactly this. Straight from `item.image`
+                a card fetched whatever the archive holds, and the
+                milestones include a 4.7MB master drawn at 360px wide.
+                Lazy because the strip sits well down the page. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="depth-carousel__img"
-              src={item.image}
+              src={optimizedSrc(item.image, CARD_WIDTH)}
               alt={item.alt || item.title || ""}
+              loading="lazy"
+              decoding="async"
               draggable={false}
             />
             <span

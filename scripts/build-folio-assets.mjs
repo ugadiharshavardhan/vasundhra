@@ -214,8 +214,8 @@ function cut(plate, { left, top, width, height, edges, seed = 7 }) {
   return { data: crop, width, height };
 }
 
-async function ghost(plate, { out, feather = 0.22, ...box }) {
-  const edges = { left: feather, right: feather, top: feather, bottom: feather };
+async function ghost(plate, { out, feather = 0.22, edges: sides, ...box }) {
+  const edges = { left: feather, right: feather, top: feather, bottom: feather, ...sides };
   const { data, width, height } = cut(plate, { ...box, edges });
   await sharp(data, { raw: { width, height, channels: 4 } })
     .webp({ quality: 82, alphaQuality: 85, effort: 5 })
@@ -509,6 +509,177 @@ async function archWindows({ file, out, seeds, floor, trim }) {
   return { width, height, boxes };
 }
 
+/* ── the mobile mural's windows ─────────────────────────────────────── */
+
+/* The phone painting (ourstory-mobile.png) stacks the same three arches one
+   under another instead of standing them side by side, and it is drawn in
+   one soft wash — gold on cream throughout — so the colour test archWindows
+   uses to find an opening (dark or strongly coloured is paint, pale and
+   flat is paper) finds no edge here: the carved frame is barely darker than
+   the sky inside it. What does separate them is texture rather than
+   colour — the frame is carved in relief and the trees are drawn in fine
+   strokes, so both have real local contrast, while the sky each opening
+   frames is close to flat. So the opening is found by local variance
+   (a pixel's neighbourhood in a small window) rather than by distance from
+   a paper colour, and the fill, the leaf-closing and the carry to the floor
+   below it are the same steps archWindows takes once it has that mask. */
+async function localVariance(gray, width, height, radius) {
+  const sum = new Float64Array((width + 1) * (height + 1));
+  const sumSq = new Float64Array((width + 1) * (height + 1));
+  for (let y = 0; y < height; y++) {
+    let rowSum = 0;
+    let rowSumSq = 0;
+    for (let x = 0; x < width; x++) {
+      const v = gray[y * width + x];
+      rowSum += v;
+      rowSumSq += v * v;
+      sum[(y + 1) * (width + 1) + (x + 1)] = sum[y * (width + 1) + (x + 1)] + rowSum;
+      sumSq[(y + 1) * (width + 1) + (x + 1)] = sumSq[y * (width + 1) + (x + 1)] + rowSumSq;
+    }
+  }
+  const variance = new Float32Array(width * height);
+  for (let y = 0; y < height; y++) {
+    const y0 = Math.max(0, y - radius);
+    const y1 = Math.min(height - 1, y + radius);
+    for (let x = 0; x < width; x++) {
+      const x0 = Math.max(0, x - radius);
+      const x1 = Math.min(width - 1, x + radius);
+      const n = (x1 - x0 + 1) * (y1 - y0 + 1);
+      const A = y0 * (width + 1) + x0;
+      const B = y0 * (width + 1) + (x1 + 1);
+      const C = (y1 + 1) * (width + 1) + x0;
+      const D = (y1 + 1) * (width + 1) + (x1 + 1);
+      const s = sum[D] - sum[B] - sum[C] + sum[A];
+      const sq = sumSq[D] - sumSq[B] - sumSq[C] + sumSq[A];
+      const mean = s / n;
+      variance[y * width + x] = sq / n - mean * mean;
+    }
+  }
+  return variance;
+}
+
+async function mobileArchWindows({ file, out, seeds, threshold = 20, leafFrac = 62 }) {
+  const source = sharp(path.join(SRC, file)).removeAlpha();
+  const { data: gray, info } = await source
+    .clone()
+    .grayscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+
+  const variance = await localVariance(gray, width, height, 4);
+  const isOpening = new Uint8Array(width * height);
+  for (let i = 0; i < width * height; i++) isOpening[i] = variance[i] < threshold ? 1 : 0;
+
+  const rgba = Buffer.alloc(width * height * 4);
+  const boxes = [];
+
+  for (const [sx, sy] of seeds) {
+    const seed = Math.round(width * sx) + Math.round(height * sy) * width;
+    if (!isOpening[seed]) throw new Error(`no opening under the seed at ${sx}, ${sy}`);
+    const seen = new Uint8Array(width * height);
+    const stack = [seed];
+    let minX = width;
+    let maxX = 0;
+    let minY = height;
+    let maxY = 0;
+    while (stack.length) {
+      const i = stack.pop();
+      if (seen[i] || !isOpening[i]) continue;
+      seen[i] = 1;
+      const x = i % width;
+      const y = (i / width) | 0;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (x > 0) stack.push(i - 1);
+      if (x < width - 1) stack.push(i + 1);
+      if (y > 0) stack.push(i - width);
+      if (y < height - 1) stack.push(i + width);
+    }
+
+    // close the holes the trees leave in the fill (see archWindows)
+    const bw = maxX - minX + 3;
+    const bh = maxY - minY + 3;
+    const outside = new Uint8Array(bw * bh);
+    const edge = [];
+    for (let x = 0; x < bw; x++) edge.push(x, (bh - 1) * bw + x);
+    for (let y = 0; y < bh; y++) edge.push(y * bw, y * bw + bw - 1);
+    for (const start of edge) {
+      if (outside[start]) continue;
+      const walk = [start];
+      while (walk.length) {
+        const i = walk.pop();
+        if (outside[i]) continue;
+        const bx = i % bw;
+        const by = (i / bw) | 0;
+        const px = minX - 1 + bx;
+        const py = minY - 1 + by;
+        if (px >= 0 && py >= 0 && px < width && py < height && seen[py * width + px]) continue;
+        outside[i] = 1;
+        if (bx > 0) walk.push(i - 1);
+        if (bx < bw - 1) walk.push(i + 1);
+        if (by > 0) walk.push(i - bw);
+        if (by < bh - 1) walk.push(i + bw);
+      }
+    }
+    const solid = new Uint8Array(width * height);
+    for (let by = 1; by < bh - 1; by++) {
+      for (let bx = 1; bx < bw - 1; bx++) {
+        if (outside[by * bw + bx]) continue;
+        solid[(minY - 1 + by) * width + (minX - 1 + bx)] = 1;
+      }
+    }
+
+    const box = { left: minX - 1, top: minY - 1, right: maxX + 1, bottom: maxY + 1 };
+    const leaf = Math.max(3, Math.round(width / leafFrac));
+    const inset = Math.max(2, Math.round(width / 700));
+    const closed = morph(morph(solid, { width, height, box, r: leaf, grow: true }), {
+      width,
+      height,
+      box,
+      r: leaf,
+    });
+
+    // carried down to the floor of its own opening, as archWindows does
+    const filled = new Uint8Array(width * height);
+    for (let x = minX; x <= maxX; x++) {
+      let head = -1;
+      for (let y = minY; y <= maxY && head < 0; y++) if (closed[y * width + x]) head = y;
+      if (head < 0) continue;
+      for (let y = head; y <= maxY; y++) filled[y * width + x] = 1;
+    }
+
+    const shrunk = morph(filled, { width, height, box, r: inset });
+
+    let left = width;
+    let right = 0;
+    let top = height;
+    let foot = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (!shrunk[y * width + x]) continue;
+        rgba[(y * width + x) * 4 + 3] = 255;
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > foot) foot = y;
+      }
+    }
+    boxes.push({
+      left: +((left / width) * 100).toFixed(2),
+      top: +((top / height) * 100).toFixed(2),
+      width: +(((right - left + 1) / width) * 100).toFixed(2),
+      height: +(((foot - top + 1) / height) * 100).toFixed(2),
+    });
+  }
+
+  await sharp(rgba, { raw: { width, height, channels: 4 } }).png().toFile(path.join(OUT, out));
+  await writeFile(path.join(OUT, "arches-mobile.json"), `${JSON.stringify({ boxes }, null, 2)}\n`);
+  return { width, height, boxes };
+}
+
 /* ── paper edge and grain ───────────────────────────────────────────── */
 
 /* A horizontal tear: opaque below a ragged line, with a short fibrous
@@ -679,6 +850,101 @@ const TASKS = [
     },
   },
   {
+    /* The cuttings, for a phone.
+       ─────────────────────────────────────────────────────────────────
+       Both panoramas are painted the same way: a group of figures hard
+       against the left edge, another hard against the right, and a wide
+       field of bare parchment between them for the words to stand in.
+       That field is the whole point of them at desktop width, and the
+       whole trouble with them on a phone — laid across the head of a
+       section a quarter of their width, the figures shrink to thumbnails
+       and the empty middle becomes a band of nothing between the
+       painting and the words, so the section reads as a picture with a
+       page under it rather than as one painted page.
+
+       So on a phone the panorama is not laid down at all. It is cut into
+       the groups it was painted as, and those are set into the corners of
+       the section at the size they want to be, with the words between and
+       over them. The empty middle is not cut at all: on a phone the
+       section's own content is what stands in it.
+
+       Each cutting keeps the plate's ink — it is the same painting, not a
+       ghost of one — and is feathered hardest on the side that faces the
+       words, so it dies away into the parchment rather than ending. The
+       side that faces the edge of the screen is barely feathered: it is
+       hung past the edge, so that edge is never seen and a feather there
+       would only waste the figure. */
+    name: "mobile cuttings",
+    from: ["bg-image.png", "our-story.png"],
+    makes: [
+      "cut-arcade-lady.webp",
+      "cut-arcade-rider.webp",
+      "cut-garden-lady.webp",
+      "cut-garden-pavilion.webp",
+    ],
+    async run() {
+      const arcadeFull = await inkPlate({
+        file: "bg-image.png",
+        out: "_arcade-full.webp",
+        paper: [238, 228, 210],
+        edges: { left: 0, right: 0, top: 0, bottom: 0 },
+      });
+      const gardenFull = await inkPlate({
+        file: "our-story.png",
+        out: "_garden-full.webp",
+        paper: [243, 233, 216],
+        edges: { left: 0, right: 0, top: 0, bottom: 0 },
+      });
+
+      // the lady with her parrot, her tree and her peacock, at the left
+      await ghost(arcadeFull, {
+        out: "cut-arcade-lady.webp",
+        left: 0,
+        top: 0,
+        width: 430,
+        height: 724,
+        edges: { left: 0.02, right: 0.3, top: 0.05, bottom: 0.14 },
+        seed: 31,
+      });
+      // the falconer on his horse, his tree and the pillar behind him
+      await ghost(arcadeFull, {
+        out: "cut-arcade-rider.webp",
+        left: 1700,
+        top: 0,
+        width: 472,
+        height: 724,
+        edges: { left: 0.3, right: 0.02, top: 0.05, bottom: 0.14 },
+        seed: 32,
+      });
+      // the lady on her balustrade, under the flowering tree
+      await ghost(gardenFull, {
+        out: "cut-garden-lady.webp",
+        left: 0,
+        top: 0,
+        width: 430,
+        height: 887,
+        edges: { left: 0.02, right: 0.3, top: 0.1, bottom: 0.16 },
+        seed: 33,
+      });
+      // the chhatri with its peacock, and the hills it stands over
+      await ghost(gardenFull, {
+        out: "cut-garden-pavilion.webp",
+        left: 1370,
+        top: 270,
+        width: 404,
+        height: 617,
+        edges: { left: 0.3, right: 0.02, top: 0.18, bottom: 0.14 },
+        seed: 34,
+      });
+
+      await Promise.all(
+        ["_arcade-full.webp", "_garden-full.webp"].map((f) =>
+          rm(path.join(OUT, f), { force: true }),
+        ),
+      );
+    },
+  },
+  {
     name: "the mural's windows",
     from: ["ourstorybg.png"],
     makes: ["wall.webp", "arches.png", "arch.png", "arch-view.webp", "arches.json"],
@@ -703,6 +969,24 @@ const TASKS = [
         trim: { left: 0, right: 1, top: 0, bottom: 1 },
       });
       console.log(`  wall.webp, arches.png, arch.png, arches.json  ${windows.boxes.length} openings`);
+    },
+  },
+  {
+    name: "the mobile mural's windows",
+    from: ["ourstory-mobile.png"],
+    makes: ["arches-mobile.png", "arches-mobile.json"],
+    async run() {
+      const windows = await mobileArchWindows({
+        file: "ourstory-mobile.png",
+        out: "arches-mobile.png",
+        // the middle of the sky each arch frames, as a fraction of the painting
+        seeds: [
+          [0.5, 0.06],
+          [0.5, 0.375],
+          [0.5, 0.69],
+        ],
+      });
+      console.log(`  arches-mobile.png, arches-mobile.json  ${windows.boxes.length} openings`);
     },
   },
   {

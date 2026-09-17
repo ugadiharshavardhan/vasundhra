@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BRANCHES } from "@/data/branches";
+import { canOptimize } from "@/lib/imageUrl";
 import { DirectionsLink } from "./DirectionsLink";
 
 const AUTO_PLAY_DELAY = 7000; // ms
@@ -134,7 +135,7 @@ export function Branches({
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover object-center"
               priority={idx === 0}
-              unoptimized={Boolean(item?.image && item.image.startsWith("http"))}
+              unoptimized={!canOptimize(item?.image)}
             />
           </div>
         ))}

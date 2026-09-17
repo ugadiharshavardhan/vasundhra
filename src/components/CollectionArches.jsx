@@ -129,7 +129,39 @@ export async function CollectionArches() {
       <Plate
         name="arcade"
         eager
-        className="inset-x-0 top-0 h-auto w-full translate-y-[calc(var(--folio-tear)*-1)] lg:inset-0 lg:h-full lg:object-cover lg:object-center lg:[-webkit-mask-image:linear-gradient(to_bottom,transparent_0,#000_9%,#000_80%,transparent)] lg:[mask-image:linear-gradient(to_bottom,transparent_0,#000_9%,#000_80%,transparent)]"
+        sizes="(min-width: 1024px) 100vw, 1px"
+        className="hidden lg:block lg:inset-0 lg:h-full lg:w-full lg:object-cover lg:object-center lg:[-webkit-mask-image:linear-gradient(to_bottom,transparent_0,#000_9%,#000_80%,transparent)] lg:[mask-image:linear-gradient(to_bottom,transparent_0,#000_9%,#000_80%,transparent)]"
+      />
+
+      {/* ── the phone's arcade ───────────────────────────────────────────
+          The panorama is three times as wide as it is tall and two thirds
+          of it is bare parchment, so laid across the head of a phone it
+          shrinks its two figures to thumbnails and lays a band of nothing
+          between them and the heading — a picture with a page under it,
+          which is the one thing the folio is not.
+
+          So below lg it is not laid down. The lady and the falconer are
+          set into the corners at the size they are painted to be read at,
+          hung past the edge of the screen so each reads as the painting
+          running on past the page, and the heading stands between them —
+          in the field they leave, exactly as it does at desktop width.
+          What was the panorama's empty middle is on a phone the section's
+          own content.
+
+          They are lifted by --folio-tear with the panorama they came from,
+          so the masthead's torn foot still has painting behind it rather
+          than bare paper. */}
+      <Plate
+        name="arcade-lady"
+        eager
+        sizes="(min-width: 1024px) 1px, (min-width: 420px) 11rem, 46vw"
+        className="left-[-2.2rem] top-0 h-auto w-[clamp(6.5rem,46vw,11rem)] translate-y-[calc(var(--folio-tear)*-1)] lg:hidden"
+      />
+      <Plate
+        name="arcade-rider"
+        eager
+        sizes="(min-width: 1024px) 1px, (min-width: 420px) 11.5rem, 48vw"
+        className="right-[-2.2rem] top-0 h-auto w-[clamp(7rem,48vw,11.5rem)] translate-y-[calc(var(--folio-tear)*-1)] lg:hidden"
       />
 
       <div className="relative mx-auto max-w-[86rem] px-4 sm:px-8 lg:px-10">

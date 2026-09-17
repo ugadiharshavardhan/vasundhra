@@ -110,7 +110,31 @@ export async function House() {
           words begin under its figures (see the padding below). */}
       <Plate
         name="garden"
-        className="inset-x-0 top-0 h-auto w-full opacity-90 lg:inset-0 lg:h-full lg:object-cover lg:object-center lg:opacity-100"
+        sizes="(min-width: 1024px) 100vw, 1px"
+        className="hidden lg:block lg:inset-0 lg:h-full lg:w-full lg:object-cover lg:object-center"
+      />
+
+      {/* ── the phone's garden ───────────────────────────────────────────
+          As in the arcade: the panorama is 2:1 and mostly empty garden, so
+          on a phone it is not laid across the head of the section but cut
+          into the two groups it is painted as, and those are set into
+          opposite corners of the section with the words between them.
+
+          Which corner each takes is the one it holds in the painting. The
+          lady stands the full height of the sheet at its left, so she takes
+          the head of the section; the chhatri sits low at its right over
+          the hills, so it takes the foot. The section is wrapped from
+          top-left to bottom-right, and the words and the film run down
+          between them. */}
+      <Plate
+        name="garden-lady"
+        sizes="(min-width: 1024px) 1px, (min-width: 420px) 9.5rem, 37vw"
+        className="left-[-1rem] top-0 h-auto w-[clamp(5.5rem,37vw,9.5rem)] opacity-[0.82] lg:hidden"
+      />
+      <Plate
+        name="garden-pavilion"
+        sizes="(min-width: 1024px) 1px, (min-width: 420px) 10.5rem, 42vw"
+        className="bottom-0 right-[-2rem] h-auto w-[clamp(6rem,42vw,10.5rem)] opacity-[0.82] lg:hidden"
       />
 
       {/* The manuscript page. The field the words and the arch stand in is
@@ -142,16 +166,21 @@ export async function House() {
           from 19%, the arch from 52% to about 79%, and the side note out at
           85% but kept in the upper third where that edge is still clear.
 
-          Below lg the words start under the plate's figures (the plate is
-          half the width tall there) rather than on them, capped so a tablet
-          does not spend a whole screen on the painting.
+          Below lg the words no longer wait for a panorama to finish above
+          them — there is none. The head of the section is the room the
+          lady's tree wants over the heading, and it is cut to her rather
+          than to the window: her height follows her own clamped width, so
+          the padding is clamped on the same curve and the eyebrow lands
+          just under her foliage at every width. Set to the window instead,
+          it drifted down into her figure on a tablet and took the first
+          half of "The house" with it.
 
           Below lg it is also read in the order a phone reader wants it: the
           heading, then the photograph, then the words that follow it. The
           column of words dissolves into this flex column there
           (display: contents), so the heading can be ordered first and the
           rest of the column last, either side of the arch. */}
-      <div className="relative mx-auto flex h-full flex-col px-4 pb-14 pt-[clamp(3.5rem,calc(50vw_+_0.5rem),19rem)] sm:px-8 sm:pb-16 lg:block lg:p-0">
+      <div className="relative mx-auto flex h-full flex-col px-4 pb-14 pt-[clamp(4rem,27vw,7rem)] sm:px-8 sm:pb-16 lg:block lg:p-0">
         {/* ── the column of words ──────────────────────────────────────── */}
         <div className="contents lg:absolute lg:left-[19%] lg:top-1/2 lg:block lg:w-[27%] lg:-translate-y-1/2">
           <div className="order-first lg:order-none">

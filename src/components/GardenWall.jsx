@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
+import { filmSrc } from "@/lib/filmSrc";
+
 import wall from "../../public/miniatures/folio/wall.webp";
-import archView from "../../public/miniatures/folio/arch-view.webp";
 import ARCHES from "../../public/miniatures/folio/arches.json";
+import ARCHES_MOBILE from "../../public/miniatures/folio/arches-mobile.json";
 
 /* The garden wall: three arches, a film playing in each.
    ══════════════════════════════════════════════════════════════════════
@@ -39,7 +41,15 @@ import ARCHES from "../../public/miniatures/folio/arches.json";
    The sound of this site is the music in the header, under the visitor's
    own control, and a film that brought its own would play over it.
 
-   They are also 45MB each, so they are handled the way the House's film is
+   What plays is never the master. The masters are 1080x1920 at 14.5Mbit/s
+   and 45MB each, and this is the second section on the page, so all three
+   began fetching while the masthead was still being read: 137MB, and three
+   1080x1920 decodes running side by side behind everything else. An arch is
+   little more than 400px wide. lib/filmSrc.js names the web cut instead —
+   720 wide on a desktop, 540 below md, silent, about 3MB — so the wall costs
+   a tenth of a megabyte for every one it used to.
+
+   On top of that they are handled the way the House's film is
    (components/StoryFilm.jsx): no src at all until the wall is nearly on
    screen, and paused again the moment it leaves or the tab is hidden. A
    visitor who never reaches this section never pays for it, and one who
@@ -74,9 +84,22 @@ const FILMS = [
 const BLACK = 8; // mean brightness, out of 255, at which a frame is the fade-out
 const TAIL = 0.72; // the part of a film in which a black frame means the end
 
-/* The three openings together, and one of them on its own. */
+/* The three openings together, from the desktop wall (a raster mask, read
+   out of that painting by the folio build — see archWindows in
+   scripts/build-folio-assets.mjs). */
 const WALL_MASK = "url(/miniatures/folio/arches.png)";
-const ARCH_MASK = "url(/miniatures/folio/arch.png)";
+
+/* Below md the wall is not that painting but a second one, drawn for a
+   phone: the same three arches stacked one under another instead of stood
+   side by side, so a narrow screen still shows each opening at a useful
+   size. This painting is one soft wash throughout — gold on cream, with
+   next to no colour or tone to tell the carved frame from the sky it
+   frames — so the build finds its openings by texture instead of colour
+   (see mobileArchWindows in scripts/build-folio-assets.mjs): the frame is
+   carved in relief and the trees are drawn in fine strokes, both with real
+   local contrast, while the sky each one frames is close to flat. */
+const MOBILE_WALL = { src: "/miniatures/ourstory-mobile.png", width: 793, height: 1983 };
+const MOBILE_WALL_MASK = "url(/miniatures/folio/arches-mobile.png)";
 
 export function GardenWall() {
   const videos = useRef([]);
@@ -130,17 +153,36 @@ export function GardenWall() {
       });
     }, 250);
 
+    /* The wall is the second section, so it is within the observer's reach
+       before a visitor has scrolled at all, and three films would begin
+       fetching while the masthead was still painting — competing for the
+       connection with the one image on the screen and the fonts the
+       headline is set in. Nothing above the fold depends on them, and a
+       film nobody has scrolled to yet can wait for the page to finish
+       arriving. After that this gate is open for good and the observer
+       alone decides. */
+    let mayFetch = document.readyState === "complete";
+
     const sync = () => {
       films.forEach((video) => {
         if (onScreen.has(video) && !document.hidden && !reduceMotion) {
-          // the file is not fetched until the wall is nearly in view
-          if (!video.getAttribute("src")) video.src = video.dataset.film;
+          if (!video.getAttribute("src")) {
+            if (!mayFetch) return;
+            // what is fetched is the web cut for this screen, not the master
+            video.src = filmSrc(video.dataset.film);
+          }
           video.play().catch(() => {});
         } else if (!video.paused) {
           video.pause();
         }
       });
     };
+
+    const open = () => {
+      mayFetch = true;
+      sync();
+    };
+    if (!mayFetch) window.addEventListener("load", open, { once: true });
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -159,6 +201,7 @@ export function GardenWall() {
       clearInterval(watch);
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("load", open);
       films.forEach((video) => video.pause());
     };
   }, []);
@@ -170,61 +213,60 @@ export function GardenWall() {
       className="relative overflow-x-clip py-12 sm:py-16 lg:py-14"
     >
       <div className="relative">
-        {/* The wall, at its own proportion and the width of the page: a wash
-            rather than a painting, and its colour drawn down with it, so the
-            films in it are the only strong colour on the screen.
-
-            It is shown whole, head and foot. A gradient used to dissolve
-            both into the parchment, which is how the folio joins one
-            painting to the next — but this painting finishes itself at both
-            ends, an ornamental band at its head and the floor the arcade
-            stands on at its foot, so all the fade had left to eat were the
-            two things that close the wall, and it hazed them white. The
-            cream it is drawn on is within a shade of the sheet it lies on,
-            which is what lets it sit there on its own edge. */}
+        {/* The wall. Below md it is the painting drawn for a phone, three
+            arches stacked one under another; from md it is the desktop
+            mural, the same three stood side by side over the lake. Either
+            way it is a wash rather than a painting, so the films set in it
+            are the only strong colour on the screen, and it is shown whole,
+            head and foot: both finish themselves, an ornamental band above
+            and the floor the arcade stands on below, so nothing here needs
+            fading into the parchment it sits on. */}
+        <Image
+          src={MOBILE_WALL.src}
+          alt=""
+          aria-hidden="true"
+          data-no-reveal
+          width={MOBILE_WALL.width}
+          height={MOBILE_WALL.height}
+          sizes="(min-width: 768px) 1px, 100vw"
+          className="h-auto w-full select-none md:hidden"
+        />
         <Image
           src={wall}
           alt=""
           aria-hidden="true"
           data-no-reveal
           sizes="100vw"
-          className="h-auto w-full select-none"
+          className="hidden h-auto w-full select-none md:block"
         />
 
-        {/* The films: over the painting and cut to its three openings from
-            md up, a column under it below that. Nothing here is clickable,
-            so the layer stays out of the way of the pointer. */}
+        {/* The films: cut together out of whichever wall is showing, by its
+            own mask, and positioned in the boxes read off that same mask —
+            so the shape a video is clipped to and the box it is placed in
+            can never drift apart. Nothing here is clickable, so the layer
+            stays out of the way of the pointer. */}
         <div
-          style={{ "--wall-mask": WALL_MASK }}
-          className="pointer-events-none mt-9 flex flex-col items-center gap-9 sm:mt-11 sm:gap-11 md:absolute md:inset-0 md:mt-0 md:block md:gap-0 md:[-webkit-mask-image:var(--wall-mask)] md:[-webkit-mask-size:100%_100%] md:[mask-image:var(--wall-mask)] md:[mask-size:100%_100%]"
+          style={{ "--wall-mask": WALL_MASK, "--mobile-wall-mask": MOBILE_WALL_MASK }}
+          className="pointer-events-none absolute inset-0 [-webkit-mask-image:var(--mobile-wall-mask)] [-webkit-mask-size:100%_100%] [mask-image:var(--mobile-wall-mask)] [mask-size:100%_100%] md:[-webkit-mask-image:var(--wall-mask)] md:[mask-image:var(--wall-mask)]"
         >
           {FILMS.map((film, i) => {
+            const mobileBox = ARCHES_MOBILE.boxes[i];
             const box = ARCHES.boxes[i];
             return (
               <div
                 key={film.src}
                 style={{
+                  "--ml": `${mobileBox.left}%`,
+                  "--mt": `${mobileBox.top}%`,
+                  "--mw": `${mobileBox.width}%`,
+                  "--mh": `${mobileBox.height}%`,
                   "--l": `${box.left}%`,
                   "--t": `${box.top}%`,
                   "--w": `${box.width}%`,
                   "--h": `${box.height}%`,
-                  "--arch-mask": ARCH_MASK,
-                  "--arch": `${ARCHES.one.width} / ${ARCHES.one.height}`,
                 }}
-                className="relative aspect-[var(--arch)] w-[84%] max-w-[23rem] [-webkit-mask-image:var(--arch-mask)] [-webkit-mask-size:100%_100%] [mask-image:var(--arch-mask)] [mask-size:100%_100%] md:absolute md:left-[var(--l)] md:top-[var(--t)] md:aspect-auto md:h-[var(--h)] md:w-[var(--w)] md:max-w-none md:[-webkit-mask-image:none] md:[mask-image:none]"
+                className="absolute left-[var(--ml)] top-[var(--mt)] h-[var(--mh)] w-[var(--mw)] md:left-[var(--l)] md:top-[var(--t)] md:h-[var(--h)] md:w-[var(--w)]"
               >
-                {/* Below md the wall is not behind the film, so the film
-                    carries the painting's own opening with it: the same
-                    landscape waits in it as waits in the wall. */}
-                <Image
-                  src={archView}
-                  alt=""
-                  aria-hidden="true"
-                  data-no-reveal
-                  sizes="(min-width: 768px) 1px, 84vw"
-                  className="absolute inset-0 h-full w-full select-none object-cover md:hidden"
-                />
-
                 <video
                   ref={(node) => {
                     videos.current[i] = node;

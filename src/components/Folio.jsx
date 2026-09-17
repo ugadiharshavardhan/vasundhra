@@ -1,15 +1,34 @@
 import Image from "next/image";
 
-/* The masthead plate is imported rather than named by path, which is what
-   makes re-drawing it show up. Its URL then carries a hash of the file and
-   its size comes from the file itself, so dropping a new drawing into
-   public/miniatures — which the dev server re-keys on its own, see
-   scripts/dev.mjs — changes the URL and every cache between here and the
-   screen misses on it instead of serving what it already had, and the new
-   drawing's proportions arrive with it. The other plates are named by path
-   because they have not changed since they were painted; this is the one
-   the house re-draws. */
+/* Every plate and ghost is imported rather than named by path. An import
+   carries a hash of the file in its URL, so it is served from /_next/static
+   as `public, max-age=31536000, immutable` — fetched once and then read out
+   of the browser's own cache for a year, through the optimiser as well,
+   which takes the longer of its own floor and the upstream age. Named by
+   path instead, the same file comes out of /public as `max-age=0`: every
+   visit re-asks for all of it, and the arcade plate alone is 376 KB.
+
+   The hash is also what makes re-drawing one show up. Dropping a new
+   painting into public/miniatures — which the dev server re-keys on its
+   own, see scripts/dev.mjs — changes the file, so the hash changes, so
+   every cache between here and the screen misses on it instead of serving
+   what it already had, and the new drawing's proportions arrive with it.
+   A long Cache-Control header on /public would have bought the same year
+   and broken exactly that. */
 import heroPlate from "../../public/miniatures/folio/hero.webp";
+import arcadePlate from "../../public/miniatures/folio/arcade.webp";
+import gardenPlate from "../../public/miniatures/folio/garden.webp";
+import lakePlate from "../../public/miniatures/folio/lake.webp";
+import cutArcadeLady from "../../public/miniatures/folio/cut-arcade-lady.webp";
+import cutArcadeRider from "../../public/miniatures/folio/cut-arcade-rider.webp";
+import cutGardenLady from "../../public/miniatures/folio/cut-garden-lady.webp";
+import cutGardenPavilion from "../../public/miniatures/folio/cut-garden-pavilion.webp";
+import ghostFort from "../../public/miniatures/folio/ghost-fort.webp";
+import ghostChhatri from "../../public/miniatures/folio/ghost-chhatri.webp";
+import ghostFlowersLeft from "../../public/miniatures/folio/ghost-flowers-left.webp";
+import ghostFlowersRight from "../../public/miniatures/folio/ghost-flowers-right.webp";
+import ghostBough from "../../public/miniatures/folio/ghost-bough.webp";
+import ghostLotuses from "../../public/miniatures/folio/ghost-lotuses.webp";
 
 /* The folio: the pieces the home page is painted with.
    ══════════════════════════════════════════════════════════════════════
@@ -47,18 +66,28 @@ export const TONE = {
 
 export const PLATES = {
   hero: heroPlate,
-  arcade: { src: "/miniatures/folio/arcade.webp", width: 2172, height: 724 },
-  garden: { src: "/miniatures/folio/garden.webp", width: 1774, height: 887 },
-  lake: { src: "/miniatures/folio/lake.webp", width: 1819, height: 818 },
+  arcade: arcadePlate,
+  garden: gardenPlate,
+  lake: lakePlate,
+
+  /* The cuttings: the groups the two panoramas are painted as, cut out of
+     them for a phone, where the panorama itself is all empty middle. See
+     "mobile cuttings" in scripts/build-folio-assets.mjs. Each is hung past
+     the edge of the screen it belongs to, so it reads as the painting
+     carrying on past the page rather than as a picture set on it. */
+  "arcade-lady": cutArcadeLady,
+  "arcade-rider": cutArcadeRider,
+  "garden-lady": cutGardenLady,
+  "garden-pavilion": cutGardenPavilion,
 };
 
 const GHOSTS = {
-  fort: { width: 720, height: 440 },
-  chhatri: { width: 259, height: 560 },
-  "flowers-left": { width: 560, height: 258 },
-  "flowers-right": { width: 560, height: 258 },
-  bough: { width: 379, height: 330 },
-  lotuses: { width: 260, height: 307 },
+  fort: ghostFort,
+  chhatri: ghostChhatri,
+  "flowers-left": ghostFlowersLeft,
+  "flowers-right": ghostFlowersRight,
+  bough: ghostBough,
+  lotuses: ghostLotuses,
 };
 
 /* The section's tone. `last` stops it at the section's foot, for the final
@@ -104,7 +133,7 @@ export function Ghost({ name, className = "", opacity, flip = false, sizes = "24
   const ghost = GHOSTS[name];
   return (
     <Image
-      src={`/miniatures/folio/ghost-${name}.webp`}
+      src={ghost.src}
       alt=""
       aria-hidden="true"
       data-no-reveal

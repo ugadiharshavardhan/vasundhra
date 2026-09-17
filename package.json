@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "prebuild": "node scripts/build-folio-assets.mjs",
+    "prebuild": "node scripts/build-folio-assets.mjs && node scripts/build-video-derivatives.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -17,7 +17,8 @@
     "seed:jewellery": "node --env-file=.env scripts/seed-jewellery.mjs",
     "seed:founders-news": "node --env-file=.env scripts/seed-founders-news.mjs",
     "seed:achievements": "node --env-file=.env scripts/seed-achievements.mjs",
-    "seed": "npm run seed:jewellery && npm run seed:founders-news && npm run seed:achievements"
+    "seed": "npm run seed:jewellery && npm run seed:founders-news && npm run seed:achievements",
+    "films": "node scripts/build-video-derivatives.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.115.0",

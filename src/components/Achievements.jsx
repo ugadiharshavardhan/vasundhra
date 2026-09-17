@@ -5,6 +5,7 @@ import Image from "next/image";
 import DepthCarousel from "./DepthCarousel";
 import { Ghost, Ground, Plate, TONE } from "./Folio";
 import { HeritageFrame } from "./HeritageFrame";
+import { canOptimize } from "@/lib/imageUrl";
 
 const DEFAULT_IMAGE = "/photos/web/full/VD_12.03.25_96696.webp";
 
@@ -256,7 +257,7 @@ export function Achievements({ achievements = [] }) {
                 fill
                 sizes="(min-width: 640px) 600px, 90vw"
                 className="object-cover"
-                unoptimized={Boolean(selectedAchievement.image?.startsWith("http"))}
+                unoptimized={!canOptimize(selectedAchievement.image)}
               />
               <div className="absolute bottom-3 left-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#fcfaf5]/95 backdrop-blur-sm border border-earth/40 text-earth font-display text-xs tracking-[0.2em] uppercase font-medium shadow-sm">
