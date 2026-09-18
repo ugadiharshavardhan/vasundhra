@@ -1,6 +1,5 @@
 import { Hero } from "@/components/Hero";
-import { GardenWall } from "@/components/GardenWall";
-import { CollectionArches } from "@/components/CollectionArches";
+import { ArchBands } from "@/components/ArchBands";
 import { ExperienceIntro } from "@/components/ExperienceIntro";
 import { House } from "@/components/House";
 import { ValuePillars } from "@/components/ValuePillars";
@@ -25,11 +24,8 @@ export default async function Home() {
       {/* The masthead: the house drawn, with the words beside it */}
       <Hero />
 
-      {/* 1. The garden wall — three arches with a film playing in each */}
-      <GardenWall />
-
-      {/* 2. Our Collections — the arcade of four featured shelves */}
-      <CollectionArches />
+      {/* 1-2. Our Collections: three arched bands, alternating sides */}
+      <ArchBands />
 
       {/* 3. Heritage Indic Craftsmanship Pillars */}
       <ValuePillars />
