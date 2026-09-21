@@ -1,42 +1,78 @@
-import { Branches } from "./Branches";
+import { DirectionsLink } from "./DirectionsLink";
 import { Ghost, GoldRule, Ground, TONE } from "./Folio";
 import { getBranches } from "@/lib/branches";
 
 /* The salons on the home page, backed by Supabase with static fallback.
 
    The last chapter of the folio: a deeper champagne that runs on down into
-   the footer, a faint fort and a bough of the lake's blossom behind the
-   address, and a small gold rule at its foot. The photograph of the store
-   stays the thing to look at. */
+   the footer, a bough of the lake's blossom behind the addresses, and a
+   small gold rule at its foot. No photographs here, only the details of
+   each salon, side by side (the photographs live on /experience). */
 export async function Stores() {
   const branches = await getBranches();
+
   return (
-    <Branches
+    <section
       id="our-store"
-      heading="Our Store"
-      intro={null}
-      branches={branches}
-      showMiniatures={false}
-      hideBooking={true}
-      backdrop={
-        <>
-          <Ground tone={TONE.store} last />
-          <Ghost
-            name="bough"
-            opacity={0.24}
-            flip
-            className="-top-10 left-0 w-[10rem] sm:w-[13rem] lg:w-[15rem]"
-            sizes="15rem"
-          />
-          <Ghost
-            name="fort"
-            opacity={0.17}
-            className="bottom-0 left-[6%] hidden w-[24rem] lg:block xl:w-[28rem]"
-            sizes="28rem"
-          />
-          <GoldRule className="folio-art bottom-6 left-1/4 hidden h-2 w-40 -translate-x-1/2 opacity-70 lg:block" />
-        </>
-      }
-    />
+      aria-labelledby="our-store-heading"
+      className="relative overflow-x-clip"
+    >
+      <Ground tone={TONE.store} last />
+      <Ghost
+        name="bough"
+        opacity={0.24}
+        flip
+        className="-top-10 left-0 w-[10rem] sm:w-[13rem] lg:w-[15rem]"
+        sizes="15rem"
+      />
+
+      <div className="relative mx-auto max-w-[84rem] px-5 py-14 sm:px-10 sm:py-16 lg:px-14 lg:py-20 xl:px-20">
+        <h2
+          id="our-store-heading"
+          className="text-center text-2xl leading-tight tracking-[0.02em] text-earth sm:text-3xl lg:text-[1.95rem]"
+        >
+          Our Stores
+        </h2>
+
+        <ul className="mx-auto mt-9 grid max-w-[72rem] gap-x-10 gap-y-10 sm:mt-11 md:grid-cols-3">
+          {branches.map((branch) => {
+            const hours = Array.isArray(branch.hours)
+              ? branch.hours
+              : typeof branch.hours === "string"
+              ? branch.hours.split("\n")
+              : [];
+            const address =
+              typeof branch.address === "string" && branch.address
+                ? branch.address
+                : branch.lines.join(", ");
+            return (
+              <li key={branch.id} className="flex flex-col items-center text-center">
+                <p className="stamp text-soft">{branch.city}</p>
+                <address className="mt-4 max-w-[26ch] text-[0.9rem] not-italic leading-[1.6] text-soft sm:text-[0.95rem]">
+                  {address}
+                </address>
+                {hours.length > 0 && (
+                  <div className="mt-3 space-y-0.5 text-[0.9rem] leading-[1.55] text-soft sm:text-[0.95rem]">
+                    {hours.map((line, i) => (
+                      <p key={i} className="m-0">
+                        {line}
+                      </p>
+                    ))}
+                  </div>
+                )}
+                <DirectionsLink
+                  branch={branch}
+                  className="mt-5 inline-block cursor-pointer border-b border-earth pb-0.5 text-xs font-medium uppercase tracking-[0.18em] text-earth transition-colors hover:border-bark hover:text-bark sm:text-[0.82rem]"
+                >
+                  DIRECTIONS
+                </DirectionsLink>
+              </li>
+            );
+          })}
+        </ul>
+
+        <GoldRule className="folio-art bottom-6 left-1/2 hidden h-2 w-40 -translate-x-1/2 opacity-70 lg:block" />
+      </div>
+    </section>
   );
 }

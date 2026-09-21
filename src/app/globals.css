@@ -909,6 +909,17 @@
     mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 88%, transparent 100%);
   }
 
+  /* The masthead's miniature: the entrance photograph turned to a faded
+     sepia print. Multiplied so the whites become the sheet's own tone, and
+     masked to an oval so it dissolves into the paper on every side. */
+  .hero-miniature {
+    opacity: 0.4;
+    mix-blend-mode: multiply;
+    filter: sepia(0.55) saturate(0.7) contrast(1.05);
+    -webkit-mask-image: radial-gradient(ellipse 78% 70% at 50% 56%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 78% 70% at 50% 56%, #000 35%, transparent 100%);
+  }
+
   .folio-grain {
     position: absolute;
     inset: 0;

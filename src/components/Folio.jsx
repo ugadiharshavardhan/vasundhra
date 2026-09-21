@@ -58,6 +58,8 @@ export const TONE = {
   heritage: "#f6e9d2",
   // steps down from the House toward the milestones' sandstone
   experience: "#ebd9ba",
+  // lighter than the exhibitions' champagne so the family reads as a page of its own
+  family: "#f1e3c9",
   milestones: "#e4cda8",
   exhibitions: "#f0dfc5",
   // the store deepens into the footer, which begins on its last tone

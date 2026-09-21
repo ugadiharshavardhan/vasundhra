@@ -1,45 +1,22 @@
+import Image from "next/image";
 import Link from "next/link";
 
-import { Plate } from "./Folio";
+/* Static import, like the folio plates: the URL carries a hash of the file,
+   so a re-shot photograph is never served from a stale cache. */
+import storefront from "../../public/miniatures/storefront.webp";
 
-/* The masthead: the house drawn across the whole screen, the words on its
-   left margin.
+/* The masthead: the words on the left, and behind them the Hyderabad
+   entrance as a faded miniature.
    ══════════════════════════════════════════════════════════════════════
 
-   A film ran here once, full-bleed, with white type over it. It was the one
-   thing on the home page that was neither paper nor paint, so the page
-   opened on a window and only became a folio at the second screen.
+   The photograph (public/miniatures/storefront.webp) is not a picture on the
+   page, it is a watermark in the sheet: see .hero-miniature in globals.css
+   for how it is sunk, and the foot wash below for how the masthead ends in
+   paper so the arcade comes up under it with no seam.
 
-   What stands here now is the house's own drawing — the Hyderabad flagship
-   in pencil, an avenue of trees either side, the name cut into the lintel —
-   and it is the ground of the section rather than a plate set into it: it
-   covers the masthead corner to corner, and the words are set down its left
-   margin, level with the porch.
-
-   That is why the drawing is held a little right of centre: the crop gives
-   the left margin over to the avenue and the garden wall, which is quiet
-   enough to read across, and keeps the porch and the lintel clear of the
-   type on every width.
-
-   It is a folio plate, so the cream it was drawn on is keyed out and the
-   sheet this page is painted on shows through the whole of it. Laid
-   full-bleed, its baked deckle is cropped away at the sides; folio-soft-ends
-   feathers what the crop leaves at top and foot, so the drawing still comes
-   out of the paper and goes back into it rather than ending on a ruled line,
-   and the arcade painting below comes up under it with no seam.
-
-   Because the plate is derived, replacing the drawing in
-   public/miniatures/vasundhara-hero.png is only half the change — the build
-   has to re-key it. That is no longer something to remember: `npm run dev`
-   holds a watcher open on public/miniatures (scripts/dev.mjs), so a new
-   drawing is re-keyed and on the page within the second, and `npm run build`
-   re-keys anything stale before it compiles.
-
-   The headline is the site's Baskerville rather than its Futura — the one
-   place that rule is broken, and the drawing asks for it: against pencil at
-   this size a serif is the difference between a masthead and a slide.
-   Everything else is the house's own vocabulary: the small label, the earth
-   ink, the bordered call to action used at the foot of every other section.
+   The headline is Futura Medium like every title on the site. Everything else is the house's own vocabulary:
+   the small label, the earth ink, the bordered call to action used at the
+   foot of every other section.
 
    Nothing here is a stacking context, so the folio's own layers run through
    the section: two screens, one sheet. */
@@ -51,23 +28,25 @@ export function Hero() {
       aria-label="Vasundhara"
       className="relative -mt-[var(--header-h)] flex min-h-svh flex-col justify-end overflow-hidden pt-[var(--header-h)] sm:justify-center"
     >
-      {/* The drawing, corner to corner. Kept off centre both ways: a little
-          high, so a wide window crops the empty sky before it crops the
-          forecourt; and a little right, so a tall window crops the left
-          avenue rather than the porch, leaving the margin the words stand
-          on. */}
-      <Plate
-        name="hero"
-        eager
+      {/* The Hyderabad entrance, sunk into the sheet as a miniature: sepia,
+          multiplied onto the parchment so its whites take the paper's tone,
+          held at a whisper, and feathered to nothing on every side so it has
+          no edge. Behind everything; the headline reads on bare paper. */}
+      <Image
+        src={storefront}
+        alt=""
+        aria-hidden="true"
+        data-no-reveal
+        priority
         sizes="100vw"
-        className="folio-soft-ends inset-0 h-full w-full object-cover object-[50%_42%] lg:object-[58%_42%]"
+        className="folio-art hero-miniature inset-x-0 top-[calc(var(--header-h)+1rem)] h-[74%] w-full select-none object-contain object-center"
       />
 
       {/* The foot of the sheet: the masthead has to end in paper for the
           arcade below to come up under it with no seam. Nothing runs behind
-          the words themselves — the drawing shows through plainly, and the
-          ink alone (earth carried toward the document's own black) is what
-          keeps the headline legible over it. */}
+          the words themselves — the miniature is faint enough that the ink
+          alone (earth carried toward the document's own black) keeps the
+          headline legible over it. */}
       <div
         aria-hidden="true"
         data-no-reveal
@@ -92,7 +71,7 @@ export function Hero() {
               carried a little way towards the document's own black, so it is
               the same hue at full strength rather than a second brown. */}
           <h1
-            className="font-description mt-5 text-[clamp(1.65rem,4.4vw,3.9rem)] font-normal leading-[1.08] tracking-[-0.01em] sm:mt-6 sm:leading-[1.06]"
+            className="font-title mt-5 text-[clamp(1.65rem,4.4vw,3.4rem)] font-medium leading-[1.12] tracking-[-0.015em] sm:mt-6 sm:leading-[1.06]"
             style={{ color: "color-mix(in srgb, var(--color-earth) 84%, var(--color-ink))" }}
           >
             Made to be reset, not replaced
