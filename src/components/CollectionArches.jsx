@@ -273,7 +273,7 @@ export async function CollectionArches() {
         <div className="mt-8 text-center sm:mt-9 lg:mt-4">
           <Link
             href="/jewellery"
-            className="script group inline-flex items-center gap-2 border border-earth/55 bg-[#f3e5ce]/70 px-4.5 py-2 text-xs sm:px-7 sm:py-3 sm:text-sm text-earth transition-colors duration-300 hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-earth"
+            className="script group inline-flex items-center gap-2 border border-earth/55 bg-paper/70 px-4.5 py-2 text-xs sm:px-7 sm:py-3 sm:text-sm text-earth transition-colors duration-300 hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-earth"
           >
             View more
             <svg

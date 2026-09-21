@@ -105,7 +105,7 @@
      the same paper lifted or tinted a little, for a sheet that must read
      as sitting on top of it; neither is a new hue. */
   /* Background color set to #f1e8d7 from attached color swatch */
-  --color-paper: #f1e8d7; /* the ground of every section on every page */
+  --color-paper: #eddcc1; /* the ground of every section on every page: the champagne of the exhibitions and the stores */
   --color-leaf: #f9f5ec; /* the raised sheet */
   --color-tan: #e8decb; /* a tinted panel, and the ground behind an image */
 
@@ -909,15 +909,54 @@
     mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 88%, transparent 100%);
   }
 
-  /* The masthead's miniature: the entrance photograph turned to a faded
-     sepia print. Multiplied so the whites become the sheet's own tone, and
-     masked to an oval so it dissolves into the paper on every side. */
+  /* The masthead's miniature: the entrance photograph, held faint and
+     multiplied so its whites become the sheet's own tone. Nothing is laid
+     over it and no edge is faded. */
   .hero-miniature {
-    opacity: 0.4;
+    opacity: 0.5;
     mix-blend-mode: multiply;
-    filter: sepia(0.55) saturate(0.7) contrast(1.05);
-    -webkit-mask-image: radial-gradient(ellipse 78% 70% at 50% 56%, #000 35%, transparent 100%);
-    mask-image: radial-gradient(ellipse 78% 70% at 50% 56%, #000 35%, transparent 100%);
+  }
+
+
+  /* The masthead photograph.
+     The top is always feathered a little, so the photograph comes out
+     from under the header with no ruled line. On a phone, where it scrolls
+     with the page and the words stand under it, its foot dissolves into
+     the parchment too. From lg it is fixed to the screen and the section
+     draws its own foot over it (see Hero.jsx), so only the top is masked:
+     nothing lies behind the words. */
+  .hero-photo {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 38%, rgba(0, 0, 0, 0.35) 72%, transparent 96%);
+    mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 38%, rgba(0, 0, 0, 0.35) 72%, transparent 96%);
+  }
+
+  @media (min-width: 1024px) {
+    .hero-photo {
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%);
+      mask-image: linear-gradient(to bottom, transparent, #000 7%);
+    }
+  }
+
+  /* One of the home page's paintings, laid in a margin. Three things make
+     it part of the sheet rather than a picture set on it:
+     - multiplied, so its pale wash takes the parchment's tone;
+     - warmed and drained a little toward the parchment's own sepia, so its
+       greens and blues do not stand out from a page that has none;
+     - dissolved out from the middle on every side (an ellipse fitted to
+       its own box), so no edge of it is ever seen, only the painting
+       thinning into the paper. */
+  .folio-motif {
+    opacity: var(--motif, 0.55);
+    mix-blend-mode: multiply;
+    filter: sepia(0.35) saturate(0.75);
+    -webkit-mask-image: radial-gradient(closest-side, #000 50%, rgba(0, 0, 0, 0.5) 75%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 50%, rgba(0, 0, 0, 0.5) 75%, transparent 100%);
+  }
+
+  /* A painting drained to a pale grey drawing, for a margin that wants a
+     botanical engraving rather than colour. */
+  .folio-motif-sketch {
+    filter: grayscale(1) contrast(0.9) brightness(1.04);
   }
 
   .folio-grain {

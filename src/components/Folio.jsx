@@ -29,6 +29,20 @@ import ghostFlowersLeft from "../../public/miniatures/folio/ghost-flowers-left.w
 import ghostFlowersRight from "../../public/miniatures/folio/ghost-flowers-right.webp";
 import ghostBough from "../../public/miniatures/folio/ghost-bough.webp";
 import ghostLotuses from "../../public/miniatures/folio/ghost-lotuses.webp";
+/* The eleven paintings the home page is decorated with. Each already has
+   its paper taken out (alpha), so they are used as they were given: no
+   keying, no crops, no build step. */
+import artLotusLedge from "../../public/miniatures/art/lotus-ledge.webp";
+import artLadyTree from "../../public/miniatures/art/lady-tree.webp";
+import artRider from "../../public/miniatures/art/rider.webp";
+import artLadyParrot from "../../public/miniatures/art/lady-parrot.webp";
+import artPeacockChhatri from "../../public/miniatures/art/peacock-chhatri.webp";
+import artGardenFrame from "../../public/miniatures/art/garden-frame.webp";
+import artBoughDome from "../../public/miniatures/art/bough-dome.webp";
+import artPavilionTower from "../../public/miniatures/art/pavilion-tower.webp";
+import artLakeFlowers from "../../public/miniatures/art/lake-flowers.webp";
+import artLakeCity from "../../public/miniatures/art/lake-city.webp";
+import artFortDeer from "../../public/miniatures/art/fort-deer.webp";
 
 /* The folio: the pieces the home page is painted with.
    ══════════════════════════════════════════════════════════════════════
@@ -49,21 +63,22 @@ import ghostLotuses from "../../public/miniatures/folio/ghost-lotuses.webp";
    Nothing here moves or should be revealed on scroll, so every layer opts
    out of ScrollReveal with data-no-reveal. */
 
-/* Each section's tone, top to bottom. None is used flat: each one washes
-   into the next across the join, under the paintings and the grain. */
+/* Each section's tone, top to bottom. One champagne for the whole site (the
+   exhibitions' and the stores'), so nothing changes tone between sections;
+   only the store deepens at its foot into the footer. Each still washes into
+   the next across the join, under the paintings and the grain. */
+export const SITE_TONE = "#eddcc1";
+
 export const TONE = {
-  collections: "#f3e5ce",
-  // a shade of sand between the arcade's champagne and the House's ivory
-  pillars: "#efdfc3",
-  heritage: "#f6e9d2",
-  // steps down from the House toward the milestones' sandstone
-  experience: "#ebd9ba",
-  // lighter than the exhibitions' champagne so the family reads as a page of its own
-  family: "#f1e3c9",
-  milestones: "#e4cda8",
-  exhibitions: "#f0dfc5",
+  collections: SITE_TONE,
+  pillars: SITE_TONE,
+  heritage: SITE_TONE,
+  experience: SITE_TONE,
+  family: SITE_TONE,
+  milestones: SITE_TONE,
+  exhibitions: SITE_TONE,
   // the store deepens into the footer, which begins on its last tone
-  store: "linear-gradient(to bottom, #ecdbbd 55%, #e6d4b5)",
+  store: `linear-gradient(to bottom, ${SITE_TONE} 55%, #e6d4b5)`,
 };
 
 export const PLATES = {
@@ -90,6 +105,21 @@ const GHOSTS = {
   "flowers-right": ghostFlowersRight,
   bough: ghostBough,
   lotuses: ghostLotuses,
+};
+
+/* The paintings, by name. These are the only artwork on the home page. */
+const MOTIFS = {
+  "lotus-ledge": artLotusLedge,
+  "lady-tree": artLadyTree,
+  rider: artRider,
+  "lady-parrot": artLadyParrot,
+  "peacock-chhatri": artPeacockChhatri,
+  "garden-frame": artGardenFrame,
+  "bough-dome": artBoughDome,
+  "pavilion-tower": artPavilionTower,
+  "lake-flowers": artLakeFlowers,
+  "lake-city": artLakeCity,
+  "fort-deer": artFortDeer,
 };
 
 /* The section's tone. `last` stops it at the section's foot, for the final
@@ -144,6 +174,29 @@ export function Ghost({ name, className = "", opacity, flip = false, sizes = "24
       sizes={sizes}
       className={`folio-art folio-ghost h-auto select-none ${flip ? "-scale-x-100" : ""} ${className}`}
       style={opacity == null ? undefined : { "--ghost": opacity }}
+    />
+  );
+}
+
+/* One of the paintings, set in a margin of a section. Multiplied onto the
+   sheet so its pale edges take the parchment's tone rather than sitting on
+   it as a lighter patch, and held at `opacity` so it stays behind the
+   words. Position and size it with `className`; `flip` mirrors it for the
+   other side of the page; `sketch` drains it to a pale grey drawing, the
+   way a botanical engraving sits in the margin of a printed page. */
+export function Motif({ name, className = "", opacity = 0.55, flip = false, sketch = false, sizes = "18rem" }) {
+  const { src, width, height } = MOTIFS[name];
+  return (
+    <Image
+      src={src}
+      alt=""
+      aria-hidden="true"
+      data-no-reveal
+      width={width}
+      height={height}
+      sizes={sizes}
+      className={`folio-art folio-motif h-auto select-none ${sketch ? "folio-motif-sketch" : ""} ${flip ? "-scale-x-100" : ""} ${className}`}
+      style={{ "--motif": opacity }}
     />
   );
 }

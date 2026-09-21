@@ -82,7 +82,7 @@ export default async function OurStoryPage() {
     /* The header is transparent at the top of this page, so the page is
        drawn up underneath it: the parchment runs to the top of the screen
        and the hero takes the header's height back as padding. */
-    <main className="folio -mt-[var(--header-h)] bg-[#f3e5ce] text-soft">
+    <main className="folio -mt-[var(--header-h)] bg-paper text-soft">
       {/* ══════════════════════════════════════════════════════════════════
           THE HERO
           ══════════════════════════════════════════════════════════════════ */}

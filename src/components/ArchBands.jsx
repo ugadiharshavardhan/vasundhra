@@ -6,8 +6,8 @@ import { Ghost, GoldRule, Ground, Plate } from "./Folio";
 
 const ARCH_CLIP = "vdr-band-arch";
 
-// The footer's own parchment, so the bands and the foot of the page are one paper.
-const TONE = "#e6d4b5";
+// The site's one champagne, the same as every other section.
+const TONE = "#eddcc1";
 
 const BANDS = [
   {

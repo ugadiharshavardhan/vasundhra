@@ -1,5 +1,5 @@
 import { Hero } from "@/components/Hero";
-import { ArchBands } from "@/components/ArchBands";
+import { JewelsInMotion } from "@/components/JewelsInMotion";
 import { ExperienceIntro } from "@/components/ExperienceIntro";
 import { FamilyLegacy } from "@/components/FamilyLegacy";
 import { NewsIntro } from "@/components/NewsIntro";
@@ -14,12 +14,12 @@ export default async function Home() {
     // One sheet under every section: the grounds, plates and grain are laid
     // in it by each section (see components/Folio.jsx). Its own colour is
     // the first section's tone, so the first wash has nothing to show.
-    <main className="folio bg-[#f3e5ce]">
+    <main className="folio bg-paper">
       {/* The masthead: the house drawn, with the words beside it */}
       <Hero />
 
-      {/* 1-2. Our Collections: three arched bands, alternating sides */}
-      <ArchBands />
+      {/* Three films that play on hover (in view, on a phone) */}
+      <JewelsInMotion />
 
       {/* 5. The Experience — the way in to visiting and commissioning */}
       {/* Hidden for now (kept in code, not removed) — client requested this

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { Ghost, GoldRule, Ground, TONE } from "./Folio";
+import { GoldRule, Ground, Motif, TONE } from "./Folio";
 import { canOptimize } from "@/lib/imageUrl";
 
 const DEFAULT_IMAGE = "/photos/web/full/VD_12.03.25_96696.webp";
@@ -60,15 +60,17 @@ export function NewsIntro({ news = [] }) {
           flowers still falling into it from above, and a lotus low on the
           other side so the section closes on the painting too. */}
       <Ground tone={TONE.exhibitions} />
-      <Ghost
-        name="flowers-left"
-        opacity={0.22}
-        className="-left-8 top-6 w-[14rem] sm:w-[18rem] lg:w-[22rem]"
+      <Motif
+        name="lady-tree"
+        opacity={0.5}
+        sizes="13rem"
+        className="left-0 top-[12%] hidden w-[9rem] lg:block xl:w-[12rem]"
       />
-      <Ghost
-        name="lotuses"
-        opacity={0.2}
-        className="-right-6 bottom-4 hidden w-[14rem] md:block lg:w-[17rem]"
+      <Motif
+        name="pavilion-tower"
+        opacity={0.5}
+        sizes="10rem"
+        className="bottom-0 right-0 hidden w-[7rem] lg:block xl:w-[9.5rem]"
       />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -96,7 +98,7 @@ export function NewsIntro({ news = [] }) {
                 {/* News Image */}
                 <Link
                   href={articleHref}
-                  className="relative aspect-[16/10] w-full overflow-hidden bg-tan mb-4 sm:mb-5 ring-1 ring-gold/45 ring-offset-4 ring-offset-[#f0dfc5] block focus:outline-none focus:ring-1 focus:ring-earth/50"
+                  className="relative aspect-[16/10] w-full overflow-hidden bg-tan mb-4 sm:mb-5 ring-1 ring-gold/45 ring-offset-4 ring-offset-paper block focus:outline-none focus:ring-1 focus:ring-earth/50"
                   aria-label={item.title}
                 >
                   <Image

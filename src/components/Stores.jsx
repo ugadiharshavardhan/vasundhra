@@ -1,12 +1,11 @@
 import { DirectionsLink } from "./DirectionsLink";
-import { Ghost, GoldRule, Ground, TONE } from "./Folio";
+import { GoldRule, Ground, Motif, TONE } from "./Folio";
 import { getBranches } from "@/lib/branches";
 
 /* The salons on the home page, backed by Supabase with static fallback.
 
    The last chapter of the folio: a deeper champagne that runs on down into
-   the footer, a bough of the lake's blossom behind the addresses, and a
-   small gold rule at its foot. No photographs here, only the details of
+   the footer, a painting at each margin, and a small gold rule at its foot. No photographs here, only the details of
    each salon, side by side (the photographs live on /experience). */
 export async function Stores() {
   const branches = await getBranches();
@@ -18,18 +17,33 @@ export async function Stores() {
       className="relative overflow-x-clip"
     >
       <Ground tone={TONE.store} last />
-      <Ghost
-        name="bough"
-        opacity={0.24}
+      {/* A spray of lotus down the left side, drained to a pale grey
+          drawing, rising from the foot of the section. */}
+      <Motif
+        name="lotus-ledge"
+        sketch
+        opacity={0.5}
+        sizes="22rem"
+        className="bottom-0 left-0 hidden w-[15rem] md:block xl:w-[21rem]"
+      />
+      <Motif
+        name="lake-city"
+        opacity={0.45}
+        sizes="20rem"
+        className="-bottom-2 right-0 hidden w-[13rem] md:block xl:w-[17rem]"
+      />
+      <Motif
+        name="bough-dome"
         flip
-        className="-top-10 left-0 w-[10rem] sm:w-[13rem] lg:w-[15rem]"
-        sizes="15rem"
+        opacity={0.45}
+        sizes="12rem"
+        className="-top-4 right-0 hidden w-[8rem] lg:block xl:w-[11rem]"
       />
 
       <div className="relative mx-auto max-w-[84rem] px-5 py-14 sm:px-10 sm:py-16 lg:px-14 lg:py-20 xl:px-20">
         <h2
           id="our-store-heading"
-          className="text-center text-2xl leading-tight tracking-[0.02em] text-earth sm:text-3xl lg:text-[1.95rem]"
+          className="text-center text-3xl leading-tight tracking-[0.02em] text-earth sm:text-4xl lg:text-[2.6rem]"
         >
           Our Stores
         </h2>
@@ -47,8 +61,10 @@ export async function Stores() {
                 : branch.lines.join(", ");
             return (
               <li key={branch.id} className="flex flex-col items-center text-center">
-                <p className="stamp text-soft">{branch.city}</p>
-                <address className="mt-4 max-w-[26ch] text-[0.9rem] not-italic leading-[1.6] text-soft sm:text-[0.95rem]">
+                <h3 className="font-title text-[1.5rem] font-medium uppercase leading-tight tracking-[0.14em] text-earth sm:text-[1.75rem]">
+                  {branch.city}
+                </h3>
+                <address className="mt-5 max-w-[26ch] text-[0.9rem] not-italic leading-[1.6] text-soft sm:text-[0.95rem]">
                   {address}
                 </address>
                 {hours.length > 0 && (

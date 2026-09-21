@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { Ghost, Ground, TONE } from "./Folio";
+import { Ground, Motif, TONE } from "./Folio";
 import { getFounders } from "@/lib/founders";
 import { canOptimize } from "@/lib/imageUrl";
 import { getSiteSettings } from "@/lib/siteSettings";
@@ -34,23 +34,30 @@ export async function FamilyLegacy() {
       className="relative overflow-x-clip"
     >
       <Ground tone={TONE.family} />
-      <Ghost
-        name="chhatri"
-        opacity={0.2}
-        className="-top-6 right-0 hidden w-[20rem] md:block xl:w-[26rem]"
-        sizes="26rem"
-      />
-      <Ghost
-        name="flowers-left"
-        opacity={0.24}
-        className="-bottom-10 -left-8 w-[9rem] sm:w-[13rem] lg:w-[16rem]"
+      <Motif
+        name="bough-dome"
+        opacity={0.5}
         sizes="16rem"
+        className="-top-6 left-0 hidden w-[11rem] md:block xl:w-[14rem]"
       />
-      <Ghost
-        name="flowers-right"
-        opacity={0.22}
-        className="-bottom-10 -right-6 w-[9rem] sm:w-[13rem] lg:w-[15rem]"
-        sizes="15rem"
+      <Motif
+        name="fort-deer"
+        opacity={0.55}
+        sizes="30rem"
+        className="-bottom-2 left-0 hidden w-[20rem] md:block xl:w-[27rem]"
+      />
+      <Motif
+        name="rider"
+        opacity={0.5}
+        sizes="13rem"
+        className="right-0 top-[8%] hidden w-[10rem] lg:block xl:w-[13rem]"
+      />
+      <Motif
+        name="lotus-ledge"
+        flip
+        opacity={0.5}
+        sizes="9rem"
+        className="-bottom-2 right-0 w-[6rem] sm:w-[7.5rem] lg:w-[9rem]"
       />
 
       <div className="relative mx-auto max-w-[84rem] px-5 py-14 sm:px-10 sm:py-20 lg:px-14 lg:py-24 xl:px-20">
@@ -60,7 +67,7 @@ export async function FamilyLegacy() {
             <p className="stamp text-soft">A family legacy</p>
             <h2
               id="family-heading"
-              className="font-description mt-4 text-[clamp(1.9rem,1.3rem+2.4vw,3.2rem)] font-normal leading-[1.1] tracking-[-0.005em] text-earth"
+              className="font-title mt-4 text-[clamp(1.9rem,1.3rem+2.4vw,3.2rem)] font-medium leading-[1.12] tracking-[-0.015em] text-earth"
             >
               Bound by
               <br />
@@ -76,13 +83,13 @@ export async function FamilyLegacy() {
               <Corner className="-right-[3px] -top-[3px]" />
               <Corner className="-bottom-[3px] -left-[3px]" />
               <Corner className="-bottom-[3px] -right-[3px]" />
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-tan sm:aspect-[2/1]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-tan">
                 <Image
                   src={photo}
                   alt={photoAlt}
                   fill
                   sizes="(min-width: 1280px) 46rem, (min-width: 1024px) 56vw, 100vw"
-                  className="object-cover object-[50%_30%]"
+                  className="object-cover object-[50%_0%]"
                   unoptimized={!canOptimize(photo)}
                 />
               </div>
@@ -117,9 +124,9 @@ export async function FamilyLegacy() {
                     className="pointer-events-none absolute inset-[3px] border border-gold/20"
                   />
                   <Mark />
-                  <p className="font-description mt-3.5 text-[1.02rem] leading-snug text-earth">
+                  <h4 className="font-title mt-3.5 text-[1rem] font-medium leading-snug tracking-normal text-earth">
                     {person.name}
-                  </p>
+                  </h4>
                   {person.role && (
                     <p className="stamp mt-2.5 max-w-[26ch] !text-[0.56rem] !leading-[1.5] text-faint">
                       {person.role}

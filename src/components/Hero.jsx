@@ -3,76 +3,58 @@ import Link from "next/link";
 
 /* Static import, like the folio plates: the URL carries a hash of the file,
    so a re-shot photograph is never served from a stale cache. */
-import storefront from "../../public/miniatures/storefront.webp";
+import heroBg from "../../public/miniatures/hero_bg.png";
 
-/* The masthead: the words on the left, and behind them the Hyderabad
-   entrance as a faded miniature.
+/* The masthead: the entrance photograph filling the screen under the
+   header, held still while the page scrolls over it, and the words on it
+   in a single line at the lower left.
    ══════════════════════════════════════════════════════════════════════
 
-   The photograph (public/miniatures/storefront.webp) is not a picture on the
-   page, it is a watermark in the sheet: see .hero-miniature in globals.css
-   for how it is sunk, and the foot wash below for how the masthead ends in
-   paper so the arcade comes up under it with no seam.
+   The photograph (public/miniatures/hero_bg.png) is shown as it was taken:
+   no tint, no grade, and nothing laid behind the words. From lg it is
+   position: fixed, sized to the screen below the header with object-cover
+   and its top kept, so the name over the door is never under the
+   navigation. The section's clip-path: inset(0) is what keeps a fixed
+   picture inside the masthead: without it, it would show through every
+   section below. Nothing above the section may take a transform or a
+   filter, or the picture stops being fixed to the screen.
 
-   The headline is Futura Medium like every title on the site. Everything else is the house's own vocabulary:
-   the small label, the earth ink, the bordered call to action used at the
-   foot of every other section.
+   The words stand at the left, below the sunburst mirror on the porch
+   wall, as plain ink with nothing behind them and no glow on them. The
+   headline's ink is carried further toward the house's black than
+   elsewhere, so it holds over the window it crosses.
 
-   Nothing here is a stacking context, so the folio's own layers run through
-   the section: two screens, one sheet. */
+   On a phone position: fixed is unreliable and a screen-filling crop would
+   cut the name over the door, so there the picture keeps its full width,
+   scrolls with the page, and the words stand under it.
+
+   The headline is Futura Medium like every title on the site. */
 
 export function Hero() {
   return (
     <section
       id="top"
       aria-label="Vasundhara"
-      className="relative -mt-[var(--header-h)] flex min-h-svh flex-col justify-end overflow-hidden pt-[var(--header-h)] sm:justify-center"
+      className="relative -mt-[var(--header-h)] flex flex-col overflow-hidden pt-[var(--header-h)] lg:min-h-svh lg:justify-center lg:[clip-path:inset(0)]"
     >
-      {/* The Hyderabad entrance, sunk into the sheet as a miniature: sepia,
-          multiplied onto the parchment so its whites take the paper's tone,
-          held at a whisper, and feathered to nothing on every side so it has
-          no edge. Behind everything; the headline reads on bare paper. */}
       <Image
-        src={storefront}
-        alt=""
-        aria-hidden="true"
-        data-no-reveal
+        src={heroBg}
+        alt="The entrance of the Vasundhara flagship, its name over the door"
         priority
         sizes="100vw"
-        className="folio-art hero-miniature inset-x-0 top-[calc(var(--header-h)+1rem)] h-[74%] w-full select-none object-contain object-center"
+        className="hero-photo relative z-[-1] -mt-3 block h-auto w-full select-none sm:-mt-5 lg:fixed lg:inset-x-0 lg:top-[calc(var(--header-h)-2.5rem)] lg:mt-0 lg:h-[calc(100svh-var(--header-h)+2.5rem)] lg:object-cover lg:object-top"
       />
 
-      {/* The foot of the sheet: the masthead has to end in paper for the
-          arcade below to come up under it with no seam. Nothing runs behind
-          the words themselves — the miniature is faint enough that the ink
-          alone (earth carried toward the document's own black) keeps the
-          headline legible over it. */}
-      <div
-        aria-hidden="true"
-        data-no-reveal
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[-1] h-[46%]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to top, #f3e5ce 10%, color-mix(in srgb, #f3e5ce 72%, transparent) 34%, color-mix(in srgb, #f3e5ce 30%, transparent) 60%, transparent 84%)",
-        }}
-      />
-
-      <div className="relative mx-auto w-full max-w-[92rem] px-5 py-16 sm:px-10 sm:py-20 lg:px-14 lg:py-24 xl:px-20">
-        <div className="max-w-[19rem] text-left sm:max-w-[28rem] lg:max-w-[33rem]">
+      <div className="relative -mt-[6vw] w-full px-5 pb-12 sm:px-10 sm:pb-16 lg:mt-0 lg:pb-0 lg:pl-[5vw] lg:pr-0 lg:pt-[30vh]">
+        <div className="text-left">
           <div className="flex items-center gap-4">
-            <span aria-hidden="true" className="h-px w-8 bg-earth/50 sm:w-14" />
-            <p className="stamp text-earth">A legacy in every detail</p>
+            <span aria-hidden="true" className="h-px w-8 shrink-0 bg-earth/50 sm:w-12" />
+            <p className="stamp whitespace-nowrap text-earth">A legacy in every detail</p>
           </div>
 
-          {/* Plain ink on paper: no halo, no glow, nothing standing behind
-              the letters. What carries the line over a drawing is the wash
-              above, which is the sheet itself — the words are on bare paper
-              by the time they are read. The one liberty is the ink: earth
-              carried a little way towards the document's own black, so it is
-              the same hue at full strength rather than a second brown. */}
           <h1
-            className="font-title mt-5 text-[clamp(1.65rem,4.4vw,3.4rem)] font-medium leading-[1.12] tracking-[-0.015em] sm:mt-6 sm:leading-[1.06]"
-            style={{ color: "color-mix(in srgb, var(--color-earth) 84%, var(--color-ink))" }}
+            className="font-title mt-5 whitespace-nowrap text-[clamp(1.2rem,5.3vw,2.6rem)] font-medium leading-[1.12] tracking-[-0.015em] sm:mt-6 lg:text-[clamp(1.7rem,2.5vw,3.1rem)]"
+            style={{ color: "color-mix(in srgb, var(--color-earth) 62%, var(--color-ink))" }}
           >
             Made to be reset, not replaced
           </h1>
@@ -80,7 +62,7 @@ export function Hero() {
           <div className="mt-7 sm:mt-9">
             <Link
               href="/jewellery"
-              className="script group inline-flex items-center gap-3 border border-earth/70 px-5 py-2.5 text-xs text-earth transition-colors duration-300 hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-earth sm:px-8 sm:py-3.5 sm:text-sm"
+              className="script group inline-flex items-center gap-3 whitespace-nowrap border border-earth/70 px-5 py-2.5 text-xs text-earth transition-colors duration-300 hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-earth sm:px-8 sm:py-3.5 sm:text-sm"
             >
               See the jewellery
               <svg
@@ -101,6 +83,22 @@ export function Hero() {
           </div>
         </div>
       </div>
+      {/* The foot of the masthead. The photograph is fixed and the section
+          slides up over it, so its end has to be drawn by the section, not
+          by the picture: the paper comes up over the last of it, then a
+          small shadow marks where the masthead ends. */}
+      <div
+        aria-hidden="true"
+        data-no-reveal
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[-1] hidden h-28 lg:block"
+        style={{ backgroundImage: "linear-gradient(to bottom, transparent, var(--color-paper) 70%)" }}
+      />
+      <div
+        aria-hidden="true"
+        data-no-reveal
+        className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-20 lg:block"
+        style={{ backgroundImage: "linear-gradient(to bottom, transparent, rgba(92, 64, 36, 0.11))" }}
+      />
     </section>
   );
 }

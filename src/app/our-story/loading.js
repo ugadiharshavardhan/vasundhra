@@ -11,7 +11,7 @@ import {
 export default function Loading() {
   return (
     <SkeletonScreen label="Loading our story">
-      <main className="-mt-[var(--header-h)] min-h-screen bg-[#f3e5ce]">
+      <main className="-mt-[var(--header-h)] min-h-screen bg-paper">
         {/* the hero */}
         <section className="pt-[var(--header-h)]">
           <div className="relative flex flex-col border-t border-hairline/60 lg:min-h-[clamp(24rem,32vw,34rem)] lg:flex-row lg:items-center">
