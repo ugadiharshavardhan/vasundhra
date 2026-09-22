@@ -6,15 +6,15 @@
    two pieces of code that can drift apart.
 
    It is centred, and that is a departure from the rest of the site, where
-   headings hang on the left margin. The panel behind it decides that —
-   the miniature is painted with a figure at each edge and clear parchment
-   between them, so a heading set left lands on the lady. Centred, the
-   whole block stands in the field the painter left for it.
+   headings hang on the left margin. The ground behind it decides that —
+   a miniature stands at each edge with clear paper between them, so a
+   heading set left lands on the lady. Centred, the whole block stands in
+   the field left for it.
 
-   The panel itself is not drawn here. It belongs to the page, because it
+   The ground itself is not drawn here. It belongs to the page, because it
    has to run on past this block and under the row of categories, which is
-   in the section below; painted from inside this one it would be cut off
-   at its own bottom edge.
+   in the section below; drawn from inside this one it would be cut off
+   at its own bottom edge (see MiniatureGround).
 
    The caption under the rule is the one line of type on the page that
    says what the shelf is for rather than what is on it. It is set in
@@ -26,24 +26,22 @@ export function CatalogueIntro({ title, caption, blurb }) {
   return (
     <section className="relative isolate">
       {/* The column is held to 70vw at lg and to 42rem of measure inside
-          that. 70vw is read off the painting itself: the lady and her tree
-          run out to about 12% from the left and the rider's horse begins
-          at about 86%, so 2 × (50 − 14) is the widest strip of clear
-          parchment centred on the page. The arcade on the home page is cut
-          to the same number, off the same plate.
+          that. The lady and the rider at the head of the page each reach
+          about 16% in from their edge, so 70vw is the widest strip of clear
+          paper centred between them.
 
           The title stands a short way under the header — 2.5rem on a phone,
           up to 5rem on a wide screen. It was pushed down up to 17rem once,
           to sit in the painted arch, which left the whole top of the page
           empty and the book below the fold. */}
       <div className="relative mx-auto max-w-[84rem] px-4 pb-6 pt-10 text-center sm:px-8 sm:pt-12 md:pt-14 lg:w-[70vw] lg:max-w-[72rem] lg:px-10 lg:pb-8 lg:pt-16 xl:pt-20">
-        {/* Below lg the painting is drawn at its own proportion, so its
-            figures stand right at the edges of this block on a phone. A soft
-            pool of the painting's own ground sits under the words there, so
-            they read over the parchment rather than through a tree. */}
+        {/* On a phone the miniatures at the head of the page stand right
+            at the edges of this block. A soft pool of the page's own paper
+            sits under the words there, so they read over the paper rather
+            than through a tree. */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 top-4 -z-10 bg-[radial-gradient(closest-side,rgba(239,228,210,0.96)_62%,rgba(239,228,210,0.7)_82%,rgba(239,228,210,0))] sm:top-6 lg:hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 top-4 -z-10 bg-[radial-gradient(closest-side,rgba(237,220,193,0.96)_62%,rgba(237,220,193,0.7)_82%,rgba(237,220,193,0))] sm:top-6 lg:hidden"
         />
 
         <h1 className="mx-auto max-w-[16ch] text-display leading-[1.02]">{title}</h1>

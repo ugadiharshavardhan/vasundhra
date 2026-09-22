@@ -169,26 +169,6 @@ export function SkeletonSketchbook({ tabs }) {
         <div className="mt-8 lg:mt-10">
           <SkeletonBox className="h-[calc(100vw/1.44+10.5rem)] w-full md:h-[min(46rem,calc(100svh-var(--header-h)))]" />
         </div>
-
-        {/* the index under it */}
-        <div className="mx-auto mt-12 max-w-[84rem] px-4 sm:mt-16 sm:px-8 lg:mt-20 lg:px-10">
-          <div className="flex items-baseline justify-between gap-6">
-            <SkeletonLine className="h-2.5 w-16" />
-            <SkeletonLine className="h-3 w-20" />
-          </div>
-
-          <ol className="mt-5 border-t border-hairline">
-            {Array.from({ length: 8 }, (_, i) => (
-              <li key={i} className="border-b border-hairline">
-                <div className="grid w-full grid-cols-[2.5rem_1fr] items-baseline gap-x-4 gap-y-1 px-3 py-4 sm:grid-cols-[3.5rem_1fr_auto] sm:gap-x-8 sm:px-5">
-                  <SkeletonLine className="h-3 w-6" />
-                  <SkeletonLine className="h-3.5 w-[min(24rem,80%)]" />
-                  <SkeletonLine className="hidden h-3 w-24 sm:block" />
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
       </section>
     </>
   );

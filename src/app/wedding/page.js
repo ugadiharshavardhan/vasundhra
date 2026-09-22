@@ -1,5 +1,5 @@
 import { CatalogueIntro } from "@/components/CatalogueIntro";
-import { PaintedPage } from "@/components/MiniatureBackdrop";
+import { MiniatureGround } from "@/components/MiniatureBackdrop";
 import { PlateBrowser } from "@/components/PlateBrowser";
 import { categoriesFor, getPlatesByGroup } from "@/lib/jewellery";
 
@@ -23,8 +23,8 @@ export default async function WeddingPage({ searchParams }) {
   const categories = categoriesFor(plates);
 
   return (
-    <main className="relative min-h-[calc(100vw*1626/967)] overflow-hidden bg-parchment">
-      <PaintedPage />
+    <main className="folio bg-paper">
+      <MiniatureGround />
 
       <CatalogueIntro
         title="Wedding"
@@ -35,7 +35,7 @@ export default async function WeddingPage({ searchParams }) {
       <section
         id="sketchbook"
         aria-label="The wedding sketchbook"
-        className="relative scroll-mt-[var(--header-h)] pb-[32vw] pt-2 sm:pb-[22vw] sm:pt-4 lg:pb-[24vw] lg:pt-6"
+        className="relative scroll-mt-[var(--header-h)] pb-24 pt-2 sm:pb-32 sm:pt-4 lg:pb-40 lg:pt-6"
       >
         <div className="relative">
           <PlateBrowser

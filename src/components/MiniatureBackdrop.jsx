@@ -1,99 +1,72 @@
-import Image from "next/image";
+import { Grain, Motif } from "./Folio";
 
-const DEFAULT_PLATE = "/miniatures/jewellerypagebg.png";
-
-/* The painted page background for Jewellery and Wedding.
+/* The ground of the Jewellery and Wedding pages.
    ══════════════════════════════════════════════════════════════════════
 
-   The miniature folio plate (/miniatures/jewellerypagebg.png) — painted
-   borders, figures at the margins, an arch at the head — on an authentic
-   warm parchment ground. `src` takes another plate if a page wants one,
-   with its pixel `width` and `height`. Statically imported to guarantee
-   instant cache invalidation when the image is updated in the public folder.
+   The same paper as the home page (bg-paper on the <main>, the folio's
+   champagne), with the home page's own miniatures standing at its edges
+   and dissolving into it: the lady under her tree and the rider at the
+   head of the page, a bough and a pavilion down its sides, and the lotus
+   ledge and the peacock on its chhatri at its foot. Each is a <Motif>, so
+   it is multiplied into the paper, drawn a little toward its sepia and
+   faded out from its middle on every side (see .folio-motif in
+   globals.css): none of them ever shows an edge, and the middle of the
+   page, where the title and the book stand, is clear paper.
 
-   From lg the plate is laid over the whole page (`fill` with `object-fill`).
-   That keeps its shape because every page using it sets a minimum height on
-   its <main> of the plate's own proportion — `min-h-[calc(100vw*H/W)]` —
-   and at a desktop width the content is about that tall anyway.
+   It replaces a single painted plate (/miniatures/jewellerypagebg.png)
+   stretched over the whole page, which had a paper of its own that was
+   not the home page's.
 
-   Below lg it is not. A phone is narrow and the page is long — the book,
-   the categories and the index stacked one under another. There the plate is
-   never scaled out of proportion: it is drawn at the width of the screen and its
-   own height twice, once at the head of the page fading out downwards and
-   once at the foot fading in, so the arch and the figures crown the page,
-   the hills and the border close it, and the parchment between them is the
-   plate's own ground colour.
-
-   Zooming the browser moves the page across lg, which swaps one of those
-   arrangements for the other. So all three copies are fetched up front —
-   the foot too, which would otherwise wait, lazily, until it was first
-   shown — and all three decode synchronously: the browser keeps painting
-   the plate through the swap and through each re-raster at a new scale,
-   instead of showing bare parchment until a decode finishes. */
-
-const HEAD_MASK =
-  "linear-gradient(to bottom, #000 0%, #000 55%, rgba(0,0,0,.45) 68%, transparent 82%)";
-const FOOT_MASK =
-  "linear-gradient(to top, #000 0%, #000 55%, rgba(0,0,0,.45) 68%, transparent 82%)";
-
-export function PaintedPage({
-  src = DEFAULT_PLATE,
-  width = 967,
-  height = 1627,
-  ground = "#efe4d2",
-  priority = true,
-}) {
-  const plateSrc = src || DEFAULT_PLATE;
-  const plateWidth = typeof plateSrc === "object" && plateSrc.width ? plateSrc.width : width;
-  const plateHeight = typeof plateSrc === "object" && plateSrc.height ? plateSrc.height : height;
-
+   The page's <main> must carry the `folio` class: it is the stacking
+   context the motifs (z-index -2) and the grain (-1) are laid in, above
+   the paper and under the content. */
+export function MiniatureGround() {
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 select-none overflow-hidden"
-      style={{ backgroundColor: ground }}
-    >
-      {/* lg and up: the whole plate over the whole page */}
-      <Image
-        src={plateSrc}
-        alt=""
-        fill
-        sizes="100vw"
-        priority={priority}
-        unoptimized
-        decoding="sync"
-        className="pointer-events-none hidden select-none object-fill lg:block"
+    <>
+      {/* the head of the page, either side of the title */}
+      <Motif
+        name="lady-tree"
+        opacity={0.62}
+        sizes="(min-width: 1024px) 18vw, 30vw"
+        className="-left-[7%] top-0 w-[34vw] sm:-left-[4%] sm:w-[24vw] lg:-left-[2%] lg:w-[18vw] lg:max-w-[22rem]"
+      />
+      <Motif
+        name="rider"
+        opacity={0.62}
+        sizes="(min-width: 1024px) 18vw, 30vw"
+        className="-right-[8%] top-0 w-[34vw] sm:-right-[4%] sm:w-[24vw] lg:-right-[2%] lg:top-[1%] lg:w-[18vw] lg:max-w-[22rem]"
       />
 
-      {/* below lg: the head of the plate, at its own proportion */}
-      <Image
-        src={plateSrc}
-        alt=""
-        width={plateWidth}
-        height={plateHeight}
-        sizes="100vw"
-        priority={priority}
-        unoptimized
-        decoding="sync"
-        className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full select-none lg:hidden"
-        style={{ maskImage: HEAD_MASK, WebkitMaskImage: HEAD_MASK }}
+      {/* down the sides of the book, where the margins are wide enough */}
+      <Motif
+        name="bough-dome"
+        flip
+        opacity={0.5}
+        sizes="16vw"
+        className="-left-[2%] top-[44%] hidden w-[16vw] max-w-[19rem] lg:block"
+      />
+      <Motif
+        name="pavilion-tower"
+        opacity={0.5}
+        sizes="12vw"
+        className="-right-[1%] top-[40%] hidden w-[12vw] max-w-[14rem] lg:block"
       />
 
-      {/* ...and its foot, the same plate anchored to the bottom of the page */}
-      <Image
-        src={plateSrc}
-        alt=""
-        width={plateWidth}
-        height={plateHeight}
-        sizes="100vw"
-        unoptimized
-        loading="eager"
-        decoding="sync"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full select-none lg:hidden"
-        style={{ maskImage: FOOT_MASK, WebkitMaskImage: FOOT_MASK }}
+      {/* the foot of the page */}
+      <Motif
+        name="lotus-ledge"
+        opacity={0.6}
+        sizes="(min-width: 1024px) 15vw, 30vw"
+        className="-left-[4%] bottom-0 w-[30vw] sm:w-[22vw] lg:-left-[1%] lg:w-[15vw] lg:max-w-[17rem]"
       />
-    </div>
+      <Motif
+        name="peacock-chhatri"
+        opacity={0.6}
+        sizes="(min-width: 1024px) 16vw, 32vw"
+        className="-right-[5%] bottom-0 w-[32vw] sm:w-[22vw] lg:-right-[1%] lg:w-[16vw] lg:max-w-[18rem]"
+      />
+
+      <Grain />
+    </>
   );
 }
-
-export { PaintedPage as PaintedMargins, PaintedPage as PaintedPanel };

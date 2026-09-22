@@ -1,31 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SketchbookFrame } from "./SketchbookFrame";
 import { CategoryTabs } from "./CategoryTabs";
-import { PlateIndex } from "./PlateIndex";
 import { PlateZoom } from "./PlateZoom";
 import { RequestDetailsModal } from "./RequestDetailsModal";
 
-/* The book, the categories above it, the index under it, and the way in to
-   any one piece.
+/* The book, the categories above it, and the way in to any one piece.
    ══════════════════════════════════════════════════════════════════════
 
    The book is a standalone document in an iframe, so everything between it
    and the page is a message, and messages go both ways:
 
      book → page   action:'open'    the button on the leaf; draw the dialog
-     book → page   action:'plate'   a leaf turned; mark the row in the index
+     book → page   action:'plate'   a leaf turned; settle a pending 'goto'
      page → book   action:'filter'  a category was chosen; re-bind the book
-     page → book   action:'goto'    a row was pressed; turn to that plate
+     page → book   action:'goto'    a search result arrived; turn to it
 
    Only messages from this origin naming a plate we know are acted on, in
    either direction, because a frame can be sent a message by anyone.
 
-   Choosing a category re-binds the book and the index together — same set,
-   same order, one state — because they are two views of one shelf and a page
-   where the list and the book disagree about what is in the collection is
-   worse than either on its own.
+   There is no list of plates under the book any more: the user had the
+   index taken off both pages, so the book is the whole shelf.
 
    The book is on every screen, phones included. It used to stand down below
    md, which meant the one thing the page is built around was missing from
@@ -34,9 +30,9 @@ import { RequestDetailsModal } from "./RequestDetailsModal";
    What does not survive a phone is *reading* the record off the right leaf —
    at 390px that leaf is 170px wide — so on a narrow screen the two surfaces
    split the work: the book is what you turn, and the dialog is what you
-   read. Pressing a row turns the book to that plate and opens the dialog on
-   top of it, so closing the dialog leaves the book where the visitor left
-   off rather than back where it started. */
+   read. A search result (?plate=) turns the book to that plate and opens the
+   dialog on top of it, so closing the dialog leaves the book on the piece
+   the visitor came for. */
 const NARROW = "(max-width: 767px)";
 
 export function PlateBrowser({
@@ -63,15 +59,9 @@ export function PlateBrowser({
       (item) => item.id.toLowerCase() === String(initialCategory).toLowerCase()
     )?.id ?? "all";
 
-  const openingSet =
-    arriving === "all"
-      ? plates
-      : plates.filter((plate) => plate.category === arriving);
-
   const [activeCategory, setActiveCategory] = useState(arriving);
   const [openId, setOpenId] = useState(null);
   const [enquiryId, setEnquiryId] = useState(null);
-  const [currentId, setCurrentId] = useState(openingSet[0]?.id ?? null);
 
   const frameRef = useRef(null);
   const lastFocused = useRef(null);
@@ -89,14 +79,6 @@ export function PlateBrowser({
      wants something, and stops the moment it gets it. */
   const category = useRef(arriving);
   const pendingPlate = useRef(null);
-
-  const visible = useMemo(
-    () =>
-      activeCategory === "all"
-        ? plates
-        : plates.filter((plate) => plate.category === activeCategory),
-    [plates, activeCategory]
-  );
 
   const plate = plates.find((item) => item.id === openId) ?? null;
   const enquiryPlate = plates.find((item) => item.id === enquiryId) ?? null;
@@ -150,25 +132,17 @@ export function PlateBrowser({
   const selectCategory = useCallback(
     (id) => {
       setActiveCategory(id);
-
-      const next =
-        id === "all" ? plates : plates.filter((item) => item.category === id);
-      const first = next[0]?.id ?? null;
-
-      setCurrentId(first);
       category.current = id;
       /* The book opens a new shelf at its first plate on its own, so there is
          nothing outstanding to chase here — only the filter to state. */
       pendingPlate.current = null;
       if (bookIsVisible()) tellBook();
     },
-    [plates, tellBook]
+    [tellBook]
   );
 
   const selectPlate = useCallback(
     (id) => {
-      setCurrentId(id);
-
       if (!bookIsVisible()) {
         open(id);
         return;
@@ -205,11 +179,9 @@ export function PlateBrowser({
 
       if (data.action !== "plate") return;
 
-      setCurrentId(data.plate);
-
-      /* The book has told us where it is, so the index follows it — including
-         when the visitor turned the leaf themselves, which is most of the
-         time and must not be argued with.
+      /* The book has told us where it is. That is only news while a request
+         is outstanding: when the visitor turned the leaf themselves, which is
+         most of the time, it must not be argued with.
 
          A request is chased only while one is outstanding: if the book landed
          somewhere else it was still booting when the message arrived, so it
@@ -278,12 +250,6 @@ export function PlateBrowser({
             at which the real document is known to exist. */}
         <SketchbookFrame frameRef={frameRef} group={group} onLoad={tellBook} />
       </div>
-
-      <PlateIndex
-        plates={visible}
-        currentId={currentId}
-        onSelect={selectPlate}
-      />
 
       {plate && (
         <div

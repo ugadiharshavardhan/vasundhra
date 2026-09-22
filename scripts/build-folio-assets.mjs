@@ -18,7 +18,10 @@
       flowers) cut out with a soft vignette, for the quiet sections to carry
       at very low opacity.
 
-   4. A torn-paper edge mask, and a tile of paper grain. */
+   4. A torn-paper edge mask, and a tile of paper grain.
+
+   5. Pencil sketches for the masthead: the entrance photograph and three of
+      the paintings redrawn as sepia line and wash, ink only. */
 
 import sharp from "sharp";
 import { mkdir, writeFile, stat, watch as watchDir, rm } from "node:fs/promises";
@@ -219,6 +222,59 @@ async function ghost(plate, { out, feather = 0.22, edges: sides, ...box }) {
   const { data, width, height } = cut(plate, { ...box, edges });
   await sharp(data, { raw: { width, height, channels: 4 } })
     .webp({ quality: 82, alphaQuality: 85, effort: 5 })
+    .toFile(path.join(OUT, out));
+  console.log(`  ${out}  ${width}×${height}`);
+}
+
+/* ── pencil sketches ────────────────────────────────────────────────── */
+
+/* A photograph or a painting redrawn as a sepia pencil sketch, for the
+   masthead. The line is the classic dodge: the picture's grey divided by a
+   blurred negative of itself, which leaves paper wherever the tone is flat
+   and draws a stroke wherever it turns. Under the line lies a light wash of
+   the picture's own tone, so a dark door reads as shaded, not as an outline.
+
+   The result is ink only: one sepia, carried in the opacity, with no paper
+   in it at all, so it lies on any tone of the sheet. A source that already
+   has its paper taken out (the paintings in art/) keeps its own alpha on top
+   of that. Where the sketch fades into the page is the component's business,
+   not this one's: it depends on how the window crops it. */
+async function pencilPlate({ file, out, width: targetWidth, blur = 6, gain = 2, wash = 0.3, ink = [92, 68, 44] }) {
+  let img = sharp(path.join(SRC, file)).ensureAlpha();
+  if (targetWidth) img = img.resize({ width: targetWidth, withoutEnlargement: true });
+  const { data: src, info } = await img.raw().toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const count = width * height;
+
+  // the grey, taken over white wherever the source is transparent
+  const gray = Buffer.alloc(count);
+  for (let i = 0; i < count; i++) {
+    const a = src[i * 4 + 3] / 255;
+    const l = 0.299 * src[i * 4] + 0.587 * src[i * 4 + 1] + 0.114 * src[i * 4 + 2];
+    gray[i] = Math.round(l * a + 255 * (1 - a));
+  }
+  const negative = Buffer.from(gray.map((v) => 255 - v));
+  const soft = await sharp(negative, { raw: { width, height, channels: 1 } })
+    .blur(blur)
+    .extractChannel(0)
+    .raw()
+    .toBuffer();
+
+  const rgba = Buffer.alloc(count * 4);
+  for (let i = 0; i < count; i++) {
+    const dodge = Math.min(255, (gray[i] * 256) / (256 - soft[i]));
+    const line = Math.min(1, Math.pow(1 - dodge / 255, 0.85) * gain);
+    const tone = (1 - gray[i] / 255) * wash;
+    const a = Math.min(1, line + tone) * (src[i * 4 + 3] / 255);
+    const o = i * 4;
+    rgba[o] = ink[0];
+    rgba[o + 1] = ink[1];
+    rgba[o + 2] = ink[2];
+    rgba[o + 3] = Math.round(a * 255);
+  }
+
+  await sharp(rgba, { raw: { width, height, channels: 4 } })
+    .webp({ quality: 82, alphaQuality: 82, effort: 5 })
     .toFile(path.join(OUT, out));
   console.log(`  ${out}  ${width}×${height}`);
 }
@@ -808,6 +864,34 @@ const TASKS = [
         edges: { left: 0.05, right: 0.05, top: 0.06, bottom: 0.1 },
       });
       console.log(`  hero.webp  ${plate.width}×${plate.height}`);
+    },
+  },
+  {
+    /* The masthead's sketches: the house's entrance photograph redrawn in
+       pencil as the drawing behind the words, and three of the paintings
+       redrawn the same way for its margins, so the whole masthead is one
+       hand's sketchbook rather than a photograph and some paintings. The
+       photograph is washed more lightly than the paintings: its doors and
+       windows are near black, and at the paintings' wash they came out as
+       solid blocks. */
+    name: "masthead sketches",
+    from: [
+      "hero_bg.png",
+      "art/fort-deer.webp",
+      "art/peacock-chhatri.webp",
+      "art/bough-dome.webp",
+    ],
+    makes: [
+      "sketch-entrance.webp",
+      "sketch-fort.webp",
+      "sketch-peacock.webp",
+      "sketch-bough.webp",
+    ],
+    async run() {
+      await pencilPlate({ file: "hero_bg.png", out: "sketch-entrance.webp", width: 1600, blur: 10, gain: 1.8, wash: 0.16 });
+      await pencilPlate({ file: "art/fort-deer.webp", out: "sketch-fort.webp" });
+      await pencilPlate({ file: "art/peacock-chhatri.webp", out: "sketch-peacock.webp" });
+      await pencilPlate({ file: "art/bough-dome.webp", out: "sketch-bough.webp" });
     },
   },
   {

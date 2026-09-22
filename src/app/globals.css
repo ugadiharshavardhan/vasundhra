@@ -270,6 +270,17 @@
     font-family: var(--font-futura) !important;
   }
 
+  /* The masthead's headline, its two lines under it and its call to action
+     are set in the serif, in capitals, because the reference it was built
+     from sets them so (see Hero.jsx). It has to be said here, in this
+     layer: an !important in an earlier layer beats one in a later layer,
+     so said under components it lost to the h1 rule above. */
+  .hero-title,
+  .hero-lede,
+  .hero-cta {
+    font-family: var(--font-baskerville) !important;
+  }
+
   /* Anything that actually responds gets the gold crest, a size larger. */
   a[href],
   button:not(:disabled),
@@ -909,31 +920,80 @@
     mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 88%, transparent 100%);
   }
 
-  /* The masthead's miniature: the entrance photograph, held faint and
-     multiplied so its whites become the sheet's own tone. Nothing is laid
-     over it and no edge is faded. */
-  .hero-miniature {
-    opacity: 0.5;
+  /* ── the masthead (Hero.jsx) ─────────────────────────────────────────
+     The sketches are sepia ink with no paper in them, multiplied so they
+     sit in the sheet's tone. The entrance is the faint drawing behind the
+     whole masthead: it dissolves from its middle on every side and is gone
+     before the masthead ends, so the next section begins on clear paper.
+     The margin sketches dissolve from their own middles the same way, so
+     none of them shows an edge. */
+  .hero-sketch {
     mix-blend-mode: multiply;
+    user-select: none;
   }
 
-
-  /* The masthead photograph.
-     The top is always feathered a little, so the photograph comes out
-     from under the header with no ruled line. On a phone, where it scrolls
-     with the page and the words stand under it, its foot dissolves into
-     the parchment too. From lg it is fixed to the screen and the section
-     draws its own foot over it (see Hero.jsx), so only the top is masked:
-     nothing lies behind the words. */
-  .hero-photo {
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 38%, rgba(0, 0, 0, 0.35) 72%, transparent 96%);
-    mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 38%, rgba(0, 0, 0, 0.35) 72%, transparent 96%);
+  .hero-sketch-entrance {
+    opacity: 0.26;
+    -webkit-mask-image: radial-gradient(ellipse 50% 48% at 50% 56%, #000 28%, rgba(0, 0, 0, 0.45) 60%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 48% at 50% 56%, #000 28%, rgba(0, 0, 0, 0.45) 60%, transparent 100%);
   }
 
-  @media (min-width: 1024px) {
-    .hero-photo {
-      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%);
-      mask-image: linear-gradient(to bottom, transparent, #000 7%);
+  .hero-sketch-corner {
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, rgba(0, 0, 0, 0.5) 78%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 55%, rgba(0, 0, 0, 0.5) 78%, transparent 100%);
+  }
+
+  /* The headline is set in the serif, in capitals: the one title on the
+     site that is not Futura, because the masthead's reference sets it so.
+     The h1 rule above carries an !important on its family, so this one
+     needs its own. */
+  .hero-title {
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: color-mix(in srgb, var(--color-earth) 52%, var(--color-ink));
+  }
+
+  .hero-eyebrow {
+    letter-spacing: 0.34em;
+  }
+
+  .hero-lede,
+  .hero-cta {
+    font-size: clamp(0.7rem, 0.64rem + 0.2vw, 0.86rem);
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .hero-lede {
+    line-height: 2.1;
+  }
+
+  /* The scroll mark's line draws itself down, again and again, slowly. */
+  .hero-scroll-line {
+    transform-origin: top;
+    animation: hero-scroll 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  @keyframes hero-scroll {
+    0% {
+      transform: scaleY(0);
+    }
+    45%,
+    70% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scroll-line {
+      animation: none;
     }
   }
 
