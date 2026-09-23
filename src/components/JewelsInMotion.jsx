@@ -127,7 +127,7 @@ function MotionCard({ card }) {
       onPointerLeave={(e) => e.pointerType === "mouse" && pause()}
       onFocus={play}
       onBlur={pause}
-      className="group mx-auto w-full max-w-[19rem] outline-none sm:max-w-none"
+      className="group mx-auto w-full max-w-[23rem] outline-none sm:max-w-none"
     >
       <div className="relative aspect-[3/3.7]">
         <div
@@ -181,7 +181,7 @@ function MotionCard({ card }) {
 
       {/* the caption, in the same frame */}
       <div className="border-x border-b border-gold/70 px-4 pb-7 pt-5 text-center">
-        <h3 className="stamp !text-[0.7rem] text-ink sm:!text-[0.78rem]">{card.label}</h3>
+        <h3 className="stamp !text-[0.7rem] sm:!text-[0.78rem]">{card.label}</h3>
         <span aria-hidden="true" className="mx-auto mt-2.5 block h-px w-8 bg-earth/40" />
         <p className="mt-3 text-[0.95rem] italic leading-snug text-soft">{card.line}</p>
         <Link
@@ -240,7 +240,7 @@ export function JewelsInMotion() {
         className="-bottom-2 right-0 w-[5.5rem] sm:w-[7rem] lg:hidden"
       />
 
-      <div className="relative mx-auto max-w-[68rem]">
+      <div className="relative mx-auto max-w-[84rem]">
         <header className="text-center">
           <p className="stamp flex items-center justify-center gap-4 text-earth">
             <span aria-hidden="true" className="h-px w-8 bg-earth/40 sm:w-12" />
@@ -258,7 +258,7 @@ export function JewelsInMotion() {
           </p>
         </header>
 
-        <div className="mt-9 grid gap-9 sm:mt-12 sm:grid-cols-3 sm:gap-6 lg:gap-10">
+        <div className="mt-9 grid gap-9 sm:mt-12 sm:grid-cols-3 sm:gap-5 lg:gap-8">
           {CARDS.map((card) => (
             <MotionCard key={card.src} card={card} />
           ))}

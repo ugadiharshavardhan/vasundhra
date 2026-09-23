@@ -31,7 +31,7 @@ export default async function WeddingPage({ searchParams }) {
       <section
         id="sketchbook"
         aria-label="The wedding sketchbook"
-        className="relative scroll-mt-[var(--header-h)] pb-24 pt-0 sm:pb-32 sm:pt-1 lg:pb-40 lg:pt-2"
+        className="relative scroll-mt-[var(--header-h)] pb-12 pt-0 sm:pb-16 sm:pt-0 lg:pb-20 lg:pt-1"
       >
         <div className="relative">
           <PlateBrowser

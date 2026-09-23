@@ -1,3 +1,5 @@
+import { BOOK_BOX, BOOK_FRAME } from "./SketchbookFrame";
+
 /* The loading skeletons.
    ══════════════════════════════════════════════════════════════════════
 
@@ -119,6 +121,35 @@ export function SkeletonPlate({ className = "", ratio = "aspect-[4/5]" }) {
   );
 }
 
+/* ── the drifting wall ─────────────────────────────────────────────────
+   Columns of portrait tiles, every other one dropped, which is the shape
+   DriftWall settles into. The Gallery's fallback uses it while the route
+   is on its way, and GalleryWall lays it under the wall until the first
+   photographs have decoded — a wall of empty tiles drifting is worse than
+   no wall, because the motion says it has arrived when it has not.
+
+   The tile sizes are GalleryWall's own (124×164 on a phone, 172×228 from
+   sm), so nothing changes size when the real tiles take over. */
+export function SkeletonWall({ columns = 6, className = "" }) {
+  return (
+    <div className={`flex h-full items-center justify-center gap-4 overflow-hidden ${className}`}>
+      {Array.from({ length: columns }, (_, i) => (
+        <div
+          key={i}
+          className={`flex flex-none flex-col gap-4 ${i % 2 ? "translate-y-16" : ""}`}
+        >
+          {Array.from({ length: 3 }, (_, j) => (
+            <SkeletonBox
+              key={j}
+              className="h-[164px] w-[124px] opacity-60 sm:h-[228px] sm:w-[172px]"
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* ── a run of prose under a rule ───────────────────────────────────────
    Our story, Privacy and Terms are all built out of these: a heading on a
    hairline, then paragraphs. */
@@ -141,22 +172,36 @@ export function SkeletonProseBlock({ lines = 4, className = "" }) {
 /* ── the sketchbook ────────────────────────────────────────────────────
    Jewellery and Wedding are the same screen with a different three or
    four categories in it, so they share a fallback the way they share
-   PlateBrowser. The book's height is copied from SketchbookFrame's own
-   default class: the frame is an iframe with a fixed aspect, and a
-   fallback of any other height would drop the page by the difference the
-   moment the real one mounted. */
+   PlateBrowser. The book stands in SketchbookFrame's own BOOK_FRAME box,
+   imported rather than copied: the frame is an iframe with a fixed aspect,
+   and a fallback of any other height would drop the page by the difference
+   the moment the real one mounted — which is exactly what a copy would do
+   the first time either was changed alone. */
 export function SkeletonSketchbook({ tabs }) {
   return (
     <>
+      {/* The title block, centred as CatalogueIntro is: the heading, then
+          the caption between its two rules. There is no paragraph under it
+          to stand in for — that was removed from both pages — and these
+          paddings are CatalogueIntro's own, so the heading does not move
+          when the real one arrives. */}
       <section className="bg-paper">
-        <div className="mx-auto max-w-[84rem] px-4 pb-2 pt-12 sm:px-8 sm:pt-16 md:pt-20 lg:px-10 lg:pt-28">
-          <SkeletonLine className="h-9 w-52 sm:h-12 sm:w-64 lg:h-16 lg:w-80" />
+        <div className="mx-auto max-w-[84rem] px-4 pb-3 pt-7 text-center sm:px-8 sm:pt-8 md:pt-9 lg:px-10 lg:pb-4 lg:pt-10">
+          <SkeletonLine className="mx-auto h-9 w-52 sm:h-12 sm:w-64 lg:h-16 lg:w-80" />
+          <div className="mt-4 flex items-center justify-center gap-3 sm:gap-4">
+            <SkeletonLine className="hidden h-px w-16 sm:block lg:w-24" />
+            <SkeletonLine className="h-2.5 w-44 sm:w-56" />
+            <SkeletonLine className="hidden h-px w-16 sm:block lg:w-24" />
+          </div>
         </div>
       </section>
 
-      <section className="bg-paper pb-12 pt-6 sm:pb-16 sm:pt-10 lg:pb-28 lg:pt-16">
+      {/* The same flex column the real page is, for the same reason: the
+          book's box is the part that grows, and a SkeletonBook outside such
+          a column has `md:h-full` of nothing to fill. */}
+      <section className="bg-paper pb-12 pt-0 sm:pb-16 sm:pt-0 lg:pb-20 lg:pt-1">
         {/* the category tabs — "All" plus this group's own */}
-        <div className="mx-auto max-w-[84rem] px-6 sm:px-10">
+        <div className="mx-auto w-full max-w-[84rem] px-6 sm:px-10">
           <ul className="flex flex-wrap items-stretch justify-center gap-2 sm:gap-3">
             {Array.from({ length: tabs + 1 }, (_, i) => (
               <li key={i}>
@@ -166,11 +211,53 @@ export function SkeletonSketchbook({ tabs }) {
           </ul>
         </div>
 
-        <div className="mt-8 lg:mt-10">
-          <SkeletonBox className="h-[calc(100vw/1.44+10.5rem)] w-full md:h-[min(46rem,calc(100svh-var(--header-h)))]" />
+        <div className={`mt-3 lg:mt-4 ${BOOK_BOX}`}>
+          <SkeletonBook />
         </div>
       </section>
     </>
+  );
+}
+
+/* ── the book itself ───────────────────────────────────────────────────
+   The open sketchbook, at the height SketchbookFrame gives its iframe, so
+   the two are interchangeable: the route's fallback uses it while the page
+   is on its way, and PlateBrowser lays it over the frame until the
+   document inside has finished loading its own photographs. Between those
+   two, a visitor never sees the blank cream rectangle the book is before
+   it draws itself.
+
+   It is the shape of the thing coming rather than a bar: two leaves on a
+   spine, a plate on the left and its specification on the right. */
+export function SkeletonBook({ className = "" }) {
+  return (
+    <div
+      className={`${BOOK_FRAME} flex w-full items-center justify-center px-4 ${className}`}
+    >
+      <div className="flex aspect-[1.44/1] h-full max-h-full w-auto max-w-full overflow-hidden rounded-[3px] border border-hairline bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-tan))] shadow-[0_18px_40px_-28px_rgba(74,52,30,0.6)]">
+        {/* the left leaf: the photograph */}
+        <div className="flex flex-1 items-center justify-center border-r border-hairline p-[6%]">
+          <SkeletonBox className="aspect-[4/5] h-auto w-[72%] rounded-[2px]" />
+        </div>
+
+        {/* the right leaf: the plate number, the title, then the table */}
+        <div className="flex-1 p-[6%]">
+          <SkeletonLine className="h-2.5 w-24" />
+          <div className="mt-4 space-y-2.5">
+            <SkeletonLine className="h-4 w-[88%] sm:h-5" />
+            <SkeletonLine className="h-4 w-[64%] sm:h-5" />
+          </div>
+          <div className="mt-6 space-y-3 border-t border-hairline pt-5">
+            {["w-[46%]", "w-[38%]", "w-[52%]", "w-[42%]", "w-[58%]"].map((w, i) => (
+              <div key={i} className="flex items-baseline gap-4">
+                <SkeletonLine className="h-2.5 w-[30%] shrink-0" />
+                <SkeletonLine className={`h-2.5 ${w}`} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

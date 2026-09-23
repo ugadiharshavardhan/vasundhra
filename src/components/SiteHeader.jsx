@@ -13,26 +13,51 @@ const NAV_LEFT = [
   { href: "/our-story", label: "Our story" },
   { href: "/jewellery", label: "Jewellery" },
   { href: "/wedding", label: "Wedding" },
-  { href: "/experience", label: "Experience" },
 ];
 
+/* Experience sits here rather than at the end of the left-hand row, which
+   also evens the bar: three sections either side of the lockup. */
 const NAV_RIGHT = [
+  { href: "/experience", label: "Experience" },
   { href: "/news", label: "News" },
   { href: "/gallery", label: "Gallery" },
 ];
 
-/* Private viewing is not in that row. It is the one thing on the masthead
-   a visitor does rather than reads, so it stands at the end of the bar as
-   VISIT, set in small capitals with the glass beside it — see VisitMark.
-   The drawer still lists it under its full name, where there is room for
-   it and no rule to say what it belongs to. */
+/* Private viewing is not in that row. It stands past the rule at the end
+   of the bar, as Visit, with the glass beside it — see VisitMark. The
+   drawer still lists it under its full name, where there is room for it
+   and no rule to say what it belongs to. */
 const PRIVATE_VIEWING = { href: "/private-viewing", label: "Private viewing" };
 
 const NAV_ALL = [...NAV_LEFT, ...NAV_RIGHT, PRIVATE_VIEWING];
 
+/* The size every word in the masthead is set at — the sections and the
+   VISIT mark alike. One constant, so the row stays one row. */
+const NAV_SIZE = "text-sm lg:text-[0.95rem]";
+
+/* Everything that decides how a word in the masthead is set. Every word in
+   the bar takes this — the sections and the Visit link alike — so they
+   cannot be set differently. Visit was given a face, a weight and a case of
+   its own for a while, to mark it as the thing you do rather than a place
+   to go; it read as the odd one out instead, which is what it was. */
+const NAV_TYPE = `script ${NAV_SIZE} font-medium tracking-[0.02em]`;
+
+/* And how it is coloured: paper over the film, ink on the paper, with the
+   current section underlined. */
+const navTone = (isHero, active) =>
+  isHero
+    ? active
+      ? "border-paper text-white drop-shadow-sm"
+      : "border-transparent text-paper/90 hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
+    : active
+    ? "border-earth text-ink"
+    : "border-transparent text-soft hover:text-ink";
+
+const NAV_LINK = "whitespace-nowrap border-b pb-0.5 transition-colors";
+
 function NavList({ items, pathname, isHero = false, className = "" }) {
   return (
-    <ul className={`script flex items-center gap-6 lg:gap-8 text-sm lg:text-[0.95rem] font-medium tracking-[0.02em] ${className}`}>
+    <ul className={`${NAV_TYPE} flex items-center gap-6 lg:gap-8 ${className}`}>
       {items.map((item) => {
         const active = pathname === item.href;
         return (
@@ -40,15 +65,7 @@ function NavList({ items, pathname, isHero = false, className = "" }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`whitespace-nowrap border-b pb-0.5 transition-colors ${
-                isHero
-                  ? active
-                    ? "border-paper text-white drop-shadow-sm"
-                    : "border-transparent text-paper/90 hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
-                  : active
-                  ? "border-earth text-ink"
-                  : "border-transparent text-soft hover:text-ink"
-              }`}
+              className={`${NAV_LINK} ${navTone(isHero, active)}`}
             >
               {item.label}
             </Link>
@@ -59,32 +76,27 @@ function NavList({ items, pathname, isHero = false, className = "" }) {
   );
 }
 
-/* The end of the bar: VISIT, a hairline, the glass.
+/* The end of the bar: Visit, a hairline, the glass.
 
-   Two marks of different kinds — a word and a glyph — held as one by the
-   rule between them, the way a heading and its caption are held by the
-   rule in CatalogueIntro. VISIT is in small capitals rather than in the
-   nav's mixed case because it is not another section of the site; the
-   change of case is what says so, and it is short enough at that size to
-   stand where "Private viewing" could not.
+   The word is set and coloured exactly as the sections are — same family,
+   size, weight, tracking, case and tone, from NAV_TYPE and navTone — and
+   it underlines itself on its own route as they do. What marks it out is
+   only where it stands: past the rule, with the search beside it.
 
    The rule is drawn from `currentColor` at low opacity so it follows the
-   masthead over the hero, where everything is paper-white on the
-   photograph, without a second colour being named for it. */
-function VisitMark({ isHero, children }) {
+   masthead over the hero, where everything is paper-white on the film,
+   without a second colour being named for it. */
+function VisitMark({ isHero, pathname, children }) {
   return (
     <div
-      className={`flex items-center gap-3 sm:gap-4 ${
+      className={`${NAV_TYPE} flex items-center gap-3 sm:gap-4 ${
         isHero ? "text-paper" : "text-soft"
       }`}
     >
       <Link
         href={PRIVATE_VIEWING.href}
-        className={`stamp whitespace-nowrap transition-colors ${
-          isHero
-            ? "text-paper drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] hover:text-white"
-            : "text-soft hover:text-ink"
-        }`}
+        aria-current={pathname === PRIVATE_VIEWING.href ? "page" : undefined}
+        className={`${NAV_LINK} ${navTone(isHero, pathname === PRIVATE_VIEWING.href)}`}
       >
         Visit
       </Link>
@@ -212,11 +224,16 @@ export function SiteHeader() {
     (inHero || (typeof window !== "undefined" && (window.scrollY || 0) <= 10));
 
   /* Hero mode is white type with a shadow under it, for a header standing
-     on a dark picture. The home masthead is painted parchment now (see
-     components/Hero.jsx) and no route has such a picture, so nothing asks
-     for it; the header still goes transparent over that parchment, in the
-     ink it uses everywhere else. */
-  const isHero = false;
+     on a dark picture. It was switched off while the home masthead was
+     painted parchment, which wanted the header's ordinary ink. The
+     masthead is a film again (see components/Hero.jsx), so it is back:
+     over parchment this rule would have been wrong, and over the film the
+     ink it left behind was all but invisible.
+
+     Our Story's head is transparent too, but it is not a picture, so it
+     keeps the ink — which is why this is `overHomeHero` and not
+     `isTransparent`. */
+  const isHero = overHomeHero;
 
   // Transparent header: over home hero or at top of Our Story hero
   const isTransparent =
@@ -301,7 +318,7 @@ export function SiteHeader() {
         <div className="hidden justify-end items-center gap-5 xl:gap-7 lg:flex">
           <NavList items={NAV_RIGHT} pathname={pathname} isHero={isHero} />
           <div className="flex items-center gap-3">
-            <VisitMark isHero={isHero}>
+            <VisitMark isHero={isHero} pathname={pathname}>
               <NavbarSearch isHero={isHero} />
             </VisitMark>
             <MusicButton {...music} isHero={isHero} />
@@ -314,7 +331,7 @@ export function SiteHeader() {
             the end of the bar never crowds the lockup. */}
         <div className="flex items-center gap-3 justify-self-end lg:hidden">
           <span className="hidden sm:block">
-            <VisitMark isHero={isHero}>
+            <VisitMark isHero={isHero} pathname={pathname}>
               <NavbarSearch isHero={isHero} />
             </VisitMark>
           </span>

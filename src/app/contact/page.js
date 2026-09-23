@@ -43,7 +43,7 @@ export default async function ContactPage() {
             <div className="lg:col-span-7">
               <div className="border border-hairline bg-leaf/50 p-6 sm:p-10 shadow-sm">
                 <p className="script text-earth">Direct Message</p>
-                <h2 className="mt-1 font-display text-title text-ink">
+                <h2 className="mt-1 font-display text-title">
                   Send an Enquiry to Our Concierge
                 </h2>
                 <p className="line-clamp-2 mt-2 text-sm text-soft leading-relaxed">
@@ -61,7 +61,7 @@ export default async function ContactPage() {
             <div className="lg:col-span-5 space-y-8">
               <div>
                 <p className="stamp text-faint">Our Salons</p>
-                <h2 className="mt-2 text-title text-ink">Visit the Salons</h2>
+                <h2 className="mt-2 text-title">Visit the Salons</h2>
                 <p className="line-clamp-2 prose-line mt-3 text-sm text-soft">
                   Private viewing suites are open for walk-ins and scheduled appointments.
                 </p>
@@ -71,7 +71,7 @@ export default async function ContactPage() {
                 {BRANCHES.map((branch) => (
                   <div key={branch.id} className="border-b border-hairline pb-6">
                     <div className="flex items-baseline justify-between">
-                      <h3 className="font-medium text-ink">{branch.city}</h3>
+                      <h3 className="font-medium">{branch.city}</h3>
                       <span className="text-xs font-mono uppercase text-earth tracking-wider">
                         {branch.kind}
                       </span>

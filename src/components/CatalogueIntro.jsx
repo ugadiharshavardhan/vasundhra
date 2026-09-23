@@ -38,7 +38,7 @@ export function CatalogueIntro({ title, caption }) {
           book — is meant to be on screen at once. It was pushed down up to
           17rem once, to sit in a painted arch, which left the whole top of
           the page empty and the book below the fold. */}
-      <div className="relative mx-auto max-w-[84rem] px-4 pb-3 pt-7 text-center sm:px-8 sm:pt-8 md:pt-9 lg:px-10 lg:pb-4 lg:pt-10">
+      <div className="relative mx-auto max-w-[84rem] px-4 pb-1.5 pt-4 text-center sm:px-8 sm:pt-5 md:pt-6 lg:px-10 lg:pb-2 lg:pt-7">
         <h1 className="mx-auto max-w-[16ch] text-display leading-[1.02]">{title}</h1>
 
         {/* The house mark, opened out to carry the caption: a lozenge on a
@@ -46,7 +46,7 @@ export function CatalogueIntro({ title, caption }) {
             one SVG rather than a flex row of borders and a span so that
             the rule, the lozenge and the type keep their proportions to
             each other at every width. */}
-        <div className="mt-4 flex items-center justify-center gap-3 sm:gap-4">
+        <div className="mt-2.5 flex items-center justify-center gap-3 sm:gap-4">
           <Rule className="hidden h-2 w-16 flex-none text-earth/45 sm:block lg:w-24" />
           <p className="stamp text-soft">{caption}</p>
           <Rule

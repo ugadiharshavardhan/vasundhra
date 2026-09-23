@@ -74,14 +74,22 @@ export function NewsIntro({ news = [] }) {
       />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Centered Minimal Header */}
+        {/* The heading hangs on the left margin, where the rest of the
+            site's headings hang, and is set at section size rather than at
+            the size of a label — it was the smallest heading on the home
+            page and read as a caption for the two cards under it rather
+            than as the name of the section.
+
+            The tracking comes in as the size goes up: 0.28em is right for
+            a word set at 1rem and holds the letters apart like a fence at
+            three times that. */}
         <h2
           id="news-intro-heading"
-          className="text-base sm:text-lg md:text-xl tracking-[0.28em] text-ink uppercase text-center"
+          className="text-[clamp(1.6rem,1.1rem+1.9vw,2.6rem)] font-medium uppercase leading-[1.1] tracking-[0.16em] sm:tracking-[0.2em]"
         >
-          EXHIBITIONS
+          Exhibitions
         </h2>
-        <GoldRule className="mx-auto mt-3 mb-8 h-2 w-20 opacity-80 sm:mb-12 md:mb-14" />
+        <GoldRule className="mb-8 mt-4 h-2 w-20 opacity-80 sm:mb-12 md:mb-14" />
 
         {/* 2-Column Grid (Image, Date, Title only) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
@@ -138,7 +146,7 @@ export function NewsIntro({ news = [] }) {
                 </div>
 
                 {/* Centered Title */}
-                <h3 className="text-base sm:text-lg md:text-xl text-ink text-center leading-snug max-w-lg mx-auto">
+                <h3 className="text-base sm:text-lg md:text-xl text-center leading-snug max-w-lg mx-auto">
                   <Link
                     href={articleHref}
                     className="hover:text-earth transition-colors block"

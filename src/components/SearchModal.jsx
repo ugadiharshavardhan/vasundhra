@@ -181,7 +181,7 @@ export function SearchModal() {
         <div className="flex items-center justify-between border-b border-hairline/70 pb-4">
           <div className="flex items-center gap-3">
             <Crest className="h-6 w-auto text-earth" />
-            <h2 id="search-modal-title" className="script text-base text-ink font-medium tracking-wide">
+            <h2 id="search-modal-title" className="script text-base font-medium tracking-wide">
               Search Archival Collection
             </h2>
           </div>

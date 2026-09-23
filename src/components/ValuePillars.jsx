@@ -113,7 +113,7 @@ export function ValuePillars() {
           {PILLARS.map(({ title, desc, motif }) => (
             <div key={title} className="flex flex-col items-center text-center px-2 sm:px-4">
               <Medallion motif={motif} />
-              <h3 className="text-xs sm:text-sm text-ink">
+              <h3 className="text-xs sm:text-sm">
                 {title}
               </h3>
               <p className="line-clamp-2 mt-1 text-[0.72rem] sm:text-xs text-soft">

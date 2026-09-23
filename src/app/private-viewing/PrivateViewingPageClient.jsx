@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
 import { BRANCHES } from "@/data/branches";
 import {
   VIEWING_TYPES,
@@ -14,37 +13,44 @@ import {
   validateBooking,
 } from "@/data/privateViewing";
 import {
-  ArmchairIcon,
   ArrowRightIcon,
   CalendarIcon,
-  CharminarDrawing,
   ChevronDownIcon,
   ClockIcon,
-  DiamondIcon,
-  GatewayDrawing,
-  GopuramDrawing,
   IndiaFlag,
   OrnamentRule,
-  StarIcon,
 } from "@/components/PrivateViewingIcons";
 
-/* The head of the painting fades into the paper, so there is no seam
-   where it starts when the booking runs taller than the plate. */
-const PLATE_FEATHER = "linear-gradient(to bottom, transparent 0%, #000 6%)";
+/* How the miniature at the foot of the page dissolves. See where it is used.
 
-/* How each salon is shown on its card. `kind` in branches.js is written for
-   the store cards elsewhere and runs longer than these cards have room for. */
-const LOCATION_CARDS = {
-  hyderabad: { kind: "Flagship Store", Drawing: CharminarDrawing },
-  vijayawada: { kind: "Store", Drawing: GatewayDrawing },
-  visakhapatnam: { kind: "Consultation Office", Drawing: GopuramDrawing },
-};
+   A band, not an ellipse. Every other miniature on the site fades from its
+   own middle outwards, because every other miniature has its subject in
+   the middle. This plate has the opposite build — peacock pillar hard
+   against the left edge, pavilion at the top right, the lake along the
+   foot, and nothing at all in the centre, where the booking used to sit —
+   so a centre-out fade keeps the empty sky and dissolves every part of it
+   that is drawn. Two tries at an ellipse showed exactly that: one cut the
+   drawing off in straight lines, the next made it disappear.
 
-const REASONS = [
-  { Icon: DiamondIcon, label: "Personalised Attention" },
-  { Icon: ArmchairIcon, label: "A Comfortable, Private Setting" },
-  { Icon: StarIcon, label: "Access to Exclusive Collections" },
-];
+   So it fades up and down only, and runs off both sides of the window
+   instead of ending on them. An edge that is never on screen needs no
+   fading, and the plate was drawn full-bleed to begin with. The band is
+   struck low, where the lake is, and is gone before the footer under it
+   and before the form above it. */
+const FOOT_FADE =
+  "linear-gradient(to bottom, transparent 46%, rgba(0, 0, 0, 0.3) 62%, #000 80%, rgba(0, 0, 0, 0.32) 95%, transparent 100%)";
+
+/* A location card is the city's name and nothing else.
+
+   It used to carry a drawing of the city's landmark above the name — the
+   Charminar, a Mughal gateway, a gopuram — and under it what the salon is:
+   Flagship Store, Store, Consultation Office. Both are gone, in that
+   order. The drawings were the loudest thing in a form whose whole job is
+   to be quick; the second line was a distinction between the three that a
+   visitor choosing where to be seen does not need, and it made every card
+   two lines tall to say it. The drawings are still in PrivateViewingIcons
+   for whatever wants them next, and what each salon is is in branches.js,
+   where the Stores section reads it. */
 
 const EMPTY_FORM = { name: "", phone: "", date: "", time: "", viewingType: "" };
 
@@ -211,32 +217,38 @@ function PrivateViewingContent({ fontClassName }) {
   };
 
   return (
-    /* `clip-path` keeps the fixed painting below (phones and tablets)
-       inside this page: without it, it would show over the footer. It does
-       not become the painting's containing block, so the painting still
-       stays put while the page scrolls. */
+    /* `isolate` is what the miniature below is multiplied against: it makes
+       this <main> the stacking context, so the drawing blends into this
+       page's own paper and stops at its edges rather than reaching the
+       footer. `overflow-hidden` keeps it inside the page; it used to need a
+       clip-path as well, because the painting was fixed to the viewport. */
     <main
-      className={`relative grid min-h-screen grid-cols-1 overflow-hidden bg-paper [clip-path:inset(0)] ${fontClassName ?? ""}`}
+      className={`relative isolate min-h-screen overflow-hidden bg-paper ${fontClassName ?? ""}`}
     >
-      {/* The painted plate (/miniatures/form.png): peacock pillar on the
-          left, pavilion top right, the lake along the foot, an empty sky
-          in the middle for the booking to sit in. It is always drawn at
-          full width and never stretched or cropped at the sides.
+      {/* The same painting (/miniatures/form.png) — peacock pillar left,
+          pavilion top right, the lake along the foot — but no longer the
+          page's background.
 
-          Phones and tablets: fixed to the foot of the screen, so the
-          painting stays in view and frames the booking as it scrolls past,
-          and the bottom padding opens the whole scene out below the last
-          card. On a tablet the content column is narrow enough that the
-          peacock and the pavilion stay visible either side of it.
+          It was drawn at full width, in full colour, fixed to the foot of
+          the screen so it framed the booking as it scrolled. That made the
+          form a card floating on a picture. Now it is a miniature, treated
+          the way every other miniature on the site is (see .folio-motif in
+          globals.css): drained of its colour to the line, multiplied into
+          the paper so its own painted ground goes to the page's background,
+          and dissolved out from the middle on every side so no edge of it
+          is ever seen. It stands at the foot of the page, behind the form,
+          and thins away into the paper long before it reaches it.
 
-          From lg: it shares one grid cell with the content, so the page is
-          never shorter than the painting, and sits at the page's foot, so
-          the lake meets the footer. The content keeps inside the clear
-          middle (70% of the width) and stops above the lake (the 32% bottom
-          padding, measured against the same width as the painting). */}
+          It keeps the plate's own full width, so its left and right edges
+          are off the window rather than on it (see FOOT_FADE), and only a
+          band near its foot is ever visible.
+
+          The filter is its own too: the standing one lifts a painting's
+          washes past white, which on a plate this pale took the line with
+          them. This lifts less, so the drawing survives as line. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 select-none lg:static lg:col-start-1 lg:row-start-1 lg:self-end"
+        className="pointer-events-none absolute inset-x-0 bottom-0 select-none"
       >
         <Image
           src="/miniatures/form.png"
@@ -244,20 +256,31 @@ function PrivateViewingContent({ fontClassName }) {
           width={1136}
           height={1385}
           sizes="100vw"
-          style={{ maskImage: PLATE_FEATHER, WebkitMaskImage: PLATE_FEATHER }}
-          className="h-auto w-full"
+          style={{
+            "--motif": 0.55,
+            filter: "grayscale(1) brightness(1.16) contrast(1.4) sepia(0.2)",
+            maskImage: FOOT_FADE,
+            WebkitMaskImage: FOOT_FADE,
+          }}
+          className="folio-motif h-auto w-full"
         />
       </div>
 
-      <div className="relative col-start-1 row-start-1 pb-[112vw] pt-6 sm:pb-[32%] sm:pt-12 lg:pt-16">
+      <div className="relative pb-16 pt-6 sm:pb-24 sm:pt-12 lg:pb-28 lg:pt-16">
         <h1 className="sr-only">Book a private viewing</h1>
 
         <section
           className={`mx-auto w-full px-4 sm:max-w-[min(61rem,70%)] sm:px-0 ${SERIF}`}
         >
-          {/* Side by side from xl. The card keeps its own height and the
-              column beside it stretches to meet it, so the two end level. */}
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.44fr)_minmax(0,1fr)]">
+          {/* The card, and nothing else.
+
+              A photograph captioned "More Than Jewellery" and a panel of
+              three reasons to book used to stand beside it, and from xl the
+              two shared a grid. They are gone: a visitor on this page has
+              already decided, and the page they arrive on to book should be
+              the booking. What the salons are is the Stores section's job,
+              and why to come is the Experience page's. */}
+          <div className="grid grid-cols-1">
             {/* ── The booking card ── */}
             <div
               ref={cardRef}
@@ -271,7 +294,7 @@ function PrivateViewingContent({ fontClassName }) {
                   <h2
                     ref={confirmationRef}
                     tabIndex={-1}
-                    className={`mt-2 text-[1.55rem] font-normal leading-tight tracking-normal text-ink focus:outline-none sm:text-[1.85rem] ${SERIF}`}
+                    className={`mt-2 text-[1.55rem] font-normal leading-tight tracking-normal focus:outline-none sm:text-[1.85rem] ${SERIF}`}
                   >
                     Thank you, {booked.name.split(" ")[0]}.
                   </h2>
@@ -314,7 +337,7 @@ function PrivateViewingContent({ fontClassName }) {
                   </p>
                   <h2
                     id="pv-location-heading"
-                    className={`mt-2 text-[1.55rem] font-normal leading-tight tracking-normal text-ink sm:text-[1.85rem] ${SERIF}`}
+                    className={`mt-2 text-[1.55rem] font-normal leading-tight tracking-normal sm:text-[1.85rem] ${SERIF}`}
                   >
                     Choose your preferred location
                   </h2>
@@ -331,12 +354,11 @@ function PrivateViewingContent({ fontClassName }) {
                     className="mt-6 grid grid-cols-1 gap-3 @min-[28rem]:grid-cols-3"
                   >
                     {BRANCHES.map((b) => {
-                      const card = LOCATION_CARDS[b.id] ?? { kind: b.kind, Drawing: CharminarDrawing };
                       const checked = branch === b.id;
                       return (
                         <label
                           key={b.id}
-                          className={`relative flex cursor-pointer items-center gap-4 rounded-md border py-3 pl-4 pr-11 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-earth @min-[28rem]:flex-col @min-[28rem]:gap-0 @min-[28rem]:px-2 @min-[28rem]:pb-4 @min-[28rem]:pt-5 @min-[28rem]:text-center ${checked
+                          className={`relative flex cursor-pointer items-center rounded-md border py-3 pl-4 pr-11 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-earth @min-[28rem]:px-4 @min-[28rem]:py-4 ${checked
                             ? "border-[#a8763f] bg-[#f6ecdf] shadow-[0_0_0_1px_#a8763f]"
                             : "border-[#e6dccd] bg-[#fffdf9] hover:border-[#cdbba4]"
                             }`}
@@ -353,17 +375,13 @@ function PrivateViewingContent({ fontClassName }) {
                             }}
                             className="sr-only"
                           />
-                          <card.Drawing className="h-11 w-14 shrink-0 @min-[28rem]:h-[3.6rem] @min-[28rem]:w-[4.5rem]" />
-                          <span className="min-w-0 @min-[28rem]:mt-2.5">
-                            <span className="block text-[1.08rem] leading-snug text-ink">{b.city}</span>
-                            <span className="block text-[0.92rem] leading-snug text-ink/70">
-                              {card.kind}
-                            </span>
+                          <span className="block min-w-0 text-[1.08rem] leading-snug text-ink">
+                            {b.city}
                           </span>
                           {/* the radio mark */}
                           <span
                             aria-hidden="true"
-                            className={`absolute right-3.5 top-1/2 flex h-[1.1rem] w-[1.1rem] -translate-y-1/2 items-center justify-center rounded-full border bg-[#fffdf9] @min-[28rem]:right-2.5 @min-[28rem]:top-2.5 @min-[28rem]:translate-y-0 ${checked ? "border-[#8f6436]" : "border-[#cbbba6]"
+                            className={`absolute right-3.5 top-1/2 flex h-[1.1rem] w-[1.1rem] -translate-y-1/2 items-center justify-center rounded-full border bg-[#fffdf9] ${checked ? "border-[#8f6436]" : "border-[#cbbba6]"
                               }`}
                           >
                             {checked && <span className="h-[0.55rem] w-[0.55rem] rounded-full bg-[#8f6436]" />}
@@ -543,55 +561,6 @@ function PrivateViewingContent({ fontClassName }) {
               </p>
             </div>
 
-            {/* ── Beside it ── */}
-            <aside className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:flex xl:flex-col">
-              <figure className="relative isolate min-h-[15rem] overflow-hidden rounded-md border border-[#e9dfcf] shadow-[0_22px_48px_-30px_rgba(74,52,30,0.55)] xl:aspect-[4/3] xl:min-h-0 xl:shrink-0">
-                <Image
-                  src="/photos/web/full/VD_12.03.25_97700R.webp"
-                  alt="A gold choker and temple coin necklace worn over purple silk"
-                  fill
-                  sizes="(min-width: 1280px) 26rem, (min-width: 1024px) 35vw, (min-width: 640px) 70vw, 100vw"
-                  className="object-cover object-[50%_56%]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#1b120b]/85 via-[#1b120b]/40 to-transparent" />
-                <figcaption className="absolute inset-y-0 left-0 flex max-w-[64%] flex-col justify-center px-7 sm:px-8">
-                  <p className="text-[1.9rem] leading-[1.08] text-[#f6ecdc]">
-                    More Than
-                    <br />
-                    Jewellery
-                  </p>
-                  <p className="mt-3 line-clamp-2 text-[0.98rem] leading-snug text-[#f6ecdc]/85">
-                    A closer connection with what&rsquo;s rare.
-                  </p>
-                </figcaption>
-              </figure>
-
-              <div className="flex flex-col rounded-md border border-[#e9dfcf] bg-[#fcf9f4] px-7 py-8 shadow-[0_22px_48px_-30px_rgba(74,52,30,0.55)] sm:px-8 xl:flex-1">
-                <h2 className={`text-[1.6rem] font-normal leading-tight tracking-normal text-ink sm:text-[1.8rem] ${SERIF}`}>
-                  Why a Private Viewing?
-                </h2>
-                <ul className="mt-6 space-y-4">
-                  {REASONS.map(({ Icon, label }) => (
-                    <li key={label} className="flex items-center gap-5">
-                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#e3d5c1] bg-[#fbf5ec] text-earth">
-                        <Icon className="h-6 w-6" />
-                      </span>
-                      <span className="text-[1.1rem] leading-snug text-ink/90">{label}</span>
-                    </li>
-                  ))}
-                </ul>
-                <OrnamentRule className="mt-auto pt-8 text-earth" />
-                <Link
-                  href="/#our-store"
-                  className="mx-auto mt-5 flex w-fit items-center gap-2 font-body text-[0.8rem] tracking-[0.06em] text-ink/85 transition-colors hover:text-earth"
-                >
-                  <span className="underline decoration-ink/35 underline-offset-[5px]">
-                    Explore Our Locations
-                  </span>
-                  <ArrowRightIcon className="h-4 w-4" />
-                </Link>
-              </div>
-            </aside>
           </div>
         </section>
       </div>

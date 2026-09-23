@@ -1,62 +1,23 @@
-import { Grain, Motif } from "./Folio";
+import { Grain } from "./Folio";
 
 /* The ground of the Jewellery and Wedding pages.
    ══════════════════════════════════════════════════════════════════════
 
    The same paper as the home page (bg-paper on the <main>, the folio's
-   champagne), with the home page's own miniatures standing at its edges
-   and dissolving into it: a bough and a pavilion down its sides, and the
-   lotus ledge and the peacock on its chhatri at its foot. Each is a
-   <Motif>, so it is drained to its line, multiplied into the paper and
-   faded out from its middle on every side (see .folio-motif in
-   globals.css): none of them ever shows an edge, and the middle of the
-   page, where the title and the book stand, is clear paper.
+   champagne) and its tooth, and nothing else.
 
-   Nothing stands at the head of the page. The lady under her tree and the
-   rider used to flank the title there; they are gone, so the title block
-   and the categories open on bare paper and the book starts higher. The
-   margins begin level with the book, which is what they are drawn for.
+   Miniatures used to stand at its edges and dissolve into it: the lady
+   under her tree and the rider at the head of the page, then a bough and
+   a pavilion down its sides, then the lotus ledge and the peacock on its
+   chhatri at its foot. They were taken away in two passes, the head ones
+   first and the rest after, and they are not to come back: the book is
+   what these two pages are for, it is now nearly the height of the
+   screen, and anything drawn in the margins beside it is competing with
+   it rather than framing it.
 
-   It replaces a single painted plate (/miniatures/jewellerypagebg.png)
-   stretched over the whole page, which had a paper of its own that was
-   not the home page's.
-
-   The page's <main> must carry the `folio` class: it is the stacking
-   context the motifs (z-index -2) and the grain (-1) are laid in, above
-   the paper and under the content. */
+   The page's <main> keeps the `folio` class. Nothing is laid in that
+   stacking context any more except the grain, but the class is also what
+   clips the page horizontally without opening a scrollbar. */
 export function MiniatureGround() {
-  return (
-    <>
-      {/* down the sides of the book, where the margins are wide enough */}
-      <Motif
-        name="bough-dome"
-        flip
-        opacity={0.5}
-        sizes="16vw"
-        className="-left-[2%] top-[38%] hidden w-[16vw] max-w-[19rem] lg:block"
-      />
-      <Motif
-        name="pavilion-tower"
-        opacity={0.5}
-        sizes="12vw"
-        className="-right-[1%] top-[34%] hidden w-[12vw] max-w-[14rem] lg:block"
-      />
-
-      {/* the foot of the page */}
-      <Motif
-        name="lotus-ledge"
-        opacity={0.6}
-        sizes="(min-width: 1024px) 15vw, 30vw"
-        className="-left-[4%] bottom-0 w-[30vw] sm:w-[22vw] lg:-left-[1%] lg:w-[15vw] lg:max-w-[17rem]"
-      />
-      <Motif
-        name="peacock-chhatri"
-        opacity={0.6}
-        sizes="(min-width: 1024px) 16vw, 32vw"
-        className="-right-[5%] bottom-0 w-[32vw] sm:w-[22vw] lg:-right-[1%] lg:w-[16vw] lg:max-w-[18rem]"
-      />
-
-      <Grain />
-    </>
-  );
+  return <Grain />;
 }

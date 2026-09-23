@@ -80,6 +80,16 @@ button{font:inherit}
   position:relative;display:grid;justify-items:center;align-content:center;
   min-height:100vh;min-height:100dvh;overflow-anchor:none;
   padding:clamp(20px,4svh,40px) 0;
+  /* The book leans and scales under a perspective (.sb-tilt), and a
+     transformed element paints outside the box it was laid out in. That
+     visual overflow counts towards the document's scroll height: the hero
+     measured exactly the height of the frame and the document still came
+     out 17px taller, so the frame grew a scrollbar — and a scrollbar here
+     swallows the wheel before the page behind can have it.
+
+     `clip` rather than `hidden`: it cuts the overflow off without making
+     this a scroll container of its own, which is what `hidden` would do. */
+  overflow:clip;
 }
 
 /* ---------------- sketchbook ---------------- */
@@ -88,7 +98,12 @@ button{font:inherit}
 .sb-wrap{display:grid;justify-items:center;gap:22px;width:100%;position:relative;z-index:2}
 .sb-stage{
   display:flex;align-items:center;justify-content:center;width:100%;
-  max-width:1120px;margin-inline:auto;   /* so the arrows sit near the book */
+  /* Wide enough for the book at its largest plus an arrow either side.
+     It was 1120px, then 1460px, and each in its turn became the binding
+     constraint once the book was allowed to grow: the arrows stayed put
+     and the book stopped growing to keep clear of them. Given as a share
+     of the width it can no longer be the thing that decides. */
+  max-width:98vw;margin-inline:auto;   /* so the arrows sit near the book */
   position:relative;
   touch-action:pan-y;
 }
@@ -106,19 +121,42 @@ button{font:inherit}
    the desk, while only .sb-tilt leans and scales underneath it. */
 .sb-3d{
   position:relative;flex:1 1;min-width:0;
-  /* The book is 1.44 wide for 1 high. What is left of the height after it
-     goes to two things: about 110px of counter, tools and hint under the
-     book, and the hero's own padding above and below — and that padding is
-     4svh a side, not a constant.
+  /* The book is 1.44 wide for 1 high, so the width it may have is the
+     height left for it times 1.44. What the height goes to besides the
+     book is two things, and both were guessed wrong before:
 
-     It was written as a flat 150px, which is right at one height and wrong
-     either side of it. Embedded in the Jewellery page at a 736px frame the
-     real chrome is 159px, so the document came out 745px in a 736px frame
-     and the frame grew its own scrollbar — nine pixels of overflow, and a
-     scrollbar down the side of the painting that swallows the wheel before
-     the page can have it. Subtracting the padding as the percentage it
-     actually is keeps the sum right at every height. */
-  max-width:min(940px, calc((92svh - 110px) * 1.44));
+     - the counter, the tools and the hint under it. Measured, this is a
+       flat 98px, and stays 98px from 1440 up to 2560. It has been written
+       here as 150, then 110, then 130.
+     - the hero's padding, above and below. This was subtracted as `8svh`,
+       on the reading that the padding is 4svh a side. It is not: it is
+       `clamp(20px,4svh,40px)`, so it stops growing at 40px a side. Above
+       a 1000px frame the formula was therefore taking off more than the
+       padding really costs — which only made the book smaller than it
+       had to be — while the under-counted chrome made the document taller
+       than the frame. The document came out 5 to 14px over and the frame
+       grew its own scrollbar, which swallows the wheel before the page
+       can have it.
+
+     So: the whole height, less 98px of chrome, less the padding at its
+     largest (40px a side), less 8px of slack for the rounding. Below
+     about a 1000px frame the padding is smaller than 40 and the book is
+     merely a few pixels under what it could be, which is the right way to
+     be wrong about this.
+
+     The width term is what the book is actually asking for: nearly the
+     whole width it is given. That is the size it used to reach only by
+     being zoomed to 150%, which was never the right way to get there —
+     the zoom is a transform, so at 150% the spread was drawn over its own
+     box and the top and foot of the book were cut off by the frame. Laid
+     out at this size instead, the whole of it is there, and the zoom is
+     free to go on being what it is for: a closer look.
+
+     The flat cap is what the book will not grow past however much room it
+     is given, for a very wide window. It was 940px, then 1240px, and each
+     was the only thing still holding the book small once the frame around
+     it had grown. */
+  max-width:min(1200px, 72vw, calc((100svh - 186px) * 1.44));
   perspective:1750px;perspective-origin:50% 46%;
 }
 .sb-tilt{
@@ -389,6 +427,15 @@ button{font:inherit}
 }
 .plate-photo img{
   width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(.94) contrast(.97) brightness(1.015);
+}
+/* The same photograph, as a background, for the copies inside a turning
+   strip. cover/center matches object-fit:cover, and the filter sits on
+   this layer alone so the printed edge drawn by ::after is not filtered
+   with it. */
+.plate-photo .flatphoto{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
   filter:saturate(.94) contrast(.97) brightness(1.015);
 }
 /* Drawn over the plate rather than under it: the printed edge has to sit on
@@ -872,19 +919,36 @@ function el(t,c){const e=document.createElement(t);if(c)e.className=c;return e}
    and all it bought was a second file per plate that had not finished
    loading when the leaf lifted — a page that turned blank on the first
    turn. One size, already decoded, is both simpler and correct. */
-function spreadEl(i,inert){
+function spreadEl(i,inert,flat){
   const p=PLATES[i];
   const s=el('div','spread');
   const paper=el('div','paper');
 
   const recto=el('div','leaf recto');
   const frame=el('div','plate-photo');
-  const im=new Image();
-  im.src=resolvePhotoUrl(p);
-  im.alt=p.alt;
-  im.draggable=false;
-  im.decoding='async';
-  frame.appendChild(im);
+  if(flat){
+    /* A slice inside a turning strip takes the photograph as a background
+       rather than as an <img>.
+
+       The twenty-four copies a turn builds were twenty-four new Image
+       elements, created in one go at the moment the leaf lifts. They all
+       name the same file, so the bitmap is decoded once — but each element
+       is still its own resource to hook up and its own async decode to
+       schedule, and that burst is what the turn stalls on before its first
+       frame. A background names the same resource without adding an
+       element to load, and each of these is clipped to about fifty pixels
+       of the spread anyway. */
+    const ph=el('div','flatphoto');
+    ph.style.backgroundImage='url("'+resolvePhotoUrl(p)+'")';
+    frame.appendChild(ph);
+  }else{
+    const im=new Image();
+    im.src=resolvePhotoUrl(p);
+    im.alt=p.alt;
+    im.draggable=false;
+    im.decoding='async';
+    frame.appendChild(im);
+  }
   recto.appendChild(frame);
 
   const verso=el('div','leaf verso');
@@ -957,6 +1021,25 @@ const CASTS=[['.sb-cast.ambient',.42],['.sb-cast.contact',.5],['.sb-cast.hair',.
 /* build the strip chain once per turn; the offsets are pure geometry, so
    they never need touching again while it animates */
 function buildCurl(dir,from,to){
+  /* A turn dresses 2N faces, and between them they show only two pages:
+     the one being turned away from and the one being turned to. Building
+     a spread from scratch for each face meant two dozen runs of spreadEl,
+     each making a paper, two leaves, a photograph frame, a heading and a
+     specification list from nothing — the better part of four hundred
+     elements, put together in the one synchronous stretch between the
+     press and the first frame of the turn. That stretch is what the turn
+     stalls on.
+
+     So each of the two pages is built once and stamped out. cloneNode is
+     a copy inside the engine rather than a script walking the same ground
+     again, and these copies are inert — no listeners, no ids — which is
+     exactly what clones can be trusted with. */
+  const protos=new Map();
+  const protoFor=page=>{
+    let pr=protos.get(page);
+    if(!pr){pr=spreadEl(page,true,true);protos.set(page,pr);}
+    return pr;
+  };
   strips=[];
   rig={dir:dir,curl:null,lights:[],gutters:[]};
   const c=el('div','curl '+dir);
@@ -973,7 +1056,7 @@ function buildCurl(dir,from,to){
     const B='calc('+(i+1)+' * '+sw+' - '+gut+')';            /* faces the to-page    */
     const f=el('div','face front'), b=el('div','face back');
     const dress=(e,page,px)=>{
-      const sp=spreadEl(page,true);
+      const sp=protoFor(page).cloneNode(true);
       sp.style.left=px;
       e.appendChild(sp);
     };
@@ -1274,11 +1357,24 @@ stage.addEventListener('pointerdown',e=>{
   startTurn(dir,0);
   drag={dir:dir,x0:e.clientX,w:r.width,moved:0,vel:0,tPrev:performance.now()};
 });
+/* How far the hand has to travel to carry a leaf all the way over.
+
+   It was 62% of the book's width, and nothing else. That is a fair rule
+   for a book of one size, and this one is not: on the Jewellery and
+   Wedding pages the spread is now most of the window, so the throw had
+   grown to a thousand pixels, and the 42% of it needed to commit a turn
+   to more than four hundred. A normal drag no longer reached either, so
+   the leaf lifted, fell back, and the book read as refusing to turn.
+
+   Capped, the throw stops growing with the book. A leaf still answers the
+   hand in proportion for any book narrower than about 850px, and past
+   that the gesture stays the size of a gesture. */
+const THROW_MAX=430;
 stage.addEventListener('pointermove',e=>{
   if(!drag)return;
   const dx=e.clientX-drag.x0;
   drag.moved=Math.max(drag.moved,Math.abs(dx));
-  const raw=(drag.dir==='next'? -dx : dx)/(drag.w*0.62);
+  const raw=(drag.dir==='next'? -dx : dx)/Math.min(drag.w*0.62,THROW_MAX);
   const t=Math.max(0,Math.min(1,raw));
   const now=performance.now();
   drag.vel=(t-(turn?turn.t:0))/Math.max(0.001,(now-drag.tPrev)/1000);

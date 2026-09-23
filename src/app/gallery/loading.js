@@ -1,8 +1,8 @@
 import {
-  SkeletonBox,
   SkeletonLine,
   SkeletonPlate,
   SkeletonScreen,
+  SkeletonWall,
 } from "@/components/Skeleton";
 
 /* The salon archive: the title in the page's left margin with the drifting
@@ -26,14 +26,8 @@ export default function Loading() {
               <SkeletonLine className="mt-8 h-3 w-40" />
             </div>
 
-            <div className="flex h-[24rem] items-center justify-center gap-4 overflow-hidden sm:h-[32rem] lg:h-[min(86vh,52rem)]">
-              {Array.from({ length: 6 }, (_, i) => (
-                <div key={i} className={`flex flex-none flex-col gap-4 ${i % 2 ? "translate-y-16" : ""}`}>
-                  {Array.from({ length: 3 }, (_, j) => (
-                    <SkeletonBox key={j} className="h-[164px] w-[124px] opacity-60 sm:h-[228px] sm:w-[172px]" />
-                  ))}
-                </div>
-              ))}
+            <div className="h-[24rem] sm:h-[32rem] lg:h-[min(86vh,52rem)]">
+              <SkeletonWall />
             </div>
           </div>
 

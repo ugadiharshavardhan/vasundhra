@@ -1,16 +1,9 @@
 "use client";
 
-import {
-  useState,
-  useMemo,
-  useEffect,
-  useCallback,
-  useRef,
-  useSyncExternalStore,
-} from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import DriftWall from "@/components/DriftWall";
+import { GalleryWall } from "@/components/GalleryWall";
 
 /* The full salon archive — the Gallery route.
 
@@ -29,55 +22,14 @@ import DriftWall from "@/components/DriftWall";
 
 const ALL = "all";
 
-/* The wall in the site's own colours: the tiles rest a little sunk into the
-   parchment, washed with it, and come up to full colour when lifted. */
-const WALL_STYLE = {
-  gap: 16,
-  radius: 2,
-  tilt: 16,
-  turn: -14,
-  perspective: 1200,
-  depth: 120,
-  speed: 30,
-  variance: 0.45,
-  parallax: 0.5,
-  lift: 56,
-  dim: 0.9,
-  overlayColor: "#efe4d2",
-  overlayOpacity: 0.22,
-  tileColor: "#e8decb",
-  shadowColor: "rgba(43, 39, 33, 0.5)",
-  focusColor: "#9a6a3e",
-};
+/* The wall itself — its colours, its tile sizes and the mask that dissolves
+   its edges into the paper — is GalleryWall, which the landing page's
+   gallery section runs too.
 
-/* The wall's own mask fades it towards its top and its middle, which on
-   the component's dark demo ground reads as depth; here it left a hard
-   edge on the left, against the title, and at the foot. This one lets all
-   four sides dissolve into the paper instead. */
-const WALL_MASK =
-  "linear-gradient(to right, transparent 0%, #000 16%, #000 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 14%, #000 80%, transparent 100%)";
-const WALL_EDGES = { maskImage: WALL_MASK, WebkitMaskImage: WALL_MASK };
-
-/* How long the wall takes to fade out before it is handed the new set. */
+   How long the wall takes to fade out before it is handed the new set. That
+   belongs here rather than with the wall: it is the speed of this page's
+   category swap, and the landing page has no categories to swap. */
 const WALL_FADE_MS = 280;
-
-/* Tile size by screen: portrait, like the photographs, and smaller on a
-   phone so three columns still show across it. */
-const TILE_PHONE = { tileWidth: 124, tileHeight: 164 };
-const TILE_WIDE = { tileWidth: 172, tileHeight: 228 };
-
-const PHONE_QUERY = "(max-width: 639px)";
-const subscribePhone = (onChange) => {
-  const mq = window.matchMedia(PHONE_QUERY);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-};
-const readPhone = () => window.matchMedia(PHONE_QUERY).matches;
-const readPhoneOnServer = () => false;
-
-function usePhoneWidth() {
-  return useSyncExternalStore(subscribePhone, readPhone, readPhoneOnServer);
-}
 
 /* Under its group's heading "Occasion jewellery" only needs to say
    "Occasion". */
@@ -92,6 +44,36 @@ const toPhoto = (plate) => ({
   thumb: plate.thumb,
   full: plate.full,
 });
+
+/* One photograph in the grid.
+
+   The grid is thirty-five photographs deep and a visitor scrolls into it
+   faster than it loads, so each frame holds the paper's own tint until its
+   own photograph has decoded, then fades it up. Without that the grid is a
+   column of hard-edged tan rectangles that snap to full photographs one by
+   one, which reads as the page breaking rather than the page arriving.
+
+   `onLoad` fires for a cached photograph too, after paint, so a second
+   visit fades rather than flashing — the duration is short enough that it
+   reads as the image settling, not as an animation. */
+function GridPhoto({ photo }) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan">
+      <Image
+        src={photo.thumb}
+        alt={photo.alt}
+        fill
+        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
+        onLoad={() => setLoaded(true)}
+        className={`object-cover object-center transition-opacity duration-500 ease-out motion-reduce:transition-none ${
+          loaded ? "opacity-100" : "opacity-0"
+        }`}
+      />
+    </div>
+  );
+}
 
 function CategoryFilter({ groups, total, active, onChange, className = "" }) {
   const button = (id, label, count) => {
@@ -146,7 +128,6 @@ export function JewelleryGallery({ plates = [], groups = [] }) {
   /* The lightbox steps through the set it was opened from: the filtered
      grid, or whatever the wall is showing. */
   const [lightbox, setLightbox] = useState(null);
-  const phone = usePhoneWidth();
 
   const labelFor = useCallback(
     (id) => {
@@ -254,13 +235,9 @@ export function JewelleryGallery({ plates = [], groups = [] }) {
             wallShown ? "opacity-100" : "opacity-0"
           }`}
         >
-          <DriftWall
+          <GalleryWall
             items={wallItems}
-            columns="auto"
-            {...WALL_STYLE}
-            {...(phone ? TILE_PHONE : TILE_WIDE)}
             onSelect={handleWallSelect}
-            style={WALL_EDGES}
             label={`${
               wallCategory === ALL ? "The salon archive" : labelFor(wallCategory)
             }, drifting. Press a photograph to open it.`}
@@ -290,15 +267,7 @@ export function JewelleryGallery({ plates = [], groups = [] }) {
                 onClick={() => openPhoto(filteredPhotos, photo, labelFor(activeCategory))}
                 className="group block w-full text-left"
               >
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan">
-                  <Image
-                    src={photo.thumb}
-                    alt={photo.alt}
-                    fill
-                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
-                    className="object-cover object-center"
-                  />
-                </div>
+                <GridPhoto photo={photo} />
 
                 <div className="mt-3 sm:mt-4 flex items-baseline justify-between gap-4 border-t border-hairline pt-3">
                   <span className="script text-earth transition-colors group-hover:text-bark">

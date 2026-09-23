@@ -192,7 +192,7 @@ export async function House() {
 
             <h2
               id="house-heading"
-              className="mt-4 font-display text-section leading-[1.12] text-ink sm:mt-5"
+              className="mt-4 font-display text-section leading-[1.12] sm:mt-5"
             >
               Everything here begins as a{" "}
               <span className="italic text-earth">Story</span>

@@ -61,47 +61,53 @@ export async function FamilyLegacy() {
       />
 
       <div className="relative mx-auto max-w-[84rem] px-5 py-14 sm:px-10 sm:py-20 lg:px-14 lg:py-24 xl:px-20">
-        <div className="grid items-center gap-x-14 gap-y-7 lg:grid-cols-[1.45fr_1fr] lg:grid-rows-[auto_auto] lg:gap-y-0">
-          {/* Title */}
-          <div className="lg:col-start-2 lg:row-start-1 lg:self-end lg:pb-5 lg:pl-4">
-            <p className="stamp text-soft">A family legacy</p>
-            <h2
-              id="family-heading"
-              className="font-title mt-4 text-[clamp(1.9rem,1.3rem+2.4vw,3.2rem)] font-medium leading-[1.12] tracking-[-0.015em] text-earth"
-            >
-              Bound by
-              <br />
-              More Than Gold
-            </h2>
-            <span aria-hidden="true" className="mt-6 block h-px w-14 bg-earth/60" />
-          </div>
+        {/* The title stands over the photograph, centred on it, and the
+            photograph is centred in the section under it.
 
-          {/* Photograph */}
-          <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
-            <div className="relative border border-gold/50 p-[6px]">
-              <Corner className="-left-[3px] -top-[3px]" />
-              <Corner className="-right-[3px] -top-[3px]" />
-              <Corner className="-bottom-[3px] -left-[3px]" />
-              <Corner className="-bottom-[3px] -right-[3px]" />
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-tan">
-                <Image
-                  src={photo}
-                  alt={photoAlt}
-                  fill
-                  sizes="(min-width: 1280px) 46rem, (min-width: 1024px) 56vw, 100vw"
-                  className="object-cover object-[50%_0%]"
-                  unoptimized={!canOptimize(photo)}
-                />
-              </div>
+            The two used to sit side by side, the photograph filling a wide
+            left column and the words stacked in a narrow right one. The
+            family photograph is the subject of this section, and a subject
+            reads as the subject when it is in the middle with its name
+            above it — off to one side with a column of type beside it, it
+            read as an illustration to the words. */}
+        <div className="text-center">
+          <p className="stamp text-soft">A family legacy</p>
+          <h2
+            id="family-heading"
+            className="font-title mt-4 text-[clamp(1.9rem,1.3rem+2.4vw,3.2rem)] font-medium leading-[1.12] tracking-[-0.015em] text-earth"
+          >
+            Bound by More Than Gold
+          </h2>
+          <span
+            aria-hidden="true"
+            className="mx-auto mt-6 block h-px w-14 bg-earth/60"
+          />
+        </div>
+
+        {/* Held to a measure of its own rather than the section's full
+            width: at 84rem the photograph became the whole page, and the
+            margins the miniatures stand in closed up. */}
+        <div className="mx-auto mt-10 max-w-[58rem] sm:mt-12 lg:mt-14">
+          <div className="relative border border-gold/50 p-[6px]">
+            <Corner className="-left-[3px] -top-[3px]" />
+            <Corner className="-right-[3px] -top-[3px]" />
+            <Corner className="-bottom-[3px] -left-[3px]" />
+            <Corner className="-bottom-[3px] -right-[3px]" />
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-tan">
+              <Image
+                src={photo}
+                alt={photoAlt}
+                fill
+                sizes="(min-width: 1024px) 58rem, 100vw"
+                className="object-cover object-[50%_0%]"
+                unoptimized={!canOptimize(photo)}
+              />
             </div>
           </div>
 
-          {/* The line */}
-          <div className="lg:col-start-2 lg:row-start-2 lg:self-start lg:pl-4">
-            <p className="font-description max-w-[22ch] text-[1.05rem] leading-[1.55] text-soft sm:text-[1.15rem] lg:mt-1">
-              Jewellery that carries our story, your tomorrow.
-            </p>
-          </div>
+          <p className="font-description mx-auto mt-7 max-w-[34ch] text-center text-[1.05rem] leading-[1.55] text-soft sm:text-[1.15rem]">
+            Jewellery that carries our story, your tomorrow.
+          </p>
         </div>
 
         {founders.length > 0 && (

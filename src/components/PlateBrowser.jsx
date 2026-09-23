@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SketchbookFrame } from "./SketchbookFrame";
+import { BOOK_BOX, BOOK_FRAME, SketchbookFrame } from "./SketchbookFrame";
+import { SkeletonBook } from "./Skeleton";
 import { CategoryTabs } from "./CategoryTabs";
 import { PlateZoom } from "./PlateZoom";
 import { RequestDetailsModal } from "./RequestDetailsModal";
@@ -62,6 +63,9 @@ export function PlateBrowser({
   const [activeCategory, setActiveCategory] = useState(arriving);
   const [openId, setOpenId] = useState(null);
   const [enquiryId, setEnquiryId] = useState(null);
+  /* The frame's load event, which is the book's photographs decoded too:
+     an iframe fires load once its document and its subresources are done. */
+  const [bookReady, setBookReady] = useState(false);
 
   const frameRef = useRef(null);
   const lastFocused = useRef(null);
@@ -234,7 +238,7 @@ export function PlateBrowser({
 
   return (
     <>
-      <div className="mx-auto max-w-[84rem] px-6 sm:px-10">
+      <div className="mx-auto w-full max-w-[84rem] px-6 sm:px-10">
         <CategoryTabs
           categories={categories}
           active={activeCategory}
@@ -246,12 +250,44 @@ export function PlateBrowser({
 
       {/* The book follows close on the categories: the two are one control
           and its result, and the page is read from the top, so every rule
-          of space between them is a rule of space the book starts lower by. */}
-      <div className="mt-5 lg:mt-6">
+          of space between them is a rule of space the book starts lower by.
+
+          BOOK_BOX gives it nearly the height of the window, so the book is
+          as large as it can be drawn. The page scrolls to it. */}
+      <div className={`relative mt-3 lg:mt-4 ${BOOK_BOX}`}>
         {/* A row pressed while the frame was still on about:blank posted into
             a window that was about to be thrown away. This is the one moment
             at which the real document is known to exist. */}
-        <SketchbookFrame frameRef={frameRef} group={group} onLoad={tellBook} />
+        <SketchbookFrame
+          frameRef={frameRef}
+          group={group}
+          onLoad={() => {
+            tellBook();
+            setBookReady(true);
+          }}
+          className={`block w-full border-0 transition-opacity duration-500 ease-out motion-reduce:transition-none ${BOOK_FRAME} ${
+            bookReady ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        {/* The book is a document of its own, and the route's fallback is
+            gone the moment this page's own data arrives — which is well
+            before that document has fetched and drawn its photographs. Until
+            it has, the frame is a blank cream rectangle the size of the
+            book. The same skeleton the route showed stays over it until the
+            frame's load event, so the wait reads as one wait rather than a
+            page that arrives and then sits empty.
+
+            aria-hidden and no role: the page around it has already been
+            announced, and the book announces itself when it arrives. */}
+        {!bookReady && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 animate-pulse motion-reduce:animate-none"
+          >
+            <SkeletonBook />
+          </div>
+        )}
       </div>
 
       {plate && (

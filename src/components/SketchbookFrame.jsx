@@ -39,11 +39,40 @@
 
 const SOURCE_URL = "/landing-pages/archival-sketchbook.html";
 
+/* How tall the frame stands.
+   ══════════════════════════════════════════════════════════════════════
+
+   The frame fills its box, and from md the box is nearly the height of
+   the window (see `.book-box` in globals.css).
+
+   The book is drawn as large as that height allows and the page scrolls
+   to it. It was fitted into what the title and the categories left over
+   for a while, so the whole page sat on one screen — and that made the
+   book small, which is the opposite of what these two pages are for. The
+   book is what a visitor came to look at; the title can go off the top of
+   the screen while they do.
+
+   Below md the rule runs the other way, and is unchanged: the book is
+   1.44 wide for 1 high and a phone gives it no more width than the
+   screen, so the height it wants is fixed by the width it is given, plus
+   the room the counter, the tools and the hint take underneath.
+
+   Both of these are authored CSS in globals.css (`.book-frame` and
+   `.book-box`) rather than Tailwind utilities. They have to be shared by
+   three files — this one, PlateBrowser and the route's skeleton — and a
+   shared class list only reaches Tailwind as `${A_CONSTANT}` inside a
+   template string. Its scanner reads source text, so what it generated
+   from that was unreliable: `md:h-full` was never emitted at all, the
+   iframe kept its 150px default, and the book came out the size of a
+   postage stamp. A real class cannot be missed. */
+export const BOOK_FRAME = "book-frame";
+export const BOOK_BOX = "book-box";
+
 export function SketchbookFrame({
   frameRef,
   onLoad,
   group,
-  className = "block h-[calc(100vw/1.44+10.5rem)] w-full border-0 md:h-[min(46rem,calc(100svh-var(--header-h)))]",
+  className = `block w-full border-0 ${BOOK_FRAME}`,
 }) {
   const src = group ? `${SOURCE_URL}?group=${encodeURIComponent(group)}` : SOURCE_URL;
 

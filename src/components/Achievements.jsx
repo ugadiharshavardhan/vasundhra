@@ -93,7 +93,7 @@ export function Achievements({ achievements = [] }) {
 
             <h2
               id="achievements-heading"
-              className="text-xl sm:text-2xl md:text-3xl text-ink tracking-[0.14em] uppercase font-display leading-snug"
+              className="text-xl sm:text-2xl md:text-3xl tracking-[0.14em] uppercase font-display leading-snug"
             >
               Enduring Milestones &amp; Honours
             </h2>
@@ -138,7 +138,7 @@ export function Achievements({ achievements = [] }) {
                     )}
 
                     {/* Main Milestone Title */}
-                    <h3 className="text-lg sm:text-xl md:text-2xl text-ink font-display font-medium leading-snug mb-3 tracking-wide">
+                    <h3 className="text-lg sm:text-xl md:text-2xl font-display font-medium leading-snug mb-3 tracking-wide">
                       {activeItem.title}
                     </h3>
 

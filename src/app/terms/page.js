@@ -202,7 +202,7 @@ export default function TermsPage() {
                     Section {sec.number}
                   </span>
                 </div>
-                <h2 className="mt-2 text-title text-ink">
+                <h2 className="mt-2 text-title">
                   {sec.title}
                 </h2>
                 <div className="mt-5 text-sm sm:text-base leading-relaxed">

@@ -76,6 +76,7 @@ export const TONE = {
   experience: SITE_TONE,
   family: SITE_TONE,
   milestones: SITE_TONE,
+  gallery: SITE_TONE,
   exhibitions: SITE_TONE,
   // the store deepens into the footer, which begins on its last tone
   store: `linear-gradient(to bottom, ${SITE_TONE} 55%, #e6d4b5)`,

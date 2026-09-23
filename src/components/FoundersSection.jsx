@@ -75,7 +75,7 @@ export function FoundersSection({ founders, index }) {
                 <Portrait person={person} />
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-title leading-tight text-ink font-medium">{person.name}</h3>
+                  <h3 className="text-title leading-tight font-medium">{person.name}</h3>
                   {person.role && (
                     <p className="script mt-1.5 text-earth">{person.role}</p>
                   )}

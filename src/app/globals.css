@@ -386,6 +386,87 @@
     line-height: 1;
   }
 
+  /* The masthead's Visit link had a .visit-mark rule here, giving it a
+     face, a weight and a case of its own. It is gone: every word in that
+     bar is now set by NAV_TYPE in SiteHeader, in one place, so there is
+     nothing left for CSS to say about it. */
+
+  /* ── the sketchbook, on Jewellery and Wedding ────────────────────────
+     Two classes, authored here rather than assembled out of Tailwind
+     utilities because three files share them (see BOOK_FRAME in
+     components/SketchbookFrame.jsx for why that mattered).
+
+     The pages are flex columns the height of the window. `.book-box` is
+     the one part of that column that grows, so the book is given every
+     pixel left after the title and the categories, and the section's own
+     padding is the paper around it. `min-height: 0` is what lets it
+     shrink under its content — a flex item refuses by default, and the
+     book pushed the page taller than the window.
+
+     Below the breakpoint neither applies: the book is 1.44 wide for 1
+     high and a phone gives it no more width than the screen, so its
+     height follows from its width, plus the room the counter, the tools
+     and the hint take under it. The page scrolls there instead. */
+  /* The box carries the height and the frame is stretched to its edges.
+
+     The frame cannot take a percentage of the box instead: below the
+     breakpoint there would be nothing to take a percentage of, since the
+     box is sized by the book. Pinning it to all four edges asks the box
+     no question it has to answer in advance.
+
+     From the breakpoint the book is given nearly the whole window rather
+     than what is left of it. It was fitted to the space under the title
+     and the categories for a while, so that the page never scrolled —
+     and that made it small, which is the opposite of what this page is
+     for. The book is what a visitor came to look at; the title above it
+     can go off the top while they do.
+
+     The cap is for a very tall window, where past a point more height
+     only pushes the page further down before the book starts.
+
+     Below the breakpoint the rule runs the other way: the book is 1.44
+     wide for 1 high and a phone gives it no more width than the screen,
+     so its height follows from its width, plus the room the counter, the
+     tools and the hint take under it. */
+  .book-box {
+    position: relative;
+    height: calc(100vw / 1.44 + 10.5rem);
+  }
+
+  .book-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* From the breakpoint the frame is sized to hold the book the document
+     wants to draw, which is 72% of the width it is given, to a maximum of
+     1200px.
+
+     So: that book's own height (72vw ÷ 1.44, the book being 1.44 wide for
+     1 high), capped at what the 1200px book needs (1200 ÷ 1.44 + 186),
+     plus the 186px the document keeps under and around it for the
+     counter, the tools, the hint and its padding. Every number here is
+     one of `.sb-3d`'s in the sketchbook document, and if any of them is
+     changed both places have to move together — the frame would otherwise
+     be too short and cut the book off, or too tall and leave a band of
+     empty paper under it.
+
+     72% rather than the 92% it was: the leaf is redrawn every frame as it
+     turns, so the cost of a turn goes up with the area of the spread, and
+     at 92% of a wide screen the turn stopped holding its frame rate.
+
+     This is taller than the window on every ordinary screen, so the page
+     scrolls to the book. That is the point: fitted into what was left
+     under the title and the categories, the book came out about half this
+     size, and the book is what these two pages are for. */
+  @media (min-width: 48rem) {
+    .book-box {
+      height: min(calc(72vw / 1.44 + 186px), 1019px);
+    }
+  }
+
   /* Titles and display classes always reflect the signature earth tone (#9a6a3e) */
   .text-display,
   .text-section,
@@ -923,29 +1004,11 @@
   }
 
   /* ── the masthead (Hero.jsx) ─────────────────────────────────────────
-     The sketches are sepia ink with no paper in them, multiplied so they
-     sit in the sheet's tone. The entrance is the faint drawing behind the
-     whole masthead: it dissolves from its middle on every side and is gone
-     before the masthead ends, so the next section begins on clear paper.
-     The margin sketches dissolve from their own middles the same way, so
-     none of them shows an edge. */
-  .hero-sketch {
-    mix-blend-mode: multiply;
-    user-select: none;
-  }
+     The masthead is a film now, so the sketch rules that used to live here
+     (.hero-sketch, and its entrance and corner variants) are gone with the
+     drawings they styled. Nothing else on the site used them.
 
-  .hero-sketch-entrance {
-    opacity: 0.26;
-    -webkit-mask-image: radial-gradient(ellipse 50% 48% at 50% 56%, #000 28%, rgba(0, 0, 0, 0.45) 60%, transparent 100%);
-    mask-image: radial-gradient(ellipse 50% 48% at 50% 56%, #000 28%, rgba(0, 0, 0, 0.45) 60%, transparent 100%);
-  }
-
-  .hero-sketch-corner {
-    -webkit-mask-image: radial-gradient(closest-side, #000 55%, rgba(0, 0, 0, 0.5) 78%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 55%, rgba(0, 0, 0, 0.5) 78%, transparent 100%);
-  }
-
-  /* The headline is set in the serif, in capitals: the one title on the
+     The headline is set in the serif, in capitals: the one title on the
      site that is not Futura, because the masthead's reference sets it so.
      The h1 rule above carries an !important on its family, so this one
      needs its own. */
@@ -954,6 +1017,18 @@
     text-transform: uppercase;
     letter-spacing: 0.07em;
     color: color-mix(in srgb, var(--color-earth) 52%, var(--color-ink));
+  }
+
+  /* The same headline standing on the film rather than on paper. The rule
+     above sets an earth-and-ink colour for a title on parchment, and the
+     colour rule for .text-display and its kin carries the earth tone into
+     every heading, so this has to say its own colour last and loudest.
+
+     The shadow is not there to be seen. It is there for the one frame of
+     the film where something pale passes behind a letter. */
+  .hero-title-on-film {
+    color: var(--color-paper) !important;
+    text-shadow: 0 2px 18px rgba(24, 16, 10, 0.45);
   }
 
   .hero-eyebrow {

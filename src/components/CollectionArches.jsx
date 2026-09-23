@@ -242,7 +242,7 @@ export async function CollectionArches() {
                   </svg>
                 </div>
 
-                <h3 className="mt-3 font-display text-[0.86rem] leading-snug text-ink transition-colors duration-300 group-hover:text-bark sm:text-[0.95rem]">
+                <h3 className="mt-3 font-display text-[0.86rem] leading-snug transition-colors duration-300 group-hover:text-bark sm:text-[0.95rem]">
                   {shelf.name}
                 </h3>
 
