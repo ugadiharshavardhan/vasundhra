@@ -19,10 +19,16 @@ const NAV_LEFT = [
 const NAV_RIGHT = [
   { href: "/news", label: "News" },
   { href: "/gallery", label: "Gallery" },
-  { href: "/private-viewing", label: "Private viewing" },
 ];
 
-const NAV_ALL = [...NAV_LEFT, ...NAV_RIGHT];
+/* Private viewing is not in that row. It is the one thing on the masthead
+   a visitor does rather than reads, so it stands at the end of the bar as
+   VISIT, set in small capitals with the glass beside it — see VisitMark.
+   The drawer still lists it under its full name, where there is room for
+   it and no rule to say what it belongs to. */
+const PRIVATE_VIEWING = { href: "/private-viewing", label: "Private viewing" };
+
+const NAV_ALL = [...NAV_LEFT, ...NAV_RIGHT, PRIVATE_VIEWING];
 
 function NavList({ items, pathname, isHero = false, className = "" }) {
   return (
@@ -50,6 +56,41 @@ function NavList({ items, pathname, isHero = false, className = "" }) {
         );
       })}
     </ul>
+  );
+}
+
+/* The end of the bar: VISIT, a hairline, the glass.
+
+   Two marks of different kinds — a word and a glyph — held as one by the
+   rule between them, the way a heading and its caption are held by the
+   rule in CatalogueIntro. VISIT is in small capitals rather than in the
+   nav's mixed case because it is not another section of the site; the
+   change of case is what says so, and it is short enough at that size to
+   stand where "Private viewing" could not.
+
+   The rule is drawn from `currentColor` at low opacity so it follows the
+   masthead over the hero, where everything is paper-white on the
+   photograph, without a second colour being named for it. */
+function VisitMark({ isHero, children }) {
+  return (
+    <div
+      className={`flex items-center gap-3 sm:gap-4 ${
+        isHero ? "text-paper" : "text-soft"
+      }`}
+    >
+      <Link
+        href={PRIVATE_VIEWING.href}
+        className={`stamp whitespace-nowrap transition-colors ${
+          isHero
+            ? "text-paper drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] hover:text-white"
+            : "text-soft hover:text-ink"
+        }`}
+      >
+        Visit
+      </Link>
+      <span aria-hidden="true" className="h-4 w-px bg-current opacity-30" />
+      {children}
+    </div>
   );
 }
 
@@ -259,28 +300,27 @@ export function SiteHeader() {
 
         <div className="hidden justify-end items-center gap-5 xl:gap-7 lg:flex">
           <NavList items={NAV_RIGHT} pathname={pathname} isHero={isHero} />
-          <div className="flex items-center gap-2">
-            <NavbarSearch isHero={isHero} />
+          <div className="flex items-center gap-3">
+            <VisitMark isHero={isHero}>
+              <NavbarSearch isHero={isHero} />
+            </VisitMark>
             <MusicButton {...music} isHero={isHero} />
           </div>
         </div>
 
-        {/* The mobile counterpart of the right-hand side: the music, and
-            from 640px the private viewing link. Below 640px the link would
-            sit hard against the lockup; the drawer carries it there, so it
-            steps aside rather than crowding. */}
+        {/* The mobile counterpart of the right-hand side: the same mark,
+            and the music. Below 640px VISIT and its rule step aside — the
+            drawer carries the link there — and the glass stands alone, so
+            the end of the bar never crowds the lockup. */}
         <div className="flex items-center gap-3 justify-self-end lg:hidden">
-          <Link
-            href="/private-viewing"
-            className={`script hidden whitespace-nowrap text-sm font-medium transition-colors sm:block ${
-              isHero
-                ? "text-paper hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
-                : "text-soft hover:text-ink"
-            }`}
-          >
-            Private viewing
-          </Link>
-          <NavbarSearch isHero={isHero} />
+          <span className="hidden sm:block">
+            <VisitMark isHero={isHero}>
+              <NavbarSearch isHero={isHero} />
+            </VisitMark>
+          </span>
+          <span className="sm:hidden">
+            <NavbarSearch isHero={isHero} />
+          </span>
           <MusicButton {...music} isHero={isHero} round />
         </div>
       </div>

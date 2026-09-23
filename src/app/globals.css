@@ -270,13 +270,12 @@
     font-family: var(--font-futura) !important;
   }
 
-  /* The masthead's headline, its two lines under it and its call to action
-     are set in the serif, in capitals, because the reference it was built
-     from sets them so (see Hero.jsx). It has to be said here, in this
-     layer: an !important in an earlier layer beats one in a later layer,
-     so said under components it lost to the h1 rule above. */
+  /* The masthead's headline and its call to action are set in the serif,
+     in capitals, because the reference it was built from sets them so (see
+     Hero.jsx). It has to be said here, in this layer: an !important in an
+     earlier layer beats one in a later layer, so said under components it
+     lost to the h1 rule above. */
   .hero-title,
-  .hero-lede,
   .hero-cta {
     font-family: var(--font-baskerville) !important;
   }
@@ -905,11 +904,14 @@
   }
 
   /* A ghost is a scrap of a plate carried very faintly into a quiet
-     section: drained a little of its colour so it reads as a memory of
-     the painting next door rather than a second one. */
+     section: a memory of the painting next door rather than a second one.
+     Drained and lifted the same way a motif is, and multiplied for the
+     same reason — its own paper goes to white and so disappears into the
+     sheet, leaving the line. */
   .folio-ghost {
     opacity: var(--ghost, 0.2);
-    filter: sepia(0.3) saturate(0.7);
+    mix-blend-mode: multiply;
+    filter: grayscale(1) brightness(1.4) contrast(1.45) sepia(0.2);
   }
 
   /* A plate the section may crop top and bottom (object-cover on a box
@@ -958,7 +960,6 @@
     letter-spacing: 0.34em;
   }
 
-  .hero-lede,
   .hero-cta {
     font-size: clamp(0.7rem, 0.64rem + 0.2vw, 0.86rem);
     font-weight: 500;
@@ -966,57 +967,53 @@
     text-transform: uppercase;
   }
 
-  .hero-lede {
-    line-height: 2.1;
-  }
+  /* One of the house paintings, laid in a margin. It is not a picture set
+     on the sheet, it is a drawing left in it — the painting's colour and
+     its painted ground are taken out and only the line survives:
 
-  /* The scroll mark's line draws itself down, again and again, slowly. */
-  .hero-scroll-line {
-    transform-origin: top;
-    animation: hero-scroll 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-  }
+     - grayscale drains every green, blue and red out of it, so a margin
+       never carries a hue the page itself has none of;
+     - brightness then contrast lift the painting's washes and its own
+       paper past white, so multiplied against the sheet they leave no
+       tint at all and the page's own paper shows where they were. Only
+       strokes dark enough to be line come through, and contrast keeps
+       those crisp rather than grey;
+     - the faint sepia left after that is the ink's warmth, not the
+       painting's colour: the line reads as drawn on the parchment in the
+       house's own brown;
+     - the mask dissolves it from the middle out and reaches nothing well
+       inside its own box, so it thins away into the paper on every side
+       with no edge and no haze standing behind the words.
 
-  @keyframes hero-scroll {
-    0% {
-      transform: scaleY(0);
-    }
-    45%,
-    70% {
-      transform: scaleY(1);
-      opacity: 1;
-    }
-    100% {
-      transform: scaleY(1);
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-scroll-line {
-      animation: none;
-    }
-  }
-
-  /* One of the home page's paintings, laid in a margin. Three things make
-     it part of the sheet rather than a picture set on it:
-     - multiplied, so its pale wash takes the parchment's tone;
-     - warmed and drained a little toward the parchment's own sepia, so its
-       greens and blues do not stand out from a page that has none;
-     - dissolved out from the middle on every side (an ellipse fitted to
-       its own box), so no edge of it is ever seen, only the painting
-       thinning into the paper. */
+     There is deliberately no veil, wash or shadow over a motif. An even
+     half-strength band across the middle (what the mask used to hold)
+     read as fog laid on the drawing rather than as the drawing fading. */
   .folio-motif {
     opacity: var(--motif, 0.55);
     mix-blend-mode: multiply;
-    filter: sepia(0.35) saturate(0.75);
-    -webkit-mask-image: radial-gradient(closest-side, #000 50%, rgba(0, 0, 0, 0.5) 75%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 50%, rgba(0, 0, 0, 0.5) 75%, transparent 100%);
+    filter: grayscale(1) brightness(1.45) contrast(1.55) sepia(0.22);
+    -webkit-mask-image: radial-gradient(
+      closest-side,
+      #000 20%,
+      rgba(0, 0, 0, 0.55) 56%,
+      rgba(0, 0, 0, 0.16) 80%,
+      transparent 96%
+    );
+    mask-image: radial-gradient(
+      closest-side,
+      #000 20%,
+      rgba(0, 0, 0, 0.55) 56%,
+      rgba(0, 0, 0, 0.16) 80%,
+      transparent 96%
+    );
   }
 
-  /* A painting drained to a pale grey drawing, for a margin that wants a
-     botanical engraving rather than colour. */
+  /* The same line, without the ink's warmth: a pale grey drawing, for a
+     margin that wants a botanical engraving. It restates the whole chain
+     because `filter` does not accumulate — a second rule replaces the
+     first rather than adding to it — and it drops only the sepia. */
   .folio-motif-sketch {
-    filter: grayscale(1) contrast(0.9) brightness(1.04);
+    filter: grayscale(1) brightness(1.45) contrast(1.5);
   }
 
   .folio-grain {

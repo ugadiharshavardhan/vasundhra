@@ -26,16 +26,12 @@ export default async function WeddingPage({ searchParams }) {
     <main className="folio bg-paper">
       <MiniatureGround />
 
-      <CatalogueIntro
-        title="Wedding"
-        caption="Jewels for the days a family remembers"
-        blurb="Bridal, groom and engagement pieces, made for the ceremonies they are worn to and kept long after."
-      />
+      <CatalogueIntro title="Wedding" caption="Jewels for the days a family remembers" />
 
       <section
         id="sketchbook"
         aria-label="The wedding sketchbook"
-        className="relative scroll-mt-[var(--header-h)] pb-24 pt-2 sm:pb-32 sm:pt-4 lg:pb-40 lg:pt-6"
+        className="relative scroll-mt-[var(--header-h)] pb-24 pt-0 sm:pb-32 sm:pt-1 lg:pb-40 lg:pt-2"
       >
         <div className="relative">
           <PlateBrowser

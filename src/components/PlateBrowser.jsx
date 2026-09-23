@@ -244,7 +244,10 @@ export function PlateBrowser({
         />
       </div>
 
-      <div className="mt-8 lg:mt-10">
+      {/* The book follows close on the categories: the two are one control
+          and its result, and the page is read from the top, so every rule
+          of space between them is a rule of space the book starts lower by. */}
+      <div className="mt-5 lg:mt-6">
         {/* A row pressed while the frame was still on about:blank posted into
             a window that was about to be thrown away. This is the one moment
             at which the real document is known to exist. */}

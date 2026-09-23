@@ -5,13 +5,17 @@ import { Grain, Motif } from "./Folio";
 
    The same paper as the home page (bg-paper on the <main>, the folio's
    champagne), with the home page's own miniatures standing at its edges
-   and dissolving into it: the lady under her tree and the rider at the
-   head of the page, a bough and a pavilion down its sides, and the lotus
-   ledge and the peacock on its chhatri at its foot. Each is a <Motif>, so
-   it is multiplied into the paper, drawn a little toward its sepia and
+   and dissolving into it: a bough and a pavilion down its sides, and the
+   lotus ledge and the peacock on its chhatri at its foot. Each is a
+   <Motif>, so it is drained to its line, multiplied into the paper and
    faded out from its middle on every side (see .folio-motif in
    globals.css): none of them ever shows an edge, and the middle of the
    page, where the title and the book stand, is clear paper.
+
+   Nothing stands at the head of the page. The lady under her tree and the
+   rider used to flank the title there; they are gone, so the title block
+   and the categories open on bare paper and the book starts higher. The
+   margins begin level with the book, which is what they are drawn for.
 
    It replaces a single painted plate (/miniatures/jewellerypagebg.png)
    stretched over the whole page, which had a paper of its own that was
@@ -23,33 +27,19 @@ import { Grain, Motif } from "./Folio";
 export function MiniatureGround() {
   return (
     <>
-      {/* the head of the page, either side of the title */}
-      <Motif
-        name="lady-tree"
-        opacity={0.62}
-        sizes="(min-width: 1024px) 18vw, 30vw"
-        className="-left-[7%] top-0 w-[34vw] sm:-left-[4%] sm:w-[24vw] lg:-left-[2%] lg:w-[18vw] lg:max-w-[22rem]"
-      />
-      <Motif
-        name="rider"
-        opacity={0.62}
-        sizes="(min-width: 1024px) 18vw, 30vw"
-        className="-right-[8%] top-0 w-[34vw] sm:-right-[4%] sm:w-[24vw] lg:-right-[2%] lg:top-[1%] lg:w-[18vw] lg:max-w-[22rem]"
-      />
-
       {/* down the sides of the book, where the margins are wide enough */}
       <Motif
         name="bough-dome"
         flip
         opacity={0.5}
         sizes="16vw"
-        className="-left-[2%] top-[44%] hidden w-[16vw] max-w-[19rem] lg:block"
+        className="-left-[2%] top-[38%] hidden w-[16vw] max-w-[19rem] lg:block"
       />
       <Motif
         name="pavilion-tower"
         opacity={0.5}
         sizes="12vw"
-        className="-right-[1%] top-[40%] hidden w-[12vw] max-w-[14rem] lg:block"
+        className="-right-[1%] top-[34%] hidden w-[12vw] max-w-[14rem] lg:block"
       />
 
       {/* the foot of the page */}

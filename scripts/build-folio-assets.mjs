@@ -20,7 +20,7 @@
 
    4. A torn-paper edge mask, and a tile of paper grain.
 
-   5. Pencil sketches for the masthead: the entrance photograph and three of
+   5. Pencil sketches for the masthead: the entrance photograph and two of
       the paintings redrawn as sepia line and wash, ink only. */
 
 import sharp from "sharp";
@@ -868,7 +868,7 @@ const TASKS = [
   },
   {
     /* The masthead's sketches: the house's entrance photograph redrawn in
-       pencil as the drawing behind the words, and three of the paintings
+       pencil as the drawing behind the words, and two of the paintings
        redrawn the same way for its margins, so the whole masthead is one
        hand's sketchbook rather than a photograph and some paintings. The
        photograph is washed more lightly than the paintings: its doors and
@@ -877,19 +877,16 @@ const TASKS = [
     name: "masthead sketches",
     from: [
       "hero_bg.png",
-      "art/fort-deer.webp",
       "art/peacock-chhatri.webp",
       "art/bough-dome.webp",
     ],
     makes: [
       "sketch-entrance.webp",
-      "sketch-fort.webp",
       "sketch-peacock.webp",
       "sketch-bough.webp",
     ],
     async run() {
       await pencilPlate({ file: "hero_bg.png", out: "sketch-entrance.webp", width: 1600, blur: 10, gain: 1.8, wash: 0.16 });
-      await pencilPlate({ file: "art/fort-deer.webp", out: "sketch-fort.webp" });
       await pencilPlate({ file: "art/peacock-chhatri.webp", out: "sketch-peacock.webp" });
       await pencilPlate({ file: "art/bough-dome.webp", out: "sketch-bough.webp" });
     },

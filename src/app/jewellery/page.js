@@ -35,11 +35,7 @@ export default async function JewelleryPage({ searchParams }) {
           one. */}
       <MiniatureGround />
 
-      <CatalogueIntro
-        title="Jewellery"
-        caption="Ornaments that carry stories"
-        blurb="From royal courts to everyday rituals, discover jewellery inspired by India's timeless heritage."
-      />
+      <CatalogueIntro title="Jewellery" caption="Ornaments that carry stories" />
 
       {/* ── the book ──────────────────────────────────────────────────────
           The categories sit above it and re-bind it: choosing one changes
@@ -56,7 +52,7 @@ export default async function JewelleryPage({ searchParams }) {
       <section
         id="sketchbook"
         aria-label="The archival sketchbook"
-        className="relative scroll-mt-[var(--header-h)] pb-24 pt-2 sm:pb-32 sm:pt-4 lg:pb-40 lg:pt-6"
+        className="relative scroll-mt-[var(--header-h)] pb-24 pt-0 sm:pb-32 sm:pt-1 lg:pb-40 lg:pt-2"
       >
         <div className="relative">
           <PlateBrowser

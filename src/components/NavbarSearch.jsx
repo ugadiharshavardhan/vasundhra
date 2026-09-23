@@ -130,63 +130,41 @@ export function NavbarSearch({ isHero = false }) {
 
   return (
     <div ref={containerRef} className="relative">
-      {/* ── Desktop Search Trigger (Non-Intrusive Button) ── */}
-      <div className="hidden lg:flex items-center">
-        <button
-          type="button"
-          onClick={openSearch}
-          aria-label="Search jewellery collection"
-          className={`group flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition-all duration-200 text-xs tracking-wider ${
-            isHero
-              ? "border-white/20 bg-black/25 text-paper hover:border-white/40 hover:text-white"
-              : "border-hairline bg-paper/60 text-soft hover:border-earth/40 hover:text-ink"
-          }`}
-        >
-          <svg
-            className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={1.8}
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"
-            />
-          </svg>
-          <span className="script text-xs">Search</span>
-        </button>
-      </div>
+      {/* ── The trigger ──────────────────────────────────────────────────
+          The glass alone, drawn in the same hairline as the rest of the
+          masthead and standing on the paper. It used to be a bordered pill
+          with the word "Search" in it, which made the one control on the
+          right-hand side that is not type look like a button pasted onto a
+          masthead of plain links. A magnifier needs no label, and without
+          its capsule it sits at the same weight as VISIT beside it.
 
-      {/* ── Mobile Search Trigger ── */}
-      <div className="lg:hidden flex items-center">
-        <button
-          type="button"
-          onClick={openSearch}
-          aria-label="Search jewellery"
-          className={`flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
-            isHero
-              ? "border-white/20 text-paper hover:text-white"
-              : "border-hairline text-soft hover:text-ink"
-          }`}
+          One button at both widths: the difference between the old pair was
+          the chrome, and there is none left to differ. */}
+      <button
+        type="button"
+        onClick={openSearch}
+        aria-label="Search the collection"
+        className={`flex h-8 w-8 items-center justify-center transition-colors ${
+          isHero
+            ? "text-paper drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] hover:text-white"
+            : "text-soft hover:text-ink"
+        }`}
+      >
+        <svg
+          className="h-[1.15rem] w-[1.15rem]"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.4}
+          aria-hidden="true"
         >
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={1.8}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"
-            />
-          </svg>
-        </button>
-      </div>
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"
+          />
+        </svg>
+      </button>
 
       {/* ── Mobile Full-Screen / Slide-Down Search Overlay ── */}
       {mobileOpen && (

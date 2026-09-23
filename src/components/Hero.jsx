@@ -5,11 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 /* Static imports, like the folio plates: the URL carries a hash of the
-   file, so a re-drawn sketch is never served from a stale cache. All five
+   file, so a re-drawn sketch is never served from a stale cache. All three
    are built by `npm run folio` (see "masthead sketches" in
    scripts/build-folio-assets.mjs). */
 import sketchEntrance from "../../public/miniatures/folio/sketch-entrance.webp";
-import sketchFort from "../../public/miniatures/folio/sketch-fort.webp";
 import sketchPeacock from "../../public/miniatures/folio/sketch-peacock.webp";
 import sketchBough from "../../public/miniatures/folio/sketch-bough.webp";
 
@@ -18,20 +17,24 @@ import sketchBough from "../../public/miniatures/folio/sketch-bough.webp";
 
    Behind: the entrance of the flagship (public/miniatures/hero_bg.png),
    redrawn as a sepia pencil sketch and left faint, dissolving into the
-   paper on every side. A fort on its hill, a bough and a peacock on its
-   chhatri, redrawn by the same hand, stand in the margins, the way the
-   painter of a miniature fills the corners and leaves the middle clear.
-   Nothing is laid behind the words: they stand on the paper as ink.
+   paper on every side. A bough and a peacock on its chhatri, redrawn by
+   the same hand, stand in the margins, the way the painter of a miniature
+   fills the corners and leaves the middle clear. Nothing is laid behind
+   the words: they stand on the paper as ink.
 
    In front, at the left: the eyebrow, the headline in the serif, a small
-   gold rule, two lines of small capitals and the one call to action. At
-   the right: the house's own photographs, one at a time, inside a cusped
-   arch drawn in gold; four words set down its right side; the SCROLL mark
-   under the middle; and the count of the photographs at the lower right.
+   gold rule and the one call to action. At the right: the house's own
+   photographs, one at a time, inside a cusped arch drawn in gold, and the
+   count of the photographs beside the foot of the arch.
+
+   The user had the two lines of small capitals under the rule ("Diamonds
+   for life's most precious moments"), the four words down the arch's
+   right side, the fort sketch at the lower left and the SCROLL mark under
+   the middle taken out on 2026-09-22. Don't bring them back.
 
    On a phone the arch comes between the headline and the rest of the
    words, as every section with a picture beside its words does, and the
-   words, the count and the scroll mark in the margins stand down. */
+   count stands down. */
 
 const SLIDES = [
   {
@@ -66,8 +69,6 @@ const HOLD = 6500;
 const ARCH_ASPECT = 0.726;
 const ARCH_PATH =
   "M0,1 V0.217 C0,0.138 0.25,0.112 0.39,0.072 C0.45,0.055 0.486,0.032 0.5,0 C0.514,0.032 0.55,0.055 0.61,0.072 C0.75,0.112 1,0.138 1,0.217 V1 Z";
-
-const SIDE_WORDS = ["Rare", "Beauty", "Timeless", "Yours"];
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -111,12 +112,6 @@ export function Hero() {
           priority
           sizes="(min-width: 1024px) 100vw, 170vw"
           className="hero-sketch hero-sketch-entrance absolute left-1/2 top-[calc(var(--header-h)-1rem)] w-[170%] max-w-none -translate-x-1/2 sm:w-[130%] lg:top-[calc(var(--header-h)-3rem)] lg:w-full"
-        />
-        <Image
-          src={sketchFort}
-          alt=""
-          sizes="(min-width: 1024px) 34vw, 70vw"
-          className="hero-sketch hero-sketch-corner absolute -bottom-[2%] -left-[8%] w-[70%] max-w-none opacity-45 sm:w-[48%] lg:-left-[4%] lg:-bottom-[3%] lg:w-[34%] lg:opacity-60"
         />
         <Image
           src={sketchBough}
@@ -193,19 +188,6 @@ export function Hero() {
             <path d={ARCH_PATH} fill="none" stroke="currentColor" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
           </svg>
 
-          {/* four words down its right side, and a small star under them */}
-          <div
-            aria-hidden="true"
-            className="absolute left-full top-[8%] ml-[clamp(1.25rem,2.4vw,2.75rem)] hidden flex-col items-start lg:flex"
-          >
-            <ul className="stamp space-y-[1.05em] text-[0.7rem] tracking-[0.3em] text-ink/70">
-              {SIDE_WORDS.map((word) => (
-                <li key={word}>{word}</li>
-              ))}
-            </ul>
-            <Star className="ml-[1.6em] mt-5 h-3 w-3 text-gold" />
-          </div>
-
           {/* which photograph of how many, beside the foot of the arch
               (the corner of the screen belongs to the concierge button) */}
           <p
@@ -220,12 +202,6 @@ export function Hero() {
 
         <div className="mt-9 flex flex-col items-center sm:mt-11 lg:col-start-1 lg:row-start-2 lg:mt-9 lg:items-start lg:self-start">
           <Flourish className="h-2.5 w-[4.75rem] text-gold" />
-
-          <p className="hero-lede line-clamp-2 mt-7 text-ink/75 lg:mt-8">
-            Diamonds for
-            <br />
-            life&rsquo;s most precious moments
-          </p>
 
           <Link
             href="/jewellery"
@@ -250,15 +226,6 @@ export function Hero() {
           </Link>
         </div>
       </div>
-
-      {/* the scroll mark, under the middle of the page */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[max(1.25rem,2.5svh)] left-1/2 hidden -translate-x-1/2 flex-col items-center lg:flex"
-      >
-        <span className="hero-scroll-line block h-11 w-px bg-ink/45" />
-        <span className="stamp mt-3 text-[0.62rem] tracking-[0.3em] text-ink/70">Scroll</span>
-      </div>
     </section>
   );
 }
@@ -271,15 +238,6 @@ function Flourish({ className }) {
       <path d="M38 1.6 41.4 5 38 8.4 34.6 5Z" />
       <circle cx="31.6" cy="5" r="0.9" fill="currentColor" stroke="none" />
       <circle cx="44.4" cy="5" r="0.9" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-/* A four-pointed star, the small mark under the side words. */
-function Star({ className }) {
-  return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 12 12" className={className} fill="currentColor">
-      <path d="M6 0 7 5 12 6 7 7 6 12 5 7 0 6 5 5Z" />
     </svg>
   );
 }
