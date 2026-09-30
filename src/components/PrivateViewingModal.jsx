@@ -4,6 +4,8 @@ import { createContext, useContext, useState, useEffect } from "react";
 import { BRANCHES } from "@/data/branches";
 import { Crest } from "./Logo";
 import { Lozenge, FacetRule } from "./Ornaments";
+import { useSiteSettings } from "./SiteSettingsProvider";
+import { whatsappHref } from "@/data/siteSettings";
 
 const PrivateViewingContext = createContext({
   isOpen: false,
@@ -74,6 +76,7 @@ const TIME_SLOTS = [
 
 export function PrivateViewingModal() {
   const { isOpen, selectedBranch, closePrivateViewing } = usePrivateViewing();
+  const settings = useSiteSettings();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -380,7 +383,7 @@ export function PrivateViewingModal() {
                 </button>
 
                 <a
-                  href={`https://wa.me/919849000000?text=${whatsappMessage}`}
+                  href={whatsappHref(settings, whatsappMessage) || `https://wa.me/917675898989?text=${encodeURIComponent(whatsappMessage)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-earth/50 bg-paper/70 px-3.5 py-2 sm:px-4 sm:py-3 text-soft text-xs sm:text-sm hover:border-earth hover:text-earth transition-colors"

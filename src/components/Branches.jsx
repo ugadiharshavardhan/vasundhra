@@ -240,6 +240,12 @@ export function Branches({
             ))}
           </div>
         )}
+
+        {branch?.phone && (
+          <p className="pt-1.5 font-mono text-[0.8rem] sm:text-[0.85rem] text-earth font-medium">
+            {branch.phone}
+          </p>
+        )}
       </div>
 
       {/* Directions Link in brand earth color */}

@@ -12,9 +12,9 @@
    components alike. */
 
 export const DEFAULT_SITE_SETTINGS = {
-  phone: "+91 98490 00000",
-  whatsapp: "919849000000",
-  email: "concierge@vasundharadiamondroof.com",
+  phone: "+91 76758 98989 / +91 70933 31313",
+  whatsapp: "917675898989",
+  email: "info@vasundharadiamondroof.com",
 
   instagram_url: "https://www.instagram.com/vasundharadiamondrf/",
   facebook_url: "https://www.facebook.com/VasundharaDiamondRoof",

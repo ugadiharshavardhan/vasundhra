@@ -1,6 +1,7 @@
 import { DirectionsLink } from "./DirectionsLink";
 import { GoldRule, Ground, Motif, TONE } from "./Folio";
 import { getBranches } from "@/lib/branches";
+import { StoresCarousel } from "./StoresCarousel";
 
 /* The salons on the home page, backed by Supabase with static fallback.
 
@@ -48,7 +49,13 @@ export async function Stores() {
           Our Stores
         </h2>
 
-        <ul className="mx-auto mt-9 grid max-w-[72rem] gap-x-10 gap-y-10 sm:mt-11 md:grid-cols-3">
+        {/* ── Mobile View: Auto-moving Carousel (1 store at a time) ── */}
+        <div className="mt-7 block md:hidden">
+          <StoresCarousel branches={branches} />
+        </div>
+
+        {/* ── Desktop View: 3 Stores Side-by-Side ── */}
+        <ul className="mx-auto mt-9 hidden max-w-[72rem] gap-x-10 gap-y-10 sm:mt-11 md:grid md:grid-cols-3">
           {branches.map((branch) => {
             const hours = Array.isArray(branch.hours)
               ? branch.hours
@@ -64,8 +71,16 @@ export async function Stores() {
                 <h3 className="font-title text-[1.5rem] font-medium uppercase leading-tight tracking-[0.14em] text-earth sm:text-[1.75rem]">
                   {branch.city}
                 </h3>
-                <address className="mt-5 max-w-[26ch] text-[0.9rem] not-italic leading-[1.6] text-soft sm:text-[0.95rem]">
-                  {address}
+                <address className="mt-5 max-w-[32ch] text-[0.9rem] not-italic leading-[1.6] text-soft sm:text-[0.95rem]">
+                  {Array.isArray(branch.lines) && branch.lines.length > 0 ? (
+                    branch.lines.map((l, idx) => (
+                      <span key={idx} className="block">
+                        {l}
+                      </span>
+                    ))
+                  ) : (
+                    address
+                  )}
                 </address>
                 {hours.length > 0 && (
                   <div className="mt-3 space-y-0.5 text-[0.9rem] leading-[1.55] text-soft sm:text-[0.95rem]">
@@ -75,6 +90,11 @@ export async function Stores() {
                       </p>
                     ))}
                   </div>
+                )}
+                {branch.phone && (
+                  <p className="mt-3 font-mono text-[0.82rem] sm:text-[0.88rem] text-earth font-medium tracking-wide">
+                    {branch.phone}
+                  </p>
                 )}
                 <DirectionsLink
                   branch={branch}

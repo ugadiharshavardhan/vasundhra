@@ -441,29 +441,17 @@
   }
 
   /* From the breakpoint the frame is sized to hold the book the document
-     wants to draw, which is 72% of the width it is given, to a maximum of
-     1200px.
+     wants to draw, which is 58% of the width it is given, to a maximum of
+     940px.
 
-     So: that book's own height (72vw ÷ 1.44, the book being 1.44 wide for
-     1 high), capped at what the 1200px book needs (1200 ÷ 1.44 + 186),
+     So: that book's own height (58vw ÷ 1.44, the book being 1.44 wide for
+     1 high), capped at what the 940px book needs (940 ÷ 1.44 + 186 = 839px),
      plus the 186px the document keeps under and around it for the
-     counter, the tools, the hint and its padding. Every number here is
-     one of `.sb-3d`'s in the sketchbook document, and if any of them is
-     changed both places have to move together — the frame would otherwise
-     be too short and cut the book off, or too tall and leave a band of
-     empty paper under it.
-
-     72% rather than the 92% it was: the leaf is redrawn every frame as it
-     turns, so the cost of a turn goes up with the area of the spread, and
-     at 92% of a wide screen the turn stopped holding its frame rate.
-
-     This is taller than the window on every ordinary screen, so the page
-     scrolls to the book. That is the point: fitted into what was left
-     under the title and the categories, the book came out about half this
-     size, and the book is what these two pages are for. */
+     counter, the tools, the hint and its padding. Synchronized with `.sb-3d`
+     in archival-sketchbook.html. */
   @media (min-width: 48rem) {
     .book-box {
-      height: min(calc(72vw / 1.44 + 186px), 1019px);
+      height: min(calc(58vw / 1.44 + 186px), 839px);
     }
   }
 

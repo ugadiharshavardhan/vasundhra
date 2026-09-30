@@ -35,20 +35,26 @@ import Link from "next/link";
    is over the masthead and should draw itself transparent, in paper and
    white, instead of on its own sheet. */
 
-/* Two renditions of one film (public/Intro/web, from `npm run films`).
-   The master is 7.4MB, which is not a thing to autoplay above the fold on
-   a phone; these are 3.1MB and 0.9MB. The narrow one is for the screens
-   that crop the film hardest anyway. */
-const FILM_WIDE = "/Intro/web/hero-bg-v-1168.mp4";
-const FILM_NARROW = "/Intro/web/hero-bg-v-720.mp4";
+/* One film, one file (public/Intro/web, from `npm run films`).
+
+   There were two for a while — a wide one and a smaller one for phones —
+   chosen by a media query. Every screen now gets the same file, at the
+   master's own 1168x784 and CRF 20, which measures SSIM 0.989 against the
+   master: near enough to it to be the best this source can look, and
+   1.8MB lighter than serving the master itself.
+
+   That resolution is the ceiling on how sharp the masthead can be. Drawn
+   full-bleed it is scaled up to cover the window — about 1.6x on a 1080p
+   screen — and no encoding setting adds detail a file does not have. A
+   sharper masthead needs the film re-exported at 1920x1080 or larger. */
+const FILM = "/Intro/web/hero-bg-v.mp4";
 const POSTER = "/Intro/web/hero-bg-v-poster.webp";
 
-const NARROW = "(max-width: 640px)";
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
-/* Which film this machine should be given, and whether it should be given
-   one at all. Both are questions about the machine looking at the page, so
-   neither can be answered while rendering on the server.
+/* Whether this machine should be given the film at all — a question about
+   the machine looking at the page, so it cannot be answered while
+   rendering on the server.
 
    It is a store rather than state set from an effect, for the reason the
    rule against that gives: the answer is available during the first client
@@ -56,20 +62,16 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
    snapshot is null — no film — which is also the honest first paint: the
    poster, which is the film's own first frame.
 
-   Both queries are subscribed to, so a visitor who turns reduced motion on
-   while the page is open has the film taken away, and one who rotates a
-   phone into a width that wants the other rendition is given it. Every
-   snapshot is a constant or null, so it is referentially stable, which is
-   what useSyncExternalStore requires. */
+   The query is subscribed to, so a visitor who turns reduced motion on
+   while the page is open has the film taken away. Every snapshot is the
+   same constant or null, so it is referentially stable, which is what
+   useSyncExternalStore requires. */
 const subscribeFilm = (onChange) => {
-  const queries = [window.matchMedia(NARROW), window.matchMedia(REDUCED)];
-  queries.forEach((q) => q.addEventListener("change", onChange));
-  return () => queries.forEach((q) => q.removeEventListener("change", onChange));
+  const q = window.matchMedia(REDUCED);
+  q.addEventListener("change", onChange);
+  return () => q.removeEventListener("change", onChange);
 };
-const readFilm = () => {
-  if (window.matchMedia(REDUCED).matches) return null;
-  return window.matchMedia(NARROW).matches ? FILM_NARROW : FILM_WIDE;
-};
+const readFilm = () => (window.matchMedia(REDUCED).matches ? null : FILM);
 const readFilmOnServer = () => null;
 
 /* Keeps the film running, and says when it is worth showing.
@@ -91,12 +93,24 @@ const readFilmOnServer = () => null;
       does not always start it again; some pause on a network stall rather
       than buffer through it.
 
-   So this watches every state that leaves the film stopped and asks it to
-   play again — an unrequested `pause`, a `stalled` or `suspend`, the tab
-   becoming visible — and, on a phone, only while the masthead is actually
-   on screen. A film playing under the fold is battery spent on something
-   nobody is looking at, and a phone that has refused to autoplay will
-   often accept a play() once the element is in view.
+   So this watches the states that leave the film stopped and asks it to
+   play again — an unrequested `pause`, the tab becoming visible — and only
+   while the masthead is on screen. A film playing under the fold is
+   battery spent on something nobody is looking at, and a phone that has
+   refused to autoplay will often accept a play() once it is in view.
+
+   What it deliberately does NOT do any more is touch `currentTime`. It
+   used to seek a hundredth of a second backwards on `stalled`, to shake
+   the buffer loose. A seek flushes the decoder, so every one of those was
+   a visible hitch — and `stalled` fires readily enough on an ordinary
+   connection that the cure looked exactly like the disease: a film
+   advancing in jerks rather than running. A stall resolves itself when
+   the data arrives; the right thing to do about it is nothing.
+
+   `suspend` is not listened for either. It fires when the browser has
+   deliberately stopped fetching because it has enough — the normal end of
+   loading, not a fault — and treating it as one meant calling play() on a
+   film that was already playing, over and over.
 
    Every call is guarded. `play()` returns a promise that rejects when the
    browser refuses, and an unhandled rejection in a masthead would be an
@@ -126,19 +140,9 @@ function useFilmPlayback(film, onReady) {
       }
     };
 
-    const nudge = () => {
-      /* A stalled element sometimes needs its buffer poked before it will
-         accept play(). 0.01s back is below a frame, so nothing is seen. */
-      if (video.readyState < 3 && video.currentTime > 0.05) {
-        video.currentTime = Math.max(0, video.currentTime - 0.01);
-      }
-      settle();
-    };
-
-    for (const event of ["canplay", "loadeddata", "playing", "pause", "suspend"]) {
+    for (const event of ["canplay", "loadeddata", "playing", "pause"]) {
       video.addEventListener(event, settle);
     }
-    video.addEventListener("stalled", nudge);
     document.addEventListener("visibilitychange", settle);
 
     /* Play only while the masthead is in view, and stop when it is not. */
@@ -163,10 +167,9 @@ function useFilmPlayback(film, onReady) {
     return () => {
       clearTimeout(late);
       observer?.disconnect();
-      for (const event of ["canplay", "loadeddata", "playing", "pause", "suspend"]) {
+      for (const event of ["canplay", "loadeddata", "playing", "pause"]) {
         video.removeEventListener(event, settle);
       }
-      video.removeEventListener("stalled", nudge);
       document.removeEventListener("visibilitychange", settle);
     };
   }, [film, onReady]);
@@ -182,6 +185,7 @@ export function Hero() {
   return (
     <section
       id="top"
+      data-no-reveal
       aria-label="Vasundhara"
       className="relative isolate -mt-[var(--header-h)] flex min-h-svh items-end overflow-hidden bg-ink"
     >
@@ -207,9 +211,7 @@ export function Hero() {
           preload="auto"
           aria-hidden="true"
           tabIndex={-1}
-          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ease-out motion-reduce:transition-none ${
-            playing ? "opacity-100" : "opacity-0"
-          }`}
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
       )}
 

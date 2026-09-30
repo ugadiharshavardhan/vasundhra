@@ -1,8 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Ghost, Grain, Ground, TONE } from "@/components/Folio";
-import { getFounders } from "@/lib/founders";
-import { canOptimize } from "@/lib/imageUrl";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { ArrowIcon, DiamondIcon, LotusIcon, RosetteIcon } from "./StoryOrnaments";
 
@@ -51,28 +49,9 @@ const PILLARS = [
   { Icon: RosetteIcon, title: "A Heritage", note: "That endures" },
 ];
 
-/* A founder's portrait in the page's arch, when the dashboard has one.
-   Without a photograph the card is type alone. */
-function FounderPortrait({ person }) {
-  return (
-    <div className="relative mx-auto mb-5 aspect-[4/5] w-[40%] max-w-[9.5rem] overflow-hidden rounded-t-full bg-tan sm:w-[52%]">
-      <Image
-        src={person.image}
-        alt={person.alt || person.name}
-        fill
-        sizes="10rem"
-        className="object-cover object-top"
-        unoptimized={!canOptimize(person.image)}
-      />
-    </div>
-  );
-}
 
 export default async function OurStoryPage() {
-  const [settings, founders] = await Promise.all([
-    getSiteSettings(),
-    getFounders(),
-  ]);
+  const settings = await getSiteSettings();
   const familyPhoto = settings?.family_photo || "/Vasundhara4977.webp";
   const familyAlt =
     settings?.family_photo_alt ||
@@ -273,92 +252,6 @@ export default async function OurStoryPage() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════════════════════
-          THE FOUNDERS
-          From the dashboard's founders table, in its sort_order, on the
-          deeper sandstone the home page's milestones stand on, with a fort
-          and a chhatri faint in the margins. The cards are the folio's
-          ivory sheets, three to a row from lg.
-          ══════════════════════════════════════════════════════════════════ */}
-      {founders?.length > 0 && (
-        <section
-          id="founders"
-          aria-labelledby="founders-heading"
-          className="relative overflow-x-clip py-14 sm:py-16 lg:py-[clamp(2.75rem,3.6vw,3.75rem)]"
-        >
-          <Ground tone={TONE.milestones} />
-          <Ghost
-            name="chhatri"
-            opacity={0.22}
-            className="right-0 top-8 hidden w-[8rem] md:block lg:w-[10rem]"
-            sizes="10rem"
-          />
-          <Ghost
-            name="fort"
-            opacity={0.18}
-            className="bottom-6 left-0 hidden w-[22rem] md:block lg:w-[28rem]"
-            sizes="28rem"
-          />
-
-          <div className="mx-auto max-w-[84rem] px-4 sm:px-8 lg:px-10">
-            <div className="text-center">
-              <span className={EYEBROW}>The founders</span>
-              <h2
-                id="founders-heading"
-                className={`${HEADING} ${SECTION_TITLE} mt-3.5`}
-              >
-                The People Behind the House
-              </h2>
-              <p className={`${BODY} mx-auto mt-2 line-clamp-2 max-w-[72ch]`}>
-                Commerce, brand, operations and design, each held by the
-                people who run the house.
-              </p>
-            </div>
-
-            <ul className="mx-auto mt-8 grid max-w-sm gap-5 sm:mt-10 sm:max-w-none sm:grid-cols-2 lg:max-w-[64rem] lg:grid-cols-3 lg:gap-6">
-              {founders.map((person) => (
-                <li
-                  key={person.name}
-                  className="folio-card relative overflow-hidden flex flex-col px-5 pb-7 pt-7 text-center border border-gold/35 shadow-md bg-cover bg-center transition-all hover:border-earth/60 hover:shadow-lg"
-                  style={{
-                    backgroundImage: "url('/miniatures/founders.jpg')",
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                  }}
-                >
-                  {/* Parchment wash so the miniature art shows through while keeping the founder details easily readable */}
-                  <div className="absolute inset-0 bg-[#fdfbf6]/82 backdrop-blur-[1px] pointer-events-none" />
-                  <div className="relative z-10 flex flex-col flex-1">
-                    {person.image && <FounderPortrait person={person} />}
-                    {person.rank && <span className={EYEBROW}>{person.rank}</span>}
-                    <h3
-                      className={`${HEADING} mt-3 text-[clamp(1.1rem,1.4vw,1.3rem)] leading-snug`}
-                    >
-                      {person.name}
-                    </h3>
-                    {person.role && (
-                      <span className="font-display mt-1.5 block text-[clamp(0.78rem,0.9vw,0.86rem)] leading-snug text-soft">
-                        {person.role}
-                      </span>
-                    )}
-                    {person.body && (
-                      <>
-                        <span
-                          aria-hidden="true"
-                          className="mx-auto mt-4 block h-px w-8 bg-gold/50"
-                        />
-                        <p className="mt-4 line-clamp-2 font-description text-[clamp(0.86rem,1vw,0.95rem)] leading-[1.6] text-soft">
-                          {person.body}
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
 
       {/* ══════════════════════════════════════════════════════════════════
           BEGIN YOUR JOURNEY

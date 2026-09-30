@@ -15,7 +15,7 @@ const SECTIONS = [
     body: (
       <>
         <p className="prose-line text-soft">
-          Welcome to Vasundhara Diamond Roof. By accessing our salons in Jubilee Hills
+          Welcome to Vasundhara Diamond Roof Pvt Ltd. By accessing our salons in Jubilee Hills
           (Hyderabad), Vijayawada, and Visakhapatnam, or engaging with our digital
           sketchbooks and private consultation services, you agree to comply with and be
           bound by these terms of engagement.

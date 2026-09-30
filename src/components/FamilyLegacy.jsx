@@ -118,27 +118,26 @@ export async function FamilyLegacy() {
               <span aria-hidden="true" className="h-px w-10 bg-earth/25 sm:w-16" />
             </div>
 
-            <ul className="mx-auto mt-7 grid max-w-[66rem] gap-3.5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+            <ul className="mx-auto mt-7 grid max-w-[66rem] grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-3 lg:gap-4">
               {founders.map((person) => (
                 <li
                   key={person.id ?? person.name}
-                  className="relative flex flex-col items-center border border-gold/35 bg-[#fbf3e3]/60 px-5 py-6 text-center"
+                  className="relative flex flex-col items-center border border-gold/35 bg-[#fbf3e3]/60 px-3 py-4 sm:px-5 sm:py-6 text-center shadow-xs"
                 >
                   {/* the inner rule */}
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-[3px] border border-gold/20"
                   />
-                  <Mark />
-                  <h4 className="font-title mt-3.5 text-[1rem] font-medium leading-snug tracking-normal text-earth">
+                  <h4 className="font-title text-[0.88rem] sm:text-[1.05rem] font-medium leading-snug tracking-normal text-earth">
                     {person.name}
                   </h4>
                   {person.role && (
-                    <p className="stamp mt-2.5 max-w-[26ch] !text-[0.56rem] !leading-[1.5] text-faint">
+                    <p className="stamp mt-1.5 sm:mt-2.5 max-w-[24ch] !text-[0.52rem] sm:!text-[0.56rem] !leading-[1.4] text-faint">
                       {person.role}
                     </p>
                   )}
-                  <span aria-hidden="true" className="mt-3.5 block h-px w-8 bg-earth/30" />
+                  <span aria-hidden="true" className="mt-2.5 sm:mt-3.5 block h-px w-6 sm:w-8 bg-earth/30" />
                 </li>
               ))}
             </ul>
@@ -156,26 +155,5 @@ function Corner({ className }) {
       aria-hidden="true"
       className={`absolute h-[6px] w-[6px] border border-gold/60 bg-[#f6ead3] ${className}`}
     />
-  );
-}
-
-/* The house mark over each name: a four-pointed star, in gold. */
-function Mark() {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 20 20"
-      className="h-4 w-4 text-gold"
-    >
-      <path
-        d="M10 1.5 12.2 7.8 18.5 10 12.2 12.2 10 18.5 7.8 12.2 1.5 10 7.8 7.8Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinejoin="round"
-      />
-      <circle cx="10" cy="10" r="1.1" fill="currentColor" />
-    </svg>
   );
 }

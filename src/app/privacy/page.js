@@ -104,7 +104,7 @@ const SECTIONS = [
     body: (
       <>
         <p className="prose-line text-soft">
-          For clients communicating via our official WhatsApp channels (+91 98490 00000),
+          For clients communicating via our official WhatsApp channels (+91 76758 98989),
           conversations benefit from end-to-end encryption. Visuals of custom sketches,
           uncut stones, and milestone previews sent via WhatsApp are treated with strict
           confidentiality and are archived securely in our private patron records.
@@ -139,7 +139,7 @@ const SECTIONS = [
         <p className="prose-line mt-4 text-soft">
           To exercise your rights or address any privacy questions, please contact our
           House Concierge directly at{" "}
-          <span className="font-mono text-earth">concierge@vasundharadiamondroof.com</span> or
+          <span className="font-mono text-earth">info@vasundharadiamondroof.com</span> or
           visit any of our flagship salons.
         </p>
       </>
@@ -161,7 +161,7 @@ export default function PrivacyPolicyPage() {
               personal consultations across all Vasundhara salons and digital ateliers.
             </p>
             <p className="mt-4 text-xs font-mono uppercase tracking-widest text-faint">
-              Effective Date: March 2026 · Vasundhara Diamond Roof
+              Effective Date: March 2026 · Vasundhara Diamond Roof Pvt Ltd.
             </p>
           </div>
         </div>

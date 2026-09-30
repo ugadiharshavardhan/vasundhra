@@ -2,17 +2,22 @@
 
 import { useState } from "react";
 import { BRANCHES } from "@/data/branches";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
+import { whatsappHref } from "@/data/siteSettings";
 
 const INQUIRY_TYPES = [
+  "Diamonds & Solitaires",
+  "Natural Diamonds & Polki",
   "Bespoke Commission",
-  "High Jewellery & Solitaires",
-  "Bridal & Heirloom Consultation",
+  "High Jewellery & Heirlooms",
+  "Bridal & Wedding Jewellery",
   "Archival Piece Inquiry",
   "Valuation & Resetting",
   "General Concierge Inquiry",
 ];
 
 export function ContactPageForm() {
+  const settings = useSiteSettings();
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -170,7 +175,7 @@ export function ContactPageForm() {
 
       <div>
         <label htmlFor="cpf-inquiry" className="script block text-soft mb-1.5 text-xs sm:text-sm">
-          Nature of Enquiry
+          Nature of Enquiry / Jewellery
         </label>
         <select
           id="cpf-inquiry"
@@ -217,7 +222,7 @@ export function ContactPageForm() {
         </button>
 
         <a
-          href={`https://wa.me/919849000000?text=${whatsappMessage}`}
+          href={whatsappHref(settings, whatsappMessage) || `https://wa.me/917675898989?text=${encodeURIComponent(whatsappMessage)}`}
           target="_blank"
           rel="noopener noreferrer"
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-earth/50 bg-paper/70 px-4 py-3 text-soft text-sm hover:border-earth hover:text-earth transition-colors"

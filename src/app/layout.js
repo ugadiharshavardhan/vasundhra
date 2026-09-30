@@ -10,6 +10,7 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { StableImages } from "@/components/StableImages";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { SiteSettingsProvider } from "@/components/SiteSettingsProvider";
+import { InitialVideoLoader } from "@/components/InitialVideoLoader";
 import "./globals.css";
 
 /* The brand face is Futura Medium. It is declared in globals.css as
@@ -71,6 +72,8 @@ export default async function RootLayout({ children }) {
       className={`${jost.variable} ${baskervville.variable} ${libreBaskerville.variable} h-full`}
     >
       <body className="min-h-full bg-paper">
+        {/* Initial loading video temporarily hidden as requested (kept in codebase, not removed) */}
+        {/* <InitialVideoLoader /> */}
         <SmoothScroll />
         <ScrollReveal />
         <StableImages />

@@ -167,7 +167,7 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col items-center gap-6 border-t border-gold/25 pt-8 sm:flex-row sm:justify-between">
           <p className="script figures text-faint">
-            © {new Date().getFullYear()} Vasundhara Diamond Roof
+            © {new Date().getFullYear()} Vasundhara Diamond Roof Pvt Ltd.
           </p>
 
           <ul className="flex items-center gap-5">

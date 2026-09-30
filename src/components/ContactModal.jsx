@@ -51,8 +51,10 @@ export function ContactModalProvider({ children }) {
 }
 
 const INQUIRY_TYPES = [
+  "Diamonds & Solitaires",
+  "Natural Diamonds & Polki",
   "Bespoke Commission",
-  "High Jewellery & Solitaires",
+  "High Jewellery & Heirlooms",
   "Bridal & Heirloom Consultation",
   "Archival Piece Inquiry",
   "Valuation & Resetting",
@@ -310,7 +312,7 @@ export function ContactModal() {
                 </button>
 
                 <a
-                  href={whatsappHref(settings, whatsappMessage) || `https://wa.me/919849000000?text=${whatsappMessage}`}
+                  href={whatsappHref(settings, whatsappMessage) || `https://wa.me/917675898989?text=${encodeURIComponent(whatsappMessage)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-earth/50 bg-paper/70 px-3.5 py-2 sm:px-4 sm:py-3 text-soft text-xs sm:text-sm hover:border-earth hover:text-earth transition-colors"
