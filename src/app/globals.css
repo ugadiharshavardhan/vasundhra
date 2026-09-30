@@ -1237,3 +1237,104 @@
   font-family: var(--font-futura) !important;
 }
 
+/* ── Initial Brand Loader Animations ───────────────────────────────── */
+@keyframes loaderSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loaderArc {
+  0% {
+    stroke-dashoffset: 120;
+    transform: rotate(0deg);
+  }
+  50% {
+    stroke-dashoffset: 35;
+    transform: rotate(180deg);
+  }
+  100% {
+    stroke-dashoffset: 120;
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loaderLetterPop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+    filter: blur(4px);
+  }
+  60% {
+    opacity: 0.9;
+    transform: translateY(-2px) scale(1.02);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes typoShimmer {
+  0% {
+    background-position: -150% 0;
+  }
+  100% {
+    background-position: 150% 0;
+  }
+}
+
+@keyframes loaderLogoReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.loader-logo-reveal {
+  animation: loaderLogoReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.loader-shimmer-earth {
+  color: var(--color-earth, #9a6a3e);
+  font-family: "Futura Medium", "Futura House", var(--font-futura), sans-serif !important;
+  font-weight: 500 !important;
+  background: linear-gradient(
+    110deg,
+    #9a6a3e 0%,
+    #9a6a3e 30%,
+    #c4965c 48%,
+    #e2c286 52%,
+    #9a6a3e 68%,
+    #9a6a3e 100%
+  );
+  background-size: 220% 100%;
+  animation: typoShimmer 3s ease-in-out infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.font-futura-medium {
+  font-family: "Futura Medium", "Futura House", var(--font-futura), sans-serif !important;
+  font-weight: 500 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-spinner-spin,
+  .loader-spinner-arc,
+  .loader-logo-reveal,
+  .loader-shimmer-earth {
+    animation: none !important;
+  }
+}
+
+

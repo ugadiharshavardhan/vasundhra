@@ -72,8 +72,8 @@ export default async function RootLayout({ children }) {
       className={`${jost.variable} ${baskervville.variable} ${libreBaskerville.variable} h-full`}
     >
       <body className="min-h-full bg-paper">
-        {/* Initial loading video temporarily hidden as requested (kept in codebase, not removed) */}
-        {/* <InitialVideoLoader /> */}
+        {/* Initial brand loading experience */}
+        <InitialVideoLoader />
         <SmoothScroll />
         <ScrollReveal />
         <StableImages />
