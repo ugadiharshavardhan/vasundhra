@@ -36,10 +36,10 @@ export default async function JewelleryPiecePage({ params }) {
   const otherCategory = allPlates.filter(
     (p) => p.code !== piece.code && p.category !== piece.category
   );
-  const relatedPieces = [...sameCategory, ...otherCategory].slice(0, 8);
+  const relatedPieces = [...sameCategory, ...otherCategory].slice(0, 6);
 
   const whatsappMessage = encodeURIComponent(
-    `Hello Vasundhara Diamond Roof, I am inquiring about the ${piece.title} (${piece.code}) priced at ${piece.formattedPrice || "Price on request"}.`
+    `Hello Vasundhara Diamond Roof, I am inquiring about the ${piece.title} (${piece.code}).`
   );
 
   return (
@@ -98,21 +98,16 @@ export default async function JewelleryPiecePage({ params }) {
                   "Fine jewellery commission from the Vasundhara salon archives, handcrafted with archival precision and precious gemstones."}
               </p>
 
-              {/* Price Estimate Card */}
+              {/* Atelier Hallmark & Craftsmanship Assurance */}
               <div className="mt-7 border border-hairline bg-leaf/40 p-5 sm:p-6 shadow-xs">
                 <span className="stamp text-[11px] text-faint uppercase tracking-wider block">
-                  Price Estimate
+                  Atelier Assurance
                 </span>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="font-title text-3xl sm:text-4xl font-medium text-earth">
-                    {piece.formattedPrice || "Price on request"}
-                  </span>
-                  {piece.formattedPrice && (
-                    <span className="font-description text-xs text-faint">est.</span>
-                  )}
-                </div>
+                <p className="mt-1 font-title text-xl sm:text-2xl font-medium text-earth">
+                  Certified Fine Jewellery
+                </p>
                 <p className="mt-2 font-description text-xs text-soft">
-                  Includes BIS hallmark certification, certified diamond verification, and bespoke atelier fitting.
+                  Includes 100% BIS hallmark certification, certified diamond verification, and bespoke atelier fitting.
                 </p>
               </div>
 
@@ -175,7 +170,7 @@ export default async function JewelleryPiecePage({ params }) {
           </div>
         </div>
 
-        {/* ── BELOW: OTHER ITEMS IN JEWELLERY (2 per row on mobile, decreased size, button ON image) ── */}
+        {/* ── BELOW: OTHER ITEMS IN JEWELLERY (strictly 3 per row only, decreased size, button ON image) ── */}
         {relatedPieces.length > 0 && (
           <section className="mt-16 sm:mt-24 border-t border-hairline/80 pt-12 sm:pt-16">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
@@ -196,8 +191,8 @@ export default async function JewelleryPiecePage({ params }) {
               </Link>
             </div>
 
-            {/* 2 items for each row on mobile, decreased size */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            {/* strictly 3 items for each row only, decreased size */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-5 lg:gap-6">
               {relatedPieces.map((other) => (
                 <div key={other.code} className="group flex flex-col">
                   {/* Image container with button directly on image */}
@@ -210,16 +205,16 @@ export default async function JewelleryPiecePage({ params }) {
                         src={other.thumb}
                         alt={other.alt || other.title}
                         fill
-                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 50vw"
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 33vw"
                         className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
                       />
                     </Link>
 
                     {/* Decreased size button placed directly ON the image */}
-                    <div className="absolute inset-x-2 bottom-2 sm:inset-x-2.5 sm:bottom-2.5 z-10">
+                    <div className="absolute inset-x-1.5 bottom-1.5 sm:inset-x-2.5 sm:bottom-2.5 z-10">
                       <Link
                         href={`/jewellery/${(other.code || other.id).toLowerCase()}`}
-                        className="block w-full border border-earth/70 bg-paper/95 py-1 px-1.5 sm:py-1.5 sm:px-2 text-center font-title text-[9px] sm:text-[11px] font-medium uppercase tracking-wider text-earth backdrop-blur-xs shadow-xs transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper"
+                        className="block w-full border border-earth/70 bg-paper/95 py-1 px-1 sm:py-1.5 sm:px-2 text-center font-title text-[8px] sm:text-[11px] font-medium uppercase tracking-wider text-earth backdrop-blur-xs shadow-xs transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper"
                       >
                         View piece
                       </Link>
@@ -237,11 +232,6 @@ export default async function JewelleryPiecePage({ params }) {
                     >
                       {other.title}
                     </Link>
-                    {other.formattedPrice && (
-                      <span className="figures text-[11px] text-earth/90 font-medium mt-0.5 hidden sm:inline-block">
-                        {other.formattedPrice}
-                      </span>
-                    )}
                   </div>
                 </div>
               ))}

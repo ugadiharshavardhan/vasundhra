@@ -182,8 +182,8 @@
     line-height: 1.75;
     letter-spacing: 0.005em;
 
-    /* The house crest as the pointer, in its inert state. */
-    cursor: url("/brand/cursor.svg") 3 2, auto;
+    /* The refined compact diamond gem from public/diamond.png as the cursor */
+    cursor: url("/diamond-cursor.png") 10 1, auto;
   }
 
   /* Headings & Titles are strictly Futura Medium in the signature earth accent colour */
@@ -242,7 +242,7 @@
   }
 
   select {
-    cursor: url("/brand/cursor-link.svg") 4 2, pointer;
+    cursor: url("/diamond-cursor.png") 10 1, pointer;
   }
 
   input::placeholder,
@@ -281,7 +281,7 @@
     font-family: var(--font-baskerville) !important;
   }
 
-  /* Anything that actually responds gets the gold crest, a size larger. */
+  /* Anything that actually responds gets the diamond cursor */
   a[href],
   button:not(:disabled),
   summary,
@@ -289,14 +289,14 @@
   select,
   [role="button"]:not([aria-disabled="true"]),
   [role="link"] {
-    cursor: url("/brand/cursor-link.svg") 4 2, pointer;
+    cursor: url("/diamond-cursor.png") 10 1, pointer;
   }
 
   /* Inert on purpose: a control that cannot be used says so. */
   button:disabled,
   [aria-disabled="true"],
   [role="button"][aria-disabled="true"] {
-    cursor: url("/brand/cursor.svg") 3 2, not-allowed;
+    cursor: url("/diamond-cursor.png") 10 1, not-allowed;
   }
 
   /* Ink on paper, as in the Gallery — the accent is too scarce to spend on

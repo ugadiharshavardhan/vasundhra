@@ -16,7 +16,6 @@ const NAV_LEFT = [
 
 const NAV_RIGHT = [
   { href: "/news", label: "News" },
-  { href: "/contact", label: "Contact" },
 ];
 
 /* Private viewing is not in that row. It stands past the rule at the end

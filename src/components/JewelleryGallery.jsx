@@ -321,13 +321,13 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
           </div>
         </div>
 
-        {/* ── PIECE GRID (2 per row, decreased size, button on image) ── */}
+        {/* ── PIECE GRID (strictly 3 items per row only, decreased size, button on image) ── */}
         {filteredPhotos.length === 0 ? (
           <div className="py-20 text-center">
             <p className="script text-soft">No pieces currently listed in this category.</p>
           </div>
         ) : (
-          <ul className="mt-6 grid grid-cols-2 gap-x-2.5 gap-y-5 sm:mt-10 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
+          <ul className="mt-6 grid grid-cols-3 gap-x-2 gap-y-5 sm:mt-10 sm:gap-x-5 sm:gap-y-8 lg:gap-x-8 lg:gap-y-12">
             {filteredPhotos.map((photo) => (
               <li key={photo.key} className="group flex flex-col">
                 {/* Image container with button directly ON the image */}
@@ -340,11 +340,11 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                   </div>
 
                   {/* Decreased size button directly ON the image */}
-                  <div className="absolute inset-x-2 bottom-2 sm:inset-x-2.5 sm:bottom-2.5 z-10">
+                  <div className="absolute inset-x-1.5 bottom-1.5 sm:inset-x-2.5 sm:bottom-2.5 z-10">
                     <button
                       type="button"
                       onClick={() => openPieceModal(photo)}
-                      className="w-full border border-earth/80 bg-paper/95 py-1 px-1.5 sm:py-1.5 sm:px-2 text-center font-title text-[9px] sm:text-[11px] font-medium uppercase tracking-wider text-earth backdrop-blur-xs shadow-xs transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper active:scale-95"
+                      className="w-full border border-earth/80 bg-paper/95 py-1 px-1 sm:py-1.5 sm:px-2 text-center font-title text-[8px] sm:text-[11px] font-medium uppercase tracking-wider text-earth backdrop-blur-xs shadow-xs transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper active:scale-95"
                       aria-label={`View piece details for ${photo.title}`}
                     >
                       View piece
@@ -352,7 +352,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                   </div>
                 </div>
 
-                {/* Card information: title & price in compact typography */}
+                {/* Card information: code and title in compact typography */}
                 <div className="mt-2 flex flex-col">
                   <span className="figures text-[10px] text-faint uppercase tracking-wider">
                     {photo.code}
@@ -363,11 +363,6 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                   >
                     {photo.title}
                   </h3>
-                  {photo.formattedPrice && (
-                    <span className="figures text-[11px] text-earth/90 font-medium mt-0.5 hidden sm:inline-block">
-                      {photo.formattedPrice}
-                    </span>
-                  )}
                 </div>
               </li>
             ))}
@@ -488,18 +483,16 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                     {selectedPiece.alt}
                   </p>
 
-                  {/* PRICE DISPLAY */}
+                  {/* ATELIER CRAFTSMANSHIP ASSURANCE */}
                   <div className="mt-6 border border-hairline bg-tan/30 p-4 sm:p-5 rounded-sm">
                     <span className="stamp text-[11px] text-soft block uppercase tracking-wider">
-                      Price Estimate
+                      Atelier Assurance
                     </span>
-                    <div className="mt-1 flex items-baseline gap-2">
-                      <span className="font-title text-2xl sm:text-3xl font-medium text-earth">
-                        {selectedPiece.formattedPrice || "Price on request"}
-                      </span>
-                    </div>
+                    <p className="mt-1 font-title text-base sm:text-lg font-medium text-earth">
+                      Certified Master Jeweller Craftsmanship
+                    </p>
                     <p className="mt-1 text-[11px] font-description text-faint">
-                      Includes BIS hallmark, diamond certification, and custom atelier sizing.
+                      Includes 100% BIS hallmark certification, diamond verification, and bespoke atelier fitting.
                     </p>
                   </div>
 
@@ -551,7 +544,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                   </Link>
                   <a
                     href={`https://wa.me/917675898989?text=${encodeURIComponent(
-                      `Hello Vasundhara Diamond Roof, I am inquiring about the ${selectedPiece.title} (${selectedPiece.code}) priced at ${selectedPiece.formattedPrice || "Price on request"}.`
+                      `Hello Vasundhara Diamond Roof, I am inquiring about the ${selectedPiece.title} (${selectedPiece.code}).`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

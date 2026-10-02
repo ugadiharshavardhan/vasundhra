@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" fill="none">
+  <!-- Soft warm gold glow & drop shadow -->
+  <filter id="goldGlow" x="-2" y="-2" width="34" height="34" filterUnits="userSpaceOnUse">
+    <feDropShadow dx="1" dy="1.5" stdDeviation="1.2" flood-color="#000000" flood-opacity="0.45" />
+  </filter>
+
+  <g filter="url(#goldGlow)">
+    <!-- Main Outer Diamond Gem (Pointer tip at 3, 3) -->
+    <path
+      d="M3 3 L20 7 L26 13 L13 26 L7 20 Z"
+      fill="#9a6a3e"
+      stroke="#ffffff"
+      stroke-width="1.3"
+      stroke-linejoin="round"
+    />
+
+    <!-- Brilliant Gold Facets -->
+    <path
+      d="M3 3 L12 12 L7 20 Z"
+      fill="#b8864e"
+      stroke="#ffffff"
+      stroke-width="0.8"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M3 3 L20 7 L12 12 Z"
+      fill="#d4af37"
+      stroke="#ffffff"
+      stroke-width="0.8"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M20 7 L26 13 L18 18 L12 12 Z"
+      fill="#f3e5ab"
+      stroke="#ffffff"
+      stroke-width="0.8"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M7 20 L12 12 L18 18 L13 26 Z"
+      fill="#c59b58"
+      stroke="#ffffff"
+      stroke-width="0.8"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M26 13 L13 26 L18 18 Z"
+      fill="#7e532b"
+      stroke="#ffffff"
+      stroke-width="0.8"
+      stroke-linejoin="round"
+    />
+
+    <!-- Dazzling Facet Heart -->
+    <polygon
+      points="12,12 16,10 18,18 10,16"
+      fill="#fff6d6"
+      stroke="#ffffff"
+      stroke-width="0.6"
+    />
+
+    <!-- Sparkling Star Glint at pointer corner -->
+    <path
+      d="M3.5 0 L4.5 2.5 L7 3.5 L4.5 4.5 L3.5 7 L2.5 4.5 L0 3.5 L2.5 2.5 Z"
+      fill="#ffffff"
+      stroke="#c4965c"
+      stroke-width="0.5"
+    />
+    <circle cx="3.5" cy="3.5" r="1.5" fill="#ffffff" />
+  </g>
+</svg>
