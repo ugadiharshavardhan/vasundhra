@@ -44,37 +44,56 @@
    photography arrives and nothing else has to change. */
 
 export const CATEGORIES = [
-  { id: "occasion", label: "Occasion jewellery", group: "jewellery" },
-  { id: "daily", label: "Daily jewellery", group: "jewellery" },
-  { id: "baby", label: "Baby jewellery", group: "jewellery" },
-  { id: "cocktail", label: "Cocktail jewellery", group: "jewellery" },
-  { id: "bride", label: "Bride", group: "wedding" },
-  { id: "groom", label: "Groom", group: "wedding" },
-  { id: "engagement", label: "Engagement", group: "wedding" },
+  { id: "all", label: "All", group: "jewellery" },
+  { id: "bridal", label: "Bridal", group: "jewellery" },
+  { id: "occasion", label: "Occasion", group: "jewellery" },
+  { id: "pret", label: "Pret", group: "jewellery" },
 ];
 
-export const CATEGORY_LABEL = Object.fromEntries(
-  CATEGORIES.map((c) => [c.id, c.label])
-);
+export const CATEGORY_LABEL = {
+  all: "All",
+  bridal: "Bridal",
+  occasion: "Occasion",
+  pret: "Pret",
+  // Legacy DB backward compatibility
+  bride: "Bridal",
+  groom: "Bridal",
+  engagement: "Bridal",
+  daily: "Pret",
+  baby: "Pret",
+  cocktail: "Pret",
+};
 
-export const CATEGORY_GROUP = Object.fromEntries(
-  CATEGORIES.map((c) => [c.id, c.group])
-);
+export const CATEGORY_GROUP = {
+  all: "jewellery",
+  bridal: "jewellery",
+  occasion: "jewellery",
+  pret: "jewellery",
+  bride: "jewellery",
+  groom: "jewellery",
+  engagement: "jewellery",
+  daily: "jewellery",
+  baby: "jewellery",
+  cocktail: "jewellery",
+};
 
-/* The two headings the shop sells under, and the categories inside each. The
-   Jewellery page and the Wedding page are the same page reading this. */
+export const normalizeCategory = (cat) => {
+  if (!cat) return "occasion";
+  const c = String(cat).toLowerCase().trim();
+  if (c === "bridal" || c === "bride" || c === "groom" || c === "engagement") return "bridal";
+  if (c === "pret" || c === "daily" || c === "baby" || c === "cocktail") return "pret";
+  if (c === "occasion") return "occasion";
+  if (c === "all") return "all";
+  return c;
+};
+
+/* The single unified jewellery collection heading */
 export const GROUPS = [
   {
     id: "jewellery",
     label: "Jewellery",
     href: "/jewellery",
-    categories: CATEGORIES.filter((c) => c.group === "jewellery"),
-  },
-  {
-    id: "wedding",
-    label: "Wedding",
-    href: "/wedding",
-    categories: CATEGORIES.filter((c) => c.group === "wedding"),
+    categories: CATEGORIES.filter((c) => c.id !== "all"),
   },
 ];
 
@@ -152,7 +171,7 @@ const RAW = [
   /* ── Daily jewellery ────────────────────────────────────────────────── */
   {
     code: "VDR-DLY-201",
-    category: "daily",
+    category: "pret",
     title: "Four-Claw Solitaire Diamond Pendant",
     alt: "A single round brilliant diamond solitaire pendant on an 18kt white gold chain",
     image: "VD_12.03.25_96842",
@@ -165,7 +184,7 @@ const RAW = [
   },
   {
     code: "VDR-DLY-202",
-    category: "daily",
+    category: "pret",
     title: "Micro-Pavé Diamond Huggie Hoops",
     alt: "Pair of 18kt gold diamond huggie hoops set with micro-pavé diamonds",
     image: "VD_12.03.25_96762",
@@ -178,7 +197,7 @@ const RAW = [
   },
   {
     code: "VDR-DLY-203",
-    category: "daily",
+    category: "pret",
     title: "Curved Chevron Diamond Mangalsutra",
     alt: "Contemporary short black bead and diamond bar mangalsutra chain",
     image: "VD_12.03.25_98122R",
@@ -191,7 +210,7 @@ const RAW = [
   },
   {
     code: "VDR-DLY-204",
-    category: "daily",
+    category: "pret",
     title: "Tri-Colour Diamond Stacking Bands",
     alt: "Set of three stacking diamond bands in tri-colour 18kt gold",
     image: "VD_12.03.25_97536R",
@@ -204,7 +223,7 @@ const RAW = [
   },
   {
     code: "VDR-DLY-205",
-    category: "daily",
+    category: "pret",
     title: "Matched Solitaire Diamond Studs",
     alt: "Pair of round brilliant solitaire diamond studs in four-prong 18kt gold",
     image: "VD_12.03.25_97591R",
@@ -219,7 +238,7 @@ const RAW = [
   /* ── Baby jewellery ─────────────────────────────────────────────────── */
   {
     code: "VDR-BBY-301",
-    category: "baby",
+    category: "pret",
     title: "22kt Gold & Black Onyx Nazariya Bracelet",
     alt: "Infant black bead and 22kt gold fluted bead nazariya bracelet",
     image: "VD_12.03.25_97600R",
@@ -232,7 +251,7 @@ const RAW = [
   },
   {
     code: "VDR-BBY-302",
-    category: "baby",
+    category: "pret",
     title: "Sterling Silver Infant Ghungroo Payal",
     alt: "Pair of sterling silver baby anklets with delicate tinkling bells",
     image: "VD_12.03.25_97694R",
@@ -245,7 +264,7 @@ const RAW = [
   },
   {
     code: "VDR-BBY-303",
-    category: "baby",
+    category: "pret",
     title: "Seamless Solid Gold Baby Kadas",
     alt: "Pair of polished 22kt solid gold baby kada bangles",
     image: "VD_12.03.25_97700R",
@@ -258,7 +277,7 @@ const RAW = [
   },
   {
     code: "VDR-BBY-304",
-    category: "baby",
+    category: "pret",
     title: "Heritage Naming Ceremony Bajuband",
     alt: "Traditional 22kt gold baby armband for infant naming ceremony",
     image: "VD_12.03.25_97747R",
@@ -271,7 +290,7 @@ const RAW = [
   },
   {
     code: "VDR-BBY-305",
-    category: "baby",
+    category: "pret",
     title: "Enamelled Evil-Eye Gold Pendant",
     alt: "Miniature blue enamelled evil eye pendant with 18kt gold chain",
     image: "VD_12.03.25_97834R",
@@ -286,7 +305,7 @@ const RAW = [
   /* ── Cocktail jewellery ─────────────────────────────────────────────── */
   {
     code: "VDR-CKT-401",
-    category: "cocktail",
+    category: "pret",
     title: "Colombian Emerald & Diamond Cocktail Ring",
     alt: "Magnificent Colombian emerald cabochon cocktail ring framed by brilliant diamonds",
     image: "VD_12.03.25_97868R",
@@ -299,7 +318,7 @@ const RAW = [
   },
   {
     code: "VDR-CKT-402",
-    category: "cocktail",
+    category: "pret",
     title: "Broad Diamond Pavé & Baguette Bangle",
     alt: "Statement broad diamond cuff bangle in 18kt white gold",
     image: "VD_12.03.25_97893R",
@@ -312,7 +331,7 @@ const RAW = [
   },
   {
     code: "VDR-CKT-403",
-    category: "cocktail",
+    category: "pret",
     title: "Three-Tier Polki & Tourmaline Chandelier Earrings",
     alt: "Three-tier polki diamond and pink tourmaline chandelier earrings",
     image: "VD_12.03.25_97908R",
@@ -325,7 +344,7 @@ const RAW = [
   },
   {
     code: "VDR-CKT-404",
-    category: "cocktail",
+    category: "pret",
     title: "Classic 4-Claw Diamond Tennis Bracelet",
     alt: "Continuous line-set diamond tennis bracelet in platinum and white gold",
     image: "VD_12.03.25_97951R",
@@ -338,7 +357,7 @@ const RAW = [
   },
   {
     code: "VDR-CKT-405",
-    category: "cocktail",
+    category: "pret",
     title: "Hand-Hammered 22kt Gold & Raw Diamond Cuff",
     alt: "Bold architectural hammered 22kt gold cuff set with raw slice diamonds",
     image: "VD_12.03.25_98031R",
@@ -353,7 +372,7 @@ const RAW = [
   /* ── Bride ──────────────────────────────────────────────────────────── */
   {
     code: "VDR-BRD-501",
-    category: "bride",
+    category: "bridal",
     title: "Royal Kundan Polki & Emerald Matha Patti",
     alt: "Elaborate uncut diamond polki and emerald bridal matha patti forehead ornament",
     image: "VD_12.03.25_98038R",
@@ -366,7 +385,7 @@ const RAW = [
   },
   {
     code: "VDR-BRD-502",
-    category: "bride",
+    category: "bridal",
     title: "Hyderabadi Pearl & Polki Bridal Nath",
     alt: "Ornate Hyderabadi bridal nath nose ring with pearls and uncut diamonds",
     image: "VD_12.03.25_98089R",
@@ -379,7 +398,7 @@ const RAW = [
   },
   {
     code: "VDR-BRD-503",
-    category: "bride",
+    category: "bridal",
     title: "Antique Temple Gold Bridal Vanki",
     alt: "Temple gold bridal armlet vanki featuring Goddess Lakshmi in 22kt gold",
     image: "VD_12.03.25_98165R",
@@ -392,7 +411,7 @@ const RAW = [
   },
   {
     code: "VDR-BRD-504",
-    category: "bride",
+    category: "bridal",
     title: "Heritage Kasu Haram with Diamond Accents",
     alt: "Long bridal coin haram necklace set with diamonds and 22kt gold coins",
     image: "VD_12.03.25_98283R",
@@ -405,7 +424,7 @@ const RAW = [
   },
   {
     code: "VDR-BRD-505",
-    category: "bride",
+    category: "bridal",
     title: "Royal Jadau Bridal Kamarbandh",
     alt: "Magnificent bridal gold waist belt kamarbandh studded with polki and rubies",
     image: "VD_12.03.25_98317",
@@ -420,7 +439,7 @@ const RAW = [
   /* ── Groom ──────────────────────────────────────────────────────────── */
   {
     code: "VDR-GRM-601",
-    category: "groom",
+    category: "bridal",
     title: "Royal Nizam Polki & Emerald Sarpech",
     alt: "Nizam-inspired polki and emerald sarpech royal turban jewel for the groom",
     image: "VD_12.03.25_98320",
@@ -433,7 +452,7 @@ const RAW = [
   },
   {
     code: "VDR-GRM-602",
-    category: "groom",
+    category: "bridal",
     title: "Antique Pearl & Diamond Kalgi",
     alt: "Ornate groom kalgi turban feather mount with Basra pearl tassel",
     image: "VD_12.03.25_98325",
@@ -446,7 +465,7 @@ const RAW = [
   },
   {
     code: "VDR-GRM-603",
-    category: "groom",
+    category: "bridal",
     title: "Handcrafted Ruby & 22kt Gold Sherwani Buttons",
     alt: "Luxury set of 22kt gold sherwani buttons set with Burmese rubies",
     image: "VD_12.03.25_98337",
@@ -459,7 +478,7 @@ const RAW = [
   },
   {
     code: "VDR-GRM-604",
-    category: "groom",
+    category: "bridal",
     title: "Royal Multi-Strand Emerald Bead Kantha",
     alt: "Five-strand groom emerald bead kantha necklace with diamond spacers",
     image: "VD_12.03.25_98338",
@@ -472,7 +491,7 @@ const RAW = [
   },
   {
     code: "VDR-GRM-605",
-    category: "groom",
+    category: "bridal",
     title: "Heritage Paisley Polki Brooch",
     alt: "Handcrafted paisley motif polki diamond and ruby groom brooch",
     image: "VD_12.03.25_98464",
@@ -487,7 +506,7 @@ const RAW = [
   /* ── Engagement ─────────────────────────────────────────────────────── */
   {
     code: "VDR-ENG-701",
-    category: "engagement",
+    category: "bridal",
     title: "Six-Prong Diamond Solitaire Ring",
     alt: "Classic 1.50 carat diamond solitaire engagement ring in platinum",
     image: "VD_12.03.25_98542",
@@ -500,7 +519,7 @@ const RAW = [
   },
   {
     code: "VDR-ENG-702",
-    category: "engagement",
+    category: "bridal",
     title: "Cushion-Cut Diamond Halo Ring",
     alt: "Cushion-cut diamond engagement ring with delicate diamond halo",
     image: "VD_12.03.25_98545",
@@ -513,7 +532,7 @@ const RAW = [
   },
   {
     code: "VDR-ENG-703",
-    category: "engagement",
+    category: "bridal",
     title: "Trilogy Three-Stone Diamond Ring",
     alt: "Three-stone trilogy diamond ring in platinum setting",
     image: "VD_12.03.25_96666",
@@ -526,7 +545,7 @@ const RAW = [
   },
   {
     code: "VDR-ENG-704",
-    category: "engagement",
+    category: "bridal",
     title: "Full Channel-Set Diamond Eternity Band",
     alt: "Full circle channel-set diamond eternity band in platinum",
     image: "VD_12.03.25_96696",
@@ -539,7 +558,7 @@ const RAW = [
   },
   {
     code: "VDR-ENG-705",
-    category: "engagement",
+    category: "bridal",
     title: "His & Hers Matching Diamond Couple Bands",
     alt: "Matched set of bride and groom engagement bands in 18kt two-tone gold",
     image: "VD_12.03.25_96736",

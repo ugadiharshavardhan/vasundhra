@@ -74,10 +74,10 @@ export function GalleryIntro({ plates = [] }) {
               invitation, and the one thing to do in it should look like
               something to press. */}
           <Link
-            href="/gallery"
+            href="/jewellery"
             className="script mt-7 inline-flex items-center gap-3 border border-earth/50 px-6 py-3 text-earth transition-colors hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-earth sm:mt-8"
           >
-            Explore gallery
+            Explore jewellery
             <svg
               aria-hidden="true"
               focusable="false"
@@ -99,8 +99,8 @@ export function GalleryIntro({ plates = [] }) {
         <div className="relative mt-8 h-[20rem] sm:mt-10 sm:h-[26rem] lg:mt-0 lg:h-[min(68vh,36rem)]">
           <GalleryWall
             items={items}
-            href="/gallery"
-            label="The salon archive, drifting. Press a photograph to open the gallery."
+            href="/jewellery"
+            label="The salon archive, drifting. Press a photograph to open the jewellery archive."
           />
         </div>
       </div>

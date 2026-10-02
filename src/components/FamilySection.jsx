@@ -5,8 +5,11 @@ import { Crest } from "./Logo";
 import { useSiteSettings } from "./SiteSettingsProvider";
 
 export function FamilySection({ showIndex = false }) {
-  const settings = useSiteSettings();
-  const photo = settings?.family_photo || "/Vasundhara4977.webp";
+  const rawPhoto = settings?.family_photo;
+  const photo =
+    !rawPhoto || rawPhoto.includes("Vasundhara4977")
+      ? "/our-story/family.jpeg"
+      : rawPhoto;
   const photoAlt =
     settings?.family_photo_alt ||
     "The Kasaraneni family, founders of Vasundhara Diamond Roof";

@@ -4,70 +4,91 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { GalleryWall } from "@/components/GalleryWall";
+import { formatPrice } from "@/data/jewelleryCatalogue";
 
-/* The full salon archive — the Gallery route.
-
-   It opens on the archive as a drifting wall (DriftWall, from React Bits):
-   the photographs in columns sliding past each other in perspective, beside
-   the title. A photograph lifts when the pointer finds it, its column stops
-   under it, and pressing it opens it whole. Under the wall the same archive
-   is a still grid — the way to go through it piece by piece, and the way in
-   for anyone who has asked for less motion, for whom the wall stands still.
-
-   The pieces are the catalogue's, and so are the categories: Occasion,
-   Daily, Baby and Cocktail under Jewellery; Bride, Groom and Engagement under
-   Wedding. The categories are chosen above the grid, and the choice drives
-   both the grid and the wall, which fades across to the new set rather than
-   cutting to it. The title beside the wall carries no filter of its own. */
+/* The renovated Jewellery Gallery:
+   Categories strictly: "all", "bridal", "occasion", "pret".
+   - Left side of the hero displays the category selector.
+   - Drifting wall on the right displays the images of the selected category.
+   - Grid below displays ONLY the images related to the selected category.
+   - Each image features a prominent "View piece" button that reveals price, 
+     craftsmanship specifications, and enquiry actions in an archival modal. */
 
 const ALL = "all";
-
-/* The wall itself — its colours, its tile sizes and the mask that dissolves
-   its edges into the paper — is GalleryWall, which the landing page's
-   gallery section runs too.
-
-   How long the wall takes to fade out before it is handed the new set. That
-   belongs here rather than with the wall: it is the speed of this page's
-   category swap, and the landing page has no categories to swap. */
 const WALL_FADE_MS = 280;
 
-/* Under its group's heading "Occasion jewellery" only needs to say
-   "Occasion". */
-const shortLabel = (label) => label.replace(/\s+jewellery$/i, "");
+const CATEGORY_TABS = [
+  { id: "all", label: "All" },
+  { id: "bridal", label: "Bridal" },
+  { id: "occasion", label: "Occasion" },
+  { id: "pret", label: "Pret" },
+];
 
-const toPhoto = (plate) => ({
-  key: String(plate.code || plate.id),
-  title: plate.title,
-  alt: plate.alt || plate.title,
-  category: plate.category,
-  categoryLabel: plate.categoryLabel,
-  thumb: plate.thumb,
-  full: plate.full,
-});
+const toPhoto = (plate) => {
+  const price = plate.price_inr ? Number(plate.price_inr) : null;
+  const formattedPrice =
+    plate.formattedPrice ||
+    (price
+      ? new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 0,
+        }).format(price)
+      : null);
 
-/* One photograph in the grid.
+  return {
+    key: String(plate.code || plate.id),
+    id: plate.id || plate.plate_no,
+    code: plate.code,
+    title: plate.title,
+    alt: plate.alt || plate.title,
+    category: plate.category,
+    categoryLabel:
+      plate.categoryLabel ||
+      (plate.category
+        ? plate.category.charAt(0).toUpperCase() + plate.category.slice(1)
+        : "Jewellery"),
+    thumb: plate.thumb,
+    full: plate.full,
+    price_inr: price,
+    formattedPrice: formattedPrice,
+    metalType: plate.metalType || "Gold",
+    goldQuality: plate.goldQuality || "22kt",
+    grossWeightG: plate.grossWeightG,
+    netWeightG: plate.netWeightG,
+    stones: plate.stones || "Uncut Polki & Diamonds",
+    spec: plate.spec || [
+      ["Metal Type", plate.metalType || "Gold"],
+      ["Gold Quality", plate.goldQuality || "22kt"],
+      [
+        "Gross Weight",
+        plate.grossWeightG
+          ? `${Number(plate.grossWeightG).toFixed(2)} Grams`
+          : "On request",
+      ],
+      [
+        "Net Weight",
+        plate.netWeightG
+          ? `${Number(plate.netWeightG).toFixed(2)} Grams`
+          : "On request",
+      ],
+      ["Stones", plate.stones || "Polki & Gems"],
+    ],
+  };
+};
 
-   The grid is thirty-five photographs deep and a visitor scrolls into it
-   faster than it loads, so each frame holds the paper's own tint until its
-   own photograph has decoded, then fades it up. Without that the grid is a
-   column of hard-edged tan rectangles that snap to full photographs one by
-   one, which reads as the page breaking rather than the page arriving.
-
-   `onLoad` fires for a cached photograph too, after paint, so a second
-   visit fades rather than flashing — the duration is short enough that it
-   reads as the image settling, not as an animation. */
 function GridPhoto({ photo }) {
   const [loaded, setLoaded] = useState(false);
 
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan">
+    <div className="relative aspect-[4/5] w-full overflow-hidden bg-tan/40">
       <Image
         src={photo.thumb}
         alt={photo.alt}
         fill
         sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
         onLoad={() => setLoaded(true)}
-        className={`object-cover object-center transition-opacity duration-500 ease-out motion-reduce:transition-none ${
+        className={`object-cover object-center transition-all duration-700 ease-out group-hover:scale-105 ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -75,79 +96,49 @@ function GridPhoto({ photo }) {
   );
 }
 
-function CategoryFilter({ groups, total, active, onChange, className = "" }) {
-  const button = (id, label, count) => {
-    const isActive = active === id;
-    return (
-      <button
-        key={id}
-        type="button"
-        onClick={() => onChange(id)}
-        aria-pressed={isActive}
-        className={`script border-b pb-0.5 transition-colors ${
-          isActive
-            ? "border-earth text-ink"
-            : "border-transparent text-soft hover:text-ink"
-        }`}
-      >
-        {label} <span className="figures text-faint">{count}</span>
-      </button>
-    );
-  };
-
-  return (
-    <div role="group" aria-label="Choose a category" className={`flex flex-col gap-2.5 sm:gap-3 ${className}`}>
-      <div className="flex items-baseline gap-x-5">
-        <span className="stamp w-[5.75rem] shrink-0 text-faint">Every piece</span>
-        {button(ALL, "All", total)}
-      </div>
-      {groups.map((group) => (
-        <div key={group.id} className="flex items-baseline gap-x-5">
-          <span className="stamp w-[5.75rem] shrink-0 text-faint">{group.label}</span>
-          <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2 sm:gap-x-6">
-            {group.categories.map((category) =>
-              button(category.id, shortLabel(category.label), category.count)
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function JewelleryGallery({ plates = [], groups = [] }) {
+export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
   const photos = useMemo(() => plates.map(toPhoto), [plates]);
 
-  const [activeCategory, setActiveCategory] = useState(ALL);
-  /* The wall follows the choice a beat behind, so it can fade out on the
-     old set and back in on the new one. */
-  const [wallCategory, setWallCategory] = useState(ALL);
+  // Initial category validation
+  const validInitial = useMemo(() => {
+    const norm = String(initialCategory || "").toLowerCase().trim();
+    if (["all", "bridal", "occasion", "pret"].includes(norm)) return norm;
+    if (["bride", "groom", "engagement"].includes(norm)) return "bridal";
+    if (["daily", "baby", "cocktail"].includes(norm)) return "pret";
+    return ALL;
+  }, [initialCategory]);
+
+  const [activeCategory, setActiveCategory] = useState(validInitial);
+  const [wallCategory, setWallCategory] = useState(validInitial);
   const [wallShown, setWallShown] = useState(true);
   const swapTimer = useRef(null);
 
-  /* The lightbox steps through the set it was opened from: the filtered
-     grid, or whatever the wall is showing. */
-  const [lightbox, setLightbox] = useState(null);
+  // Selected piece for the "View Piece" modal
+  const [selectedPiece, setSelectedPiece] = useState(null);
 
-  const labelFor = useCallback(
-    (id) => {
-      if (id === ALL) return "the archive";
-      for (const group of groups) {
-        const category = group.categories.find((c) => c.id === id);
-        if (category) return category.label;
-      }
-      return id;
-    },
-    [groups]
-  );
+  // Category counts
+  const categoryCounts = useMemo(() => {
+    return {
+      all: photos.length,
+      bridal: photos.filter((p) => p.category === "bridal").length,
+      occasion: photos.filter((p) => p.category === "occasion").length,
+      pret: photos.filter((p) => p.category === "pret").length,
+    };
+  }, [photos]);
 
   const photosIn = useCallback(
     (id) => (id === ALL ? photos : photos.filter((photo) => photo.category === id)),
     [photos]
   );
 
-  const filteredPhotos = useMemo(() => photosIn(activeCategory), [photosIn, activeCategory]);
-  const wallPhotos = useMemo(() => photosIn(wallCategory), [photosIn, wallCategory]);
+  const filteredPhotos = useMemo(
+    () => photosIn(activeCategory),
+    [photosIn, activeCategory]
+  );
+  const wallPhotos = useMemo(
+    () => photosIn(wallCategory),
+    [photosIn, wallCategory]
+  );
 
   const wallItems = useMemo(
     () => wallPhotos.map((photo) => ({ image: photo.thumb, title: photo.title, photo })),
@@ -170,68 +161,113 @@ export function JewelleryGallery({ plates = [], groups = [] }) {
 
   useEffect(() => () => clearTimeout(swapTimer.current), []);
 
-  const openPhoto = useCallback((set, photo, setLabel) => {
-    const index = set.findIndex((p) => p.key === photo.key);
-    if (index >= 0) setLightbox({ photos: set, index, setLabel });
+  const openPieceModal = useCallback((piece) => {
+    setSelectedPiece(piece);
   }, []);
 
-  const closePhoto = useCallback(() => setLightbox(null), []);
-
-  const selectedPhoto = lightbox ? lightbox.photos[lightbox.index] : null;
-
-  const handlePrev = useCallback(() => {
-    setLightbox((lb) =>
-      lb && { ...lb, index: (lb.index - 1 + lb.photos.length) % lb.photos.length }
-    );
+  const closePieceModal = useCallback(() => {
+    setSelectedPiece(null);
   }, []);
 
-  const handleNext = useCallback(() => {
-    setLightbox((lb) => lb && { ...lb, index: (lb.index + 1) % lb.photos.length });
-  }, []);
+  // Modal navigation within the filtered category
+  const currentModalIndex = useMemo(() => {
+    if (!selectedPiece) return -1;
+    return filteredPhotos.findIndex((p) => p.key === selectedPiece.key);
+  }, [selectedPiece, filteredPhotos]);
 
+  const handlePrevPiece = useCallback(() => {
+    if (currentModalIndex < 0 || filteredPhotos.length === 0) return;
+    const prevIdx = (currentModalIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+    setSelectedPiece(filteredPhotos[prevIdx]);
+  }, [currentModalIndex, filteredPhotos]);
+
+  const handleNextPiece = useCallback(() => {
+    if (currentModalIndex < 0 || filteredPhotos.length === 0) return;
+    const nextIdx = (currentModalIndex + 1) % filteredPhotos.length;
+    setSelectedPiece(filteredPhotos[nextIdx]);
+  }, [currentModalIndex, filteredPhotos]);
+
+  // Wall click also opens piece modal
   const handleWallSelect = useCallback(
-    (item) => openPhoto(wallPhotos, item.photo, labelFor(wallCategory)),
-    [openPhoto, wallPhotos, labelFor, wallCategory]
+    (item) => openPieceModal(item.photo),
+    [openPieceModal]
   );
 
+  // Keyboard navigation
   useEffect(() => {
-    if (!selectedPhoto) return undefined;
+    if (!selectedPiece) return undefined;
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") closePhoto();
-      if (e.key === "ArrowLeft") handlePrev();
-      if (e.key === "ArrowRight") handleNext();
+      if (e.key === "Escape") closePieceModal();
+      if (e.key === "ArrowLeft") handlePrevPiece();
+      if (e.key === "ArrowRight") handleNextPiece();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedPhoto, closePhoto, handlePrev, handleNext]);
+  }, [selectedPiece, closePieceModal, handlePrevPiece, handleNextPiece]);
 
   return (
     <section className="bg-paper">
-      {/* ── the wall ─────────────────────────────────────────────────────
-          The title keeps to the page's own left margin; the wall takes the
-          rest of the width and runs on to the right edge of the screen,
-          its sides and top dissolving into the paper. On a phone the title
-          sits over it and the wall runs across the full width under it. */}
-      <div className="relative overflow-hidden lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center lg:pl-[max(2.5rem,calc((100vw-84rem)/2+2.5rem))]">
-        <div className="relative z-10 px-4 pt-12 sm:px-8 sm:pt-16 md:pt-20 lg:px-0 lg:py-24">
+      {/* ── THE TOP SECTION / DRIFTING WALL ──────────────────────────────
+          Left side part: Displays piece count, title, description, and
+          the 4 categories (All, Bridal, Occasion, Pret).
+          Right side part: The drifting wall showing images of that category. */}
+      <div className="relative overflow-hidden lg:grid lg:grid-cols-[minmax(0,29rem)_minmax(0,1fr)] lg:items-center lg:pl-[max(2.5rem,calc((100vw-84rem)/2+2.5rem))]">
+        <div className="relative z-10 px-4 pt-10 sm:px-8 sm:pt-14 md:pt-18 lg:px-0 lg:py-20">
           <p className="stamp text-faint">
-            <span className="figures">{photos.length}</span> pieces
-          </p>
-          <h1 className="mt-3 text-display leading-[1.04] sm:mt-4">The salon archive</h1>
-          <p className="line-clamp-2 prose-line mt-4 max-w-[40ch] text-soft sm:mt-6">
-            Uncut polki, kundan settings, step-cut court stones and gold worked
-            by hand, photographed as the pieces left the workshop.
+            <span className="figures text-earth font-medium">{filteredPhotos.length}</span>{" "}
+            {activeCategory === ALL
+              ? "pieces in archive"
+              : `pieces in ${activeCategory}`}
           </p>
 
-          <a href="#archive" className="rule-link script mt-6 sm:mt-8">
-            Browse every photograph
-          </a>
+          <h1 className="mt-3 font-title text-display font-medium text-earth leading-[1.04] sm:mt-4">
+            The salon archive
+          </h1>
+
+          {/* ── CATEGORIES IN THE LEFT SIDE PART ──────────────────────── */}
+          <div className="mt-6 sm:mt-8 border-t border-hairline/80 pt-5">
+            <p className="stamp text-[11px] text-faint tracking-widest uppercase mb-3">
+              Explore by category
+            </p>
+            <div
+              role="group"
+              aria-label="Choose a jewellery category"
+              className="flex flex-wrap gap-2 sm:gap-2.5"
+            >
+              {CATEGORY_TABS.map((tab) => {
+                const count = categoryCounts[tab.id] ?? 0;
+                const isActive = activeCategory === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => chooseCategory(tab.id)}
+                    aria-pressed={isActive}
+                    className={`script group relative flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm tracking-wide transition-all duration-300 border ${
+                      isActive
+                        ? "border-earth bg-earth text-paper shadow-sm"
+                        : "border-hairline bg-paper/70 text-soft hover:border-earth/60 hover:text-ink"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`figures text-[11px] transition-colors ${
+                        isActive ? "text-paper/85 font-medium" : "text-faint group-hover:text-soft"
+                      }`}
+                    >
+                      ({count})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         <div
-          className={`relative h-[24rem] transition-opacity duration-300 ease-out motion-reduce:transition-none sm:h-[32rem] lg:h-[min(86vh,52rem)] ${
+          className={`relative h-[24rem] transition-opacity duration-300 ease-out motion-reduce:transition-none sm:h-[32rem] lg:h-[min(84vh,50rem)] ${
             wallShown ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -239,131 +275,298 @@ export function JewelleryGallery({ plates = [], groups = [] }) {
             items={wallItems}
             onSelect={handleWallSelect}
             label={`${
-              wallCategory === ALL ? "The salon archive" : labelFor(wallCategory)
-            }, drifting. Press a photograph to open it.`}
+              activeCategory === ALL
+                ? "The salon archive"
+                : `${activeCategory} collection`
+            }, drifting. Click any piece to view details.`}
           />
         </div>
       </div>
 
+      {/* ── THE ARCHIVE GRID (BELOW) ────────────────────────────────────
+          Only displays images related to the selected category.
+          Each item features a prominent "View piece" button showing price and clear details. */}
       <div
         id="archive"
-        className="mx-auto max-w-[84rem] scroll-mt-[var(--header-h)] px-4 pb-12 pt-6 sm:px-8 sm:pb-16 md:pb-20 lg:px-10 lg:pb-28 lg:pt-10"
+        className="mx-auto max-w-[84rem] scroll-mt-[var(--header-h)] px-4 pb-16 pt-8 sm:px-8 sm:pb-20 md:pb-24 lg:px-10 lg:pb-32 lg:pt-14"
       >
-        <h2 className="text-title leading-tight">Every piece, by kind</h2>
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-hairline pb-4">
+          <div>
+            <h2 className="text-title leading-tight">Every piece, by kind</h2>
+            <p className="mt-1.5 text-xs sm:text-sm text-soft">
+              Viewing {filteredPhotos.length} {activeCategory === ALL ? "pieces across all collections" : `${activeCategory} pieces`}.
+            </p>
+          </div>
 
-        <CategoryFilter
-          groups={groups}
-          total={photos.length}
-          active={activeCategory}
-          onChange={chooseCategory}
-          className="mt-5 border-y border-hairline py-3.5 sm:mt-6 sm:py-4"
-        />
+          {/* Secondary filter bar above the grid for effortless filtering */}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {CATEGORY_TABS.map((tab) => {
+              const isActive = activeCategory === tab.id;
+              const count = categoryCounts[tab.id] ?? 0;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => chooseCategory(tab.id)}
+                  aria-pressed={isActive}
+                  className={`script text-xs sm:text-sm pb-1 border-b transition-colors ${
+                    isActive
+                      ? "border-earth text-ink font-medium"
+                      : "border-transparent text-soft hover:text-ink"
+                  }`}
+                >
+                  {tab.label} <span className="figures text-[11px] text-faint">({count})</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-        <ul className="mt-8 sm:mt-14 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
-          {filteredPhotos.map((photo) => (
-            <li key={photo.key}>
-              <button
-                type="button"
-                onClick={() => openPhoto(filteredPhotos, photo, labelFor(activeCategory))}
-                className="group block w-full text-left"
-              >
-                <GridPhoto photo={photo} />
+        {/* ── PIECE GRID ────────────────────────────────────────────── */}
+        {filteredPhotos.length === 0 ? (
+          <div className="py-20 text-center">
+            <p className="script text-soft">No pieces currently listed in this category.</p>
+          </div>
+        ) : (
+          <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
+            {filteredPhotos.map((photo) => (
+              <li key={photo.key} className="group flex flex-col justify-between">
+                <div>
+                  {/* Image container with click handler */}
+                  <div
+                    onClick={() => openPieceModal(photo)}
+                    className="cursor-pointer overflow-hidden border border-hairline/60 bg-paper transition-all duration-300 group-hover:border-earth/40 group-hover:shadow-md"
+                  >
+                    <GridPhoto photo={photo} />
+                  </div>
 
-                <div className="mt-3 sm:mt-4 flex items-baseline justify-between gap-4 border-t border-hairline pt-3">
-                  <span className="script text-earth transition-colors group-hover:text-bark">
+                  {/* Card information: only title displayed */}
+                  <h3
+                    onClick={() => openPieceModal(photo)}
+                    className="mt-3.5 cursor-pointer font-title text-base sm:text-lg font-medium text-ink transition-colors hover:text-earth line-clamp-1"
+                  >
                     {photo.title}
-                  </span>
-                  <span className="script figures shrink-0 text-faint">
-                    {photo.categoryLabel}
-                  </span>
+                  </h3>
                 </div>
-              </button>
-            </li>
-          ))}
-        </ul>
 
-        <div className="mt-12 sm:mt-20 border-t border-hairline pt-8 sm:pt-12">
-          <h2 className="max-w-[22ch] text-title leading-tight">
-            Any of these can be seen in person
-          </h2>
-          <p className="line-clamp-2 prose-line mt-4 max-w-[52ch] text-soft">
-            At the salons in Hyderabad, Vijayawada or Visakhapatnam, under
-            daylight rather than a display lamp.
-          </p>
-          <Link href="/private-viewing" className="rule-link script mt-6 sm:mt-8">
-            Book a private viewing
+                {/* Explicit "View piece" button */}
+                <button
+                  type="button"
+                  onClick={() => openPieceModal(photo)}
+                  className="mt-4 flex w-full items-center justify-center gap-2 border border-earth/60 bg-paper/60 px-4 py-2.5 font-title text-xs font-medium uppercase tracking-widest text-earth transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper group-hover:border-earth"
+                  aria-label={`View piece details for ${photo.title}`}
+                >
+                  <span>View piece</span>
+                  <svg
+                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={1.5}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                    />
+                  </svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Bottom invitation */}
+        <div className="mt-14 sm:mt-24 border-t border-hairline pt-10 sm:pt-14 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+          <div>
+            <h2 className="text-title leading-tight">
+              Any of these can be seen in person
+            </h2>
+            <p className="prose-line mt-2 max-w-[50ch] text-soft text-sm sm:text-base">
+              At our flagship salons in Hyderabad, Vijayawada or Visakhapatnam,
+              under natural daylight with private consultation.
+            </p>
+          </div>
+          <Link
+            href="/private-viewing"
+            className="rule-link script shrink-0 text-sm sm:text-base self-start sm:self-auto"
+          >
+            Book a private viewing →
           </Link>
         </div>
       </div>
 
-      {selectedPhoto && (
+      {/* ── PIECE DETAIL MODAL ("VIEW PIECE") ──────────────────────────
+          Shows high-res photo, price, clear technical details, and inquiry actions */}
+      {selectedPiece && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={selectedPhoto.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4 sm:p-8"
-          onClick={closePhoto}
+          aria-labelledby="piece-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 backdrop-blur-sm p-3 sm:p-6 lg:p-10"
+          onClick={closePieceModal}
         >
           <div
-            className="animate-fadeIn relative flex max-h-[92vh] w-full max-w-5xl flex-col bg-paper"
+            className="animate-fadeIn relative flex max-h-[92vh] w-full max-w-5xl flex-col bg-paper shadow-2xl border border-hairline overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-baseline justify-between gap-6 border-b border-hairline px-6 py-4">
-              <div>
-                <h3 className="text-title leading-tight">{selectedPhoto.title}</h3>
-                <p className="script mt-1 text-faint">{selectedPhoto.categoryLabel}</p>
+            {/* Modal Top Bar */}
+            <div className="flex items-center justify-between border-b border-hairline bg-paper/95 px-5 py-3.5 sm:px-7 sm:py-4">
+              <div className="flex items-center gap-3">
+                <span className="stamp text-earth text-xs tracking-wider">
+                  {selectedPiece.categoryLabel}
+                </span>
+                <span className="text-hairline">|</span>
+                <span className="figures text-xs text-faint">
+                  {selectedPiece.code}
+                </span>
               </div>
               <button
                 type="button"
-                onClick={closePhoto}
-                aria-label="Close"
-                className="script shrink-0 text-soft transition-colors hover:text-ink"
+                onClick={closePieceModal}
+                aria-label="Close dialog"
+                className="script flex items-center gap-1.5 text-xs sm:text-sm text-soft transition-colors hover:text-ink"
               >
-                Close
-              </button>
-            </div>
-
-            <div className="relative min-h-[50vh] flex-1 sm:min-h-[62vh]">
-              <Image
-                src={selectedPhoto.full}
-                alt={selectedPhoto.alt}
-                fill
-                sizes="90vw"
-                className="object-contain"
-              />
-
-              <button
-                type="button"
-                onClick={handlePrev}
-                aria-label="Previous photograph"
-                className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-hairline bg-paper/90 text-soft transition-colors hover:text-ink"
-              >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.25}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Next photograph"
-                className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-hairline bg-paper/90 text-soft transition-colors hover:text-ink"
-              >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.25}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                <span>Close</span>
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
 
-            <div className="flex flex-col items-center justify-between gap-4 border-t border-hairline px-6 py-4 sm:flex-row">
-              <p className="script figures text-faint">
-                {lightbox.index + 1} of {lightbox.photos.length} in {lightbox.setLabel}
-              </p>
-              <Link
-                href={`/private-viewing?piece=${encodeURIComponent(selectedPhoto.title)}`}
-                className="rule-link script"
-              >
-                Ask about this piece
-              </Link>
+            {/* Modal Content: 2-column on desktop */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 overflow-y-auto max-h-[calc(92vh-8rem)]">
+              {/* Left Column: Photograph with Navigation */}
+              <div className="relative min-h-[18rem] sm:min-h-[26rem] lg:min-h-[32rem] lg:col-span-6 bg-tan/20 flex items-center justify-center p-4">
+                <div className="relative aspect-[4/5] w-full max-h-[28rem] overflow-hidden">
+                  <Image
+                    src={selectedPiece.full}
+                    alt={selectedPiece.alt}
+                    fill
+                    sizes="(min-width: 1024px) 45vw, 90vw"
+                    className="object-contain"
+                    priority
+                  />
+                </div>
+
+                {/* Previous & Next buttons */}
+                {filteredPhotos.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevPiece}
+                      aria-label="Previous piece"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center border border-hairline bg-paper/90 text-soft shadow-sm transition-all hover:bg-earth hover:text-paper"
+                    >
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextPiece}
+                      aria-label="Next piece"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center border border-hairline bg-paper/90 text-soft shadow-sm transition-all hover:bg-earth hover:text-paper"
+                    >
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {/* Right Column: Piece Details & Price */}
+              <div className="lg:col-span-6 flex flex-col justify-between p-6 sm:p-8">
+                <div>
+                  <h2
+                    id="piece-modal-title"
+                    className="text-2xl sm:text-3xl font-title font-medium text-earth leading-tight"
+                  >
+                    {selectedPiece.title}
+                  </h2>
+
+                  <p className="mt-2 text-xs sm:text-sm font-description text-soft leading-relaxed">
+                    {selectedPiece.alt}
+                  </p>
+
+                  {/* PRICE DISPLAY */}
+                  <div className="mt-6 border border-hairline bg-tan/30 p-4 sm:p-5 rounded-sm">
+                    <span className="stamp text-[11px] text-soft block uppercase tracking-wider">
+                      Price Estimate
+                    </span>
+                    <div className="mt-1 flex items-baseline gap-2">
+                      <span className="font-title text-2xl sm:text-3xl font-medium text-earth">
+                        {selectedPiece.formattedPrice || "Price on request"}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] font-description text-faint">
+                      Includes BIS hallmark, diamond certification, and custom atelier sizing.
+                    </p>
+                  </div>
+
+                  {/* CLEAR SPECIFICATIONS TABLE */}
+                  <div className="mt-6 border-t border-hairline pt-5">
+                    <h3 className="stamp text-xs text-ink uppercase tracking-wider mb-3">
+                      Piece Specifications
+                    </h3>
+                    <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-2.5 text-xs sm:text-sm">
+                      <dt className="text-soft font-description">Metal Type</dt>
+                      <dd className="text-ink font-description font-medium text-right">{selectedPiece.metalType}</dd>
+
+                      <dt className="text-soft font-description">Gold Purity / Karat</dt>
+                      <dd className="text-ink font-description font-medium text-right">{selectedPiece.goldQuality}</dd>
+
+                      <dt className="text-soft font-description">Gross Weight</dt>
+                      <dd className="text-ink font-description font-medium text-right">
+                        {selectedPiece.grossWeightG
+                          ? `${Number(selectedPiece.grossWeightG).toFixed(2)} Grams`
+                          : "On request"}
+                      </dd>
+
+                      <dt className="text-soft font-description">Net Weight</dt>
+                      <dd className="text-ink font-description font-medium text-right">
+                        {selectedPiece.netWeightG
+                          ? `${Number(selectedPiece.netWeightG).toFixed(2)} Grams`
+                          : "On request"}
+                      </dd>
+
+                      <dt className="text-soft font-description">Stones & Settings</dt>
+                      <dd className="text-ink font-description font-medium text-right">{selectedPiece.stones}</dd>
+                    </dl>
+                  </div>
+                </div>
+
+                {/* Modal CTAs */}
+                <div className="mt-8 border-t border-hairline pt-5 flex flex-col sm:flex-row gap-3">
+                  <Link
+                    href={`/private-viewing?piece=${encodeURIComponent(selectedPiece.title)}`}
+                    className="flex-1 bg-earth px-5 py-3 text-center text-xs font-title uppercase tracking-widest font-medium text-paper transition-colors hover:bg-bark"
+                  >
+                    Book Private Viewing
+                  </Link>
+                  <a
+                    href={`https://wa.me/917675898989?text=${encodeURIComponent(
+                      `Hello Vasundhara Diamond Roof, I am inquiring about the ${selectedPiece.title} (${selectedPiece.code}) priced at ${selectedPiece.formattedPrice || "Price on request"}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 border border-earth/60 px-5 py-3 text-xs font-title uppercase tracking-widest font-medium text-earth transition-colors hover:bg-earth hover:text-paper"
+                  >
+                    <span>Inquire via WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer Strip */}
+            <div className="flex items-center justify-between border-t border-hairline bg-paper/90 px-5 py-3 text-xs text-faint">
+              <span className="figures">
+                Piece {currentModalIndex + 1} of {filteredPhotos.length} in {activeCategory}
+              </span>
+              <span className="script text-soft hidden sm:inline">
+                Use ← → arrow keys to browse pieces
+              </span>
             </div>
           </div>
         </div>

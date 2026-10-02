@@ -70,6 +70,21 @@ const nextConfig = {
         destination: "/our-story",
         permanent: true,
       },
+      {
+        source: "/wedding",
+        destination: "/jewellery?category=bridal",
+        permanent: true,
+      },
+      {
+        source: "/gallery",
+        destination: "/jewellery",
+        permanent: true,
+      },
+      {
+        source: "/experience",
+        destination: "/contact",
+        permanent: true,
+      },
     ];
   },
 };

@@ -1,6 +1,5 @@
 import { Hero } from "@/components/Hero";
 import { JewelsInMotion } from "@/components/JewelsInMotion";
-import { ExperienceIntro } from "@/components/ExperienceIntro";
 import { FamilyLegacy } from "@/components/FamilyLegacy";
 import { GalleryIntro } from "@/components/GalleryIntro";
 import { NewsIntro } from "@/components/NewsIntro";
@@ -28,14 +27,7 @@ export default async function Home() {
       {/* Three films that play on hover (in view, on a phone) */}
       <JewelsInMotion />
 
-      {/* 5. The Experience — the way in to visiting and commissioning */}
-      {/* Hidden for now (kept in code, not removed) — client requested this
-          section be off the landing page. */}
-      <div className="hidden">
-        <ExperienceIntro />
-      </div>
-
-      {/* 6. The family and the founders */}
+      {/* The family and the founders */}
       <FamilyLegacy />
 
       {/* 7. The salon archive, drifting: what the house has made, ahead of

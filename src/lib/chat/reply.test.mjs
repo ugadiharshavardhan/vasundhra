@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { parseModelReply } from "./reply.js";
 
 const PIECES = [
-  { code: "VDR-BRD-501", title: "Bridal Emerald Necklace", group: "wedding", goldQuality: "22kt", metalType: "Gold", stones: "Emeralds", image: "/t/1.webp", url: "/wedding?plate=VDR-BRD-501" },
+  { code: "VDR-BRD-501", title: "Bridal Emerald Necklace", group: "jewellery", goldQuality: "22kt", metalType: "Gold", stones: "Emeralds", image: "/t/1.webp", url: "/jewellery?plate=VDR-BRD-501" },
   { code: "VDR-OCC-101", title: "Polki Choker", group: "jewellery", goldQuality: "22kt", metalType: "Gold", stones: "Polkies", image: "/t/2.webp", url: "/jewellery?plate=VDR-OCC-101" },
 ];
 const CONTACT = { phone: "+91 98490 00000", whatsapp: "919849000000" };
@@ -16,7 +16,7 @@ test("a well-formed reply keeps its text, cards and suggestions", () => {
   );
   assert.equal(out.reply, "Our **Bridal Emerald Necklace** is set in 22kt gold.");
   assert.equal(out.recommendations.length, 1);
-  assert.equal(out.recommendations[0].url, "/wedding?plate=VDR-BRD-501");
+  assert.equal(out.recommendations[0].url, "/jewellery?plate=VDR-BRD-501");
   assert.deepEqual(out.actionSuggestions, ["Show more bridal pieces"]);
 });
 

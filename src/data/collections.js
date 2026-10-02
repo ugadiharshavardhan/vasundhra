@@ -34,6 +34,14 @@ const WEB = "/photos/web";
    `alt` describes that photograph rather than the catalogue's piece. */
 const SHELVES = [
   {
+    id: "bridal",
+    name: "Bridal",
+    plate: "VDR-BRD-504",
+    group: "jewellery",
+    featured: true,
+    alt: "A bride in a silk saree wearing layered temple gold harams",
+  },
+  {
     id: "occasion",
     name: "Occasion",
     plate: "VDR-OCC-103",
@@ -42,31 +50,20 @@ const SHELVES = [
     alt: "Emerald and diamond jhumkas with an emerald bead fringe, set on marble",
   },
   {
-    id: "daily",
-    name: "Everyday",
+    id: "pret",
+    name: "Prêt",
     plate: "VDR-DLY-203",
     group: "jewellery",
     featured: true,
     alt: "A textured 22kt gold bangle worn on the wrist beside a pink rose",
   },
-  { id: "cocktail", name: "Cocktail", plate: "VDR-CKT-401", group: "jewellery" },
-  { id: "baby", name: "Baby", plate: "VDR-BBY-303", group: "jewellery" },
   {
-    id: "bride",
-    name: "Bridal",
-    plate: "VDR-BRD-504",
-    group: "wedding",
+    id: "all",
+    name: "Archive",
+    plate: "VDR-OCC-101",
+    group: "jewellery",
     featured: true,
-    alt: "A bride in a silk saree wearing layered temple gold harams",
-  },
-  { id: "groom", name: "Groom", plate: "VDR-GRM-601", group: "wedding" },
-  {
-    id: "engagement",
-    name: "Engagement",
-    plate: "VDR-ENG-703",
-    group: "wedding",
-    featured: true,
-    alt: "A bride's hennaed hand wearing a diamond ring beside a lotus garland",
+    alt: "Basra pearl and uncut syndicate polki diamond choker necklace",
   },
 ];
 
@@ -92,7 +89,7 @@ export const COLLECTION_SHELVES = SHELVES.map((shelf) => {
     code: plate.code,
     featured: Boolean(shelf.featured),
     srLabel: CATEGORY_LABEL[shelf.id] ?? shelf.name,
-    href: `/${shelf.group}?category=${shelf.id}`,
+    href: shelf.id === "all" ? "/jewellery" : `/jewellery?category=${shelf.id}`,
     // the file's photograph; the arcade swaps in the database's when it can
     image: `${WEB}/full/${plate.image}.webp`,
     alt: shelf.alt ?? plate.alt,

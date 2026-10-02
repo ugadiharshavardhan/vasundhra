@@ -203,7 +203,7 @@ export default function PrivacyPolicyPage() {
               viewings are safeguarded, please reach out to our team.
             </p>
             <div className="mt-6 flex flex-wrap gap-4">
-              <Link href="/experience" className="rule-link script text-sm">
+              <Link href="/contact" className="rule-link script text-sm">
                 Salon Locations
               </Link>
               <Link href="/private-viewing" className="rule-link script text-sm">

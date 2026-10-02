@@ -503,23 +503,15 @@ export function RecordModal({
                     Category *
                   </label>
                   <select
-                    value={formData.category || (table === "jewellery_items" ? "occasion" : "bride")}
+                    value={formData.category || (table === "jewellery_items" ? "occasion" : "bridal")}
                     onChange={(e) => handleChange("category", e.target.value)}
                     className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
                   >
-                    {table === "jewellery_items" ? (
-                      <>
-                        <option value="occasion">Occasion Jewellery</option>
-                        <option value="daily">Daily Jewellery</option>
-                        <option value="baby">Baby Jewellery</option>
-                        <option value="cocktail">Cocktail Jewellery</option>
-                      </>
-                    ) : (
-                      <>
-                        <option value="bride">Bridal Collection</option>
-                        <option value="groom">Groom Collection</option>
-                        <option value="engagement">Engagement Collection</option>
-                      </>
+                    <option value="bridal">Bridal</option>
+                    <option value="occasion">Occasion</option>
+                    <option value="pret">Pret</option>
+                    {["bride", "groom", "engagement", "daily", "baby", "cocktail"].includes(formData.category) && (
+                      <option value={formData.category}>{formData.category} (Legacy)</option>
                     )}
                   </select>
                 </div>

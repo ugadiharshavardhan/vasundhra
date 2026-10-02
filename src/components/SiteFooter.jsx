@@ -41,9 +41,8 @@ const ICONS = {
 const SECTIONS = [
   { href: "/jewellery", label: "Jewellery" },
   { href: "/our-story", label: "Our story" },
-  { href: "/experience", label: "Experience" },
   { href: "/news", label: "News" },
-  { href: "/gallery", label: "Gallery" },
+  { href: "/contact", label: "Contact" },
   { href: "/private-viewing", label: "Private viewing" },
 ];
 

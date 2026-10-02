@@ -12,15 +12,11 @@ import { MusicButton, useHouseMusic } from "./HouseMusic";
 const NAV_LEFT = [
   { href: "/our-story", label: "Our story" },
   { href: "/jewellery", label: "Jewellery" },
-  { href: "/wedding", label: "Wedding" },
 ];
 
-/* Experience sits here rather than at the end of the left-hand row, which
-   also evens the bar: three sections either side of the lockup. */
 const NAV_RIGHT = [
-  { href: "/experience", label: "Experience" },
   { href: "/news", label: "News" },
-  { href: "/gallery", label: "Gallery" },
+  { href: "/contact", label: "Contact" },
 ];
 
 /* Private viewing is not in that row. It stands past the rule at the end

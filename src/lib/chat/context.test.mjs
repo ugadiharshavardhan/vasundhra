@@ -54,7 +54,7 @@ test("a piece carries no price, even when the row has one", () => {
 
 test("a piece links to its own plate in the right book", () => {
   assert.equal(PIECES[0].url, "/jewellery?plate=VDR-OCC-101");
-  assert.equal(PIECES[3].url, "/wedding?plate=VDR-BRD-501");
+  assert.equal(PIECES[3].url, "/jewellery?plate=VDR-BRD-501");
 });
 
 test("pieces matching the question come first, capped at the limit", () => {
@@ -91,7 +91,7 @@ test("a greeting picks no pieces", () => {
 test("the context carries the house facts and the matched pieces", () => {
   const { text, pieces } = buildContext(KNOWLEDGE, "emerald necklace for a bride");
   assert.ok(pieces.some((p) => p.code === "VDR-BRD-501"));
-  for (const fact of ["1367/1", "Jubilee Hills", "+91 98490 00000", "919849000000", "Anil Kumar Kasaraneni", "India's Coolest Store Award", "VDR-BRD-501", "/wedding?plate=VDR-BRD-501"]) {
+  for (const fact of ["1367/1", "Jubilee Hills", "+91 98490 00000", "919849000000", "Anil Kumar Kasaraneni", "India's Coolest Store Award", "VDR-BRD-501", "/jewellery?plate=VDR-BRD-501"]) {
     assert.ok(text.includes(fact), `missing: ${fact}`);
   }
 });
@@ -121,8 +121,8 @@ test("each news item links to its own article page, when it has one", () => {
 
 test("the context summarises the whole catalogue by category", () => {
   const { text } = buildContext(KNOWLEDGE, "hi");
-  assert.match(text, /Jewellery \(3\)/);
-  assert.match(text, /Wedding \(2\)/);
+  assert.match(text, /Jewellery \(5\)/);
+  assert.match(text, /Occasion 2/);
   assert.match(text, /Bride 1/);
 });
 

@@ -6,6 +6,7 @@ import {
   CATEGORY_GROUP,
   CATEGORY_LABEL,
   formatPrice,
+  normalizeCategory,
   specRows,
 } from "@/data/jewelleryCatalogue";
 import { LEAF_WIDTH, optimizedSrc } from "@/lib/imageUrl";
@@ -14,9 +15,7 @@ import { LEAF_WIDTH, optimizedSrc } from "@/lib/imageUrl";
    ══════════════════════════════════════════════════════════════════════
 
    Both tables are read together and merged into one ordered run of plates.
-   The Jewellery page then takes the four everyday categories and the Wedding
-   page the three wedding ones, which is why the split lives in `group` on
-   each row rather than in two separate queries.
+   Categories are normalized to: bridal, occasion, pret (with all as the view-all option).
 
    If Supabase is unreachable — no keys yet, migrations not applied, network
    down in the middle of a shoot — the same thirty-five pieces are served from
@@ -45,15 +44,9 @@ const COLUMNS =
 const num = (value) =>
   value === null || value === undefined ? null : Number(value);
 
-/* One plate, in the shape the book and the page both read.
-
-   The photograph paths are derived rather than stored: the derivative script
-   decides where the files land, so the database has no business knowing. The
-   five specification rows are derived too, by the same function the fallback
-   uses, so a row out of Postgres and a row out of the file are typeset
-   identically. */
+/* One plate, in the shape the book and the page both read. */
 function toPlate(row) {
-  const category = row.category;
+  const category = normalizeCategory(row.category);
   const price = num(row.price_inr);
 
   const item = {
@@ -61,7 +54,7 @@ function toPlate(row) {
     code: row.code,
     category,
     categoryLabel: CATEGORY_LABEL[category] ?? category,
-    group: CATEGORY_GROUP[category] ?? "jewellery",
+    group: "jewellery",
     title: row.title,
     alt: row.alt,
     image: row.image,
@@ -70,8 +63,8 @@ function toPlate(row) {
     grossWeightG: num(row.gross_weight_g),
     netWeightG: num(row.net_weight_g),
     stones: row.stones,
-    price_inr: null,
-    formattedPrice: null,
+    price_inr: price,
+    formattedPrice: formatPrice(price),
     sort: row.sort_order ?? 0,
     thumb:
       row.image &&
@@ -100,14 +93,20 @@ function toPlate(row) {
 /* The catalogue file already carries every field the page wants, including
    its own derived spec, so all that is missing is the photographs. */
 function fromCatalogue() {
-  return CATALOGUE.map((item) => ({
-    ...item,
-    price_inr: null,
-    formattedPrice: null,
-    thumb: `${WEB}/thumb/${item.image}.webp`,
-    full: `${WEB}/full/${item.image}.webp`,
-    leaf: optimizedSrc(`${WEB}/full/${item.image}.webp`, LEAF_WIDTH),
-  }));
+  return CATALOGUE.map((item) => {
+    const category = normalizeCategory(item.category);
+    return {
+      ...item,
+      category,
+      categoryLabel: CATEGORY_LABEL[category] ?? category,
+      group: "jewellery",
+      price_inr: item.price_inr,
+      formattedPrice: item.formattedPrice || formatPrice(item.price_inr),
+      thumb: `${WEB}/thumb/${item.image}.webp`,
+      full: `${WEB}/full/${item.image}.webp`,
+      leaf: optimizedSrc(`${WEB}/full/${item.image}.webp`, LEAF_WIDTH),
+    };
+  });
 }
 
 let warned = false;
@@ -181,16 +180,51 @@ export async function getPlatesByGroup(group) {
   return plates.filter((plate) => plate.group === group);
 }
 
-/* The categories that actually have pieces in them, in shop order, each with
-   its count — the filter row above the book. An empty category is dropped
-   rather than offered as a tab that opens an empty book. */
-export function categoriesFor(plates) {
-  const group = plates[0]?.group;
-  return CATEGORIES.filter((category) => category.group === group)
-    .map((category) => ({
-      id: category.id,
-      label: category.label,
-      count: plates.filter((plate) => plate.category === category.id).length,
-    }))
-    .filter((category) => category.count > 0);
+/* The categories for the gallery / jewellery collection: all, bridal, occasion, pret */
+export function categoriesFor(plates = []) {
+  return [
+    {
+      id: "all",
+      label: "All",
+      count: plates.length,
+    },
+    {
+      id: "bridal",
+      label: "Bridal",
+      count: plates.filter((plate) => plate.category === "bridal").length,
+    },
+    {
+      id: "occasion",
+      label: "Occasion",
+      count: plates.filter((plate) => plate.category === "occasion").length,
+    },
+    {
+      id: "pret",
+      label: "Pret",
+      count: plates.filter((plate) => plate.category === "pret").length,
+    },
+  ];
+}
+
+/* Find an individual piece by code, plate_no, or URL-friendly slug */
+export async function getPieceByCodeOrSlug(identifier) {
+  if (!identifier) return null;
+  const plates = await getPlates();
+  const raw = decodeURIComponent(String(identifier)).trim().toLowerCase();
+  return (
+    plates.find((p) => {
+      const code = (p.code || "").toLowerCase();
+      const titleSlug = (p.title || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+      const codeSlug = code.replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      return (
+        code === raw ||
+        codeSlug === raw ||
+        titleSlug === raw ||
+        String(p.id).toLowerCase() === raw
+      );
+    }) || null
+  );
 }

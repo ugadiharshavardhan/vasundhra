@@ -15,20 +15,20 @@ import { directionsUrl } from "../../data/branches.js";
 const GROUP_LABEL = { jewellery: "Jewellery", wedding: "Wedding" };
 
 export function toPiece(p) {
-  const group = p.group === "wedding" ? "wedding" : "jewellery";
+  const category = p.category || "occasion";
   return {
     code: p.code,
     title: p.title,
-    group,
-    category: p.category,
-    categoryLabel: p.categoryLabel || p.category,
+    group: "jewellery",
+    category,
+    categoryLabel: p.categoryLabel || category,
     metalType: p.metalType || null,
     goldQuality: p.goldQuality || null,
     grossWeightG: p.grossWeightG ?? null,
     netWeightG: p.netWeightG ?? null,
     stones: p.stones || null,
     image: p.thumb || p.image || null,
-    url: `/${group}?plate=${encodeURIComponent(p.code)}`,
+    url: `/jewellery?plate=${encodeURIComponent(p.code)}`,
   };
 }
 
@@ -194,7 +194,7 @@ export function buildContext(k, query) {
           }`
       )
     ),
-    section("SERVICES (see /experience)", [
+    section("SERVICES", [
       ...(k.offerings ?? []).map((o) => `${o.title}: ${clip(o.body, 200)}`),
       k.viewingTypes?.length && `Private viewing types: ${k.viewingTypes.join(", ")}`,
       k.timeSlots?.length && `Private viewing start times: ${k.timeSlots.join(", ")}`,
@@ -204,12 +204,12 @@ export function buildContext(k, query) {
       ...(k.particulars ?? []).map((p) => `${p.title}: ${clip(p.body, 200)}`),
       ...(k.traditions ?? []).map((t) => `${t.name}: ${clip(t.body, 160)}`),
     ]),
-    section("CATALOGUE", [...catalogueSummary(k.pieces ?? []), "Prices are not published anywhere on the site."]),
+    section("CATALOGUE", [...catalogueSummary(k.pieces ?? []), "Pieces can be inquired or booked for private viewing."]),
     pieces.length
       ? section("PIECES MATCHING THIS QUESTION (code | title | book › category | metal | weight | stones | link)", pieces.map(pieceLine))
       : "PIECES MATCHING THIS QUESTION\n- none",
     section("PAGES YOU MAY LINK TO", [
-      "/jewellery, /wedding, /private-viewing, /contact, /our-story, /news, /experience, and each piece's and news article's own link above",
+      "/jewellery, /private-viewing, /contact, /our-story, /news, and each piece's and news article's own link above",
     ]),
   ]
     .filter(Boolean)

@@ -18,11 +18,15 @@ import { getSiteSettings } from "@/lib/siteSettings";
    The frame is drawn, not an image: a hairline box with a square set at
    each corner, and the photograph a few pixels inside it. */
 
-const FALLBACK_PHOTO = "/Vasundhara4977.webp";
+const FALLBACK_PHOTO = "/our-story/family.jpeg";
 
 export async function FamilyLegacy() {
   const [settings, founders] = await Promise.all([getSiteSettings(), getFounders()]);
-  const photo = settings?.family_photo || FALLBACK_PHOTO;
+  const rawPhoto = settings?.family_photo;
+  const photo =
+    !rawPhoto || rawPhoto.includes("Vasundhara4977")
+      ? FALLBACK_PHOTO
+      : rawPhoto;
   const photoAlt =
     settings?.family_photo_alt ||
     "The Kasaraneni family, founders of Vasundhara Diamond Roof";
@@ -93,13 +97,13 @@ export async function FamilyLegacy() {
             <Corner className="-right-[3px] -top-[3px]" />
             <Corner className="-bottom-[3px] -left-[3px]" />
             <Corner className="-bottom-[3px] -right-[3px]" />
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-tan">
+            <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full overflow-hidden bg-tan">
               <Image
                 src={photo}
                 alt={photoAlt}
                 fill
                 sizes="(min-width: 1024px) 58rem, 100vw"
-                className="object-cover object-[50%_0%]"
+                className="object-cover object-[50%_8%]"
                 unoptimized={!canOptimize(photo)}
               />
             </div>

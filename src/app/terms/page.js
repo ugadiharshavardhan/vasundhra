@@ -222,7 +222,7 @@ export default function TermsPage() {
               archival certificates, our personal salon directors are at your service.
             </p>
             <div className="mt-6 flex flex-wrap gap-4">
-              <Link href="/experience" className="rule-link script text-sm">
+              <Link href="/contact" className="rule-link script text-sm">
                 Visit our Salons
               </Link>
               <Link href="/private-viewing" className="rule-link script text-sm">

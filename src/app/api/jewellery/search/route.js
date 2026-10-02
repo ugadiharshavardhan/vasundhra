@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { CATALOGUE } from "@/data/jewelleryCatalogue";
+import { CATALOGUE, normalizeCategory } from "@/data/jewelleryCatalogue";
 
 const BUCKET = "jewellery-images";
 
@@ -59,6 +59,7 @@ export async function GET(request) {
           items.push(
             ...jewelleryRes.data.map((item) => ({
               ...item,
+              category: normalizeCategory(item.category),
               group: "jewellery",
               image: resolveImage(item.image),
             }))
@@ -69,7 +70,8 @@ export async function GET(request) {
           items.push(
             ...weddingRes.data.map((item) => ({
               ...item,
-              group: "wedding",
+              category: normalizeCategory(item.category),
+              group: "jewellery",
               image: resolveImage(item.image),
             }))
           );
@@ -85,7 +87,7 @@ export async function GET(request) {
         id: c.plate_no || c.code,
         plate_no: c.plate_no,
         code: c.code,
-        category: c.category,
+        category: normalizeCategory(c.category),
         title: c.title,
         alt: c.alt,
         image: resolveImage(c.image),
@@ -93,7 +95,7 @@ export async function GET(request) {
         gold_quality: c.gold_quality,
         stones: c.stones,
         gross_weight_g: c.gross_weight_g,
-        group: c.category === "bride" || c.category === "groom" || c.category === "engagement" ? "wedding" : "jewellery",
+        group: "jewellery",
       }));
     }
 

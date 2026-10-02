@@ -63,7 +63,7 @@ function Ribbon({ photos, reverse, duration, label }) {
               aria-hidden={echo ? "true" : undefined}
             >
               <Link
-                href="/gallery"
+                href="/jewellery"
                 tabIndex={echo ? -1 : undefined}
                 className="group block"
               >
@@ -120,7 +120,7 @@ export function GalleryRibbon() {
       </div>
 
       <div className="mx-auto mt-10 max-w-[84rem] px-6 text-center sm:px-10">
-        <Link href="/gallery" className="rule-link script">
+        <Link href="/jewellery" className="rule-link script">
           The salon archive
         </Link>
       </div>

@@ -137,9 +137,8 @@ export function SearchModal() {
 
   const handleSelectPiece = (item) => {
     closeSearch();
-    const targetGroup = item.group === "wedding" ? "wedding" : "jewellery";
     const targetParam = item.plate_no || item.code || item.id;
-    router.push(`/${targetGroup}?plate=${encodeURIComponent(targetParam)}`);
+    router.push(`/jewellery?plate=${encodeURIComponent(targetParam)}`);
   };
 
   const highlightMatch = (text, q) => {

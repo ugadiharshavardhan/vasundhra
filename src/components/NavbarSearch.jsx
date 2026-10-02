@@ -67,10 +67,10 @@ export function NavbarSearch({ isHero = false }) {
     setIsOpen(false);
     setMobileOpen(false);
     setQuery("");
-    // Navigate to target catalogue page and target plate
-    const targetGroup = item.group === "wedding" ? "wedding" : "jewellery";
+    // Navigate to unified jewellery page and target piece
+    const cat = item.category ? `&category=${encodeURIComponent(item.category)}` : "";
     const targetParam = item.plate_no || item.code || item.id;
-    router.push(`/${targetGroup}?plate=${encodeURIComponent(targetParam)}`);
+    router.push(`/jewellery?plate=${encodeURIComponent(targetParam)}${cat}`);
   };
 
   // Keyboard navigation

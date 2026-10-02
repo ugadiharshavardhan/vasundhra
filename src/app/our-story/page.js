@@ -52,7 +52,11 @@ const PILLARS = [
 
 export default async function OurStoryPage() {
   const settings = await getSiteSettings();
-  const familyPhoto = settings?.family_photo || "/Vasundhara4977.webp";
+  const rawPhoto = settings?.family_photo;
+  const familyPhoto =
+    !rawPhoto || rawPhoto.includes("Vasundhara4977")
+      ? "/our-story/family.jpeg"
+      : rawPhoto;
   const familyAlt =
     settings?.family_photo_alt ||
     "The Kasaraneni family, founders of Vasundhara Diamond Roof";
