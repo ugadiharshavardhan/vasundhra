@@ -234,7 +234,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
             <div
               role="group"
               aria-label="Choose a jewellery category"
-              className="flex flex-wrap gap-2 sm:gap-2.5"
+              className="grid grid-cols-4 gap-1 sm:flex sm:flex-wrap sm:gap-2.5"
             >
               {CATEGORY_TABS.map((tab) => {
                 const count = categoryCounts[tab.id] ?? 0;
@@ -245,7 +245,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                     type="button"
                     onClick={() => chooseCategory(tab.id)}
                     aria-pressed={isActive}
-                    className={`script group relative flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm tracking-wide transition-all duration-300 border ${
+                    className={`script group relative flex items-center justify-center gap-1 px-1 py-1.5 sm:px-3.5 sm:py-1.5 text-[10.5px] sm:text-sm tracking-tight sm:tracking-wide transition-all duration-300 border text-center ${
                       isActive
                         ? "border-earth bg-earth text-paper shadow-sm"
                         : "border-hairline bg-paper/70 text-soft hover:border-earth/60 hover:text-ink"
@@ -253,7 +253,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`figures text-[11px] transition-colors ${
+                      className={`figures text-[9.5px] sm:text-[11px] transition-colors ${
                         isActive ? "text-paper/85 font-medium" : "text-faint group-hover:text-soft"
                       }`}
                     >
@@ -267,7 +267,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
         </div>
 
         <div
-          className={`relative h-[24rem] transition-opacity duration-300 ease-out motion-reduce:transition-none sm:h-[32rem] lg:h-[min(84vh,50rem)] ${
+          className={`relative mt-6 sm:mt-8 lg:mt-0 h-[22rem] transition-opacity duration-300 ease-out motion-reduce:transition-none sm:h-[32rem] lg:h-[min(84vh,50rem)] ${
             wallShown ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -284,8 +284,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
       </div>
 
       {/* ── THE ARCHIVE GRID (BELOW) ────────────────────────────────────
-          Only displays images related to the selected category.
-          Each item features a prominent "View piece" button showing price and clear details. */}
+          2 items for each row on mobile, decreased size, button directly ON image */}
       <div
         id="archive"
         className="mx-auto max-w-[84rem] scroll-mt-[var(--header-h)] px-4 pb-16 pt-8 sm:px-8 sm:pb-20 md:pb-24 lg:px-10 lg:pb-32 lg:pt-14"
@@ -299,7 +298,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
           </div>
 
           {/* Secondary filter bar above the grid for effortless filtering */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-2 sm:gap-3 py-1">
             {CATEGORY_TABS.map((tab) => {
               const isActive = activeCategory === tab.id;
               const count = categoryCounts[tab.id] ?? 0;
@@ -309,7 +308,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                   type="button"
                   onClick={() => chooseCategory(tab.id)}
                   aria-pressed={isActive}
-                  className={`script text-xs sm:text-sm pb-1 border-b transition-colors ${
+                  className={`script shrink-0 whitespace-nowrap text-xs sm:text-sm pb-1 border-b transition-colors ${
                     isActive
                       ? "border-earth text-ink font-medium"
                       : "border-transparent text-soft hover:text-ink"
@@ -322,55 +321,54 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
           </div>
         </div>
 
-        {/* ── PIECE GRID ────────────────────────────────────────────── */}
+        {/* ── PIECE GRID (2 per row, decreased size, button on image) ── */}
         {filteredPhotos.length === 0 ? (
           <div className="py-20 text-center">
             <p className="script text-soft">No pieces currently listed in this category.</p>
           </div>
         ) : (
-          <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
+          <ul className="mt-6 grid grid-cols-2 gap-x-2.5 gap-y-5 sm:mt-10 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
             {filteredPhotos.map((photo) => (
-              <li key={photo.key} className="group flex flex-col justify-between">
-                <div>
-                  {/* Image container with click handler */}
+              <li key={photo.key} className="group flex flex-col">
+                {/* Image container with button directly ON the image */}
+                <div className="relative aspect-[4/5] w-full overflow-hidden border border-hairline/70 bg-tan/20 transition-all duration-300 group-hover:border-earth/50 group-hover:shadow-sm">
                   <div
                     onClick={() => openPieceModal(photo)}
-                    className="cursor-pointer overflow-hidden border border-hairline/60 bg-paper transition-all duration-300 group-hover:border-earth/40 group-hover:shadow-md"
+                    className="cursor-pointer relative h-full w-full"
                   >
                     <GridPhoto photo={photo} />
                   </div>
 
-                  {/* Card information: only title displayed */}
+                  {/* Decreased size button directly ON the image */}
+                  <div className="absolute inset-x-2 bottom-2 sm:inset-x-2.5 sm:bottom-2.5 z-10">
+                    <button
+                      type="button"
+                      onClick={() => openPieceModal(photo)}
+                      className="w-full border border-earth/80 bg-paper/95 py-1 px-1.5 sm:py-1.5 sm:px-2 text-center font-title text-[9px] sm:text-[11px] font-medium uppercase tracking-wider text-earth backdrop-blur-xs shadow-xs transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper active:scale-95"
+                      aria-label={`View piece details for ${photo.title}`}
+                    >
+                      View piece
+                    </button>
+                  </div>
+                </div>
+
+                {/* Card information: title & price in compact typography */}
+                <div className="mt-2 flex flex-col">
+                  <span className="figures text-[10px] text-faint uppercase tracking-wider">
+                    {photo.code}
+                  </span>
                   <h3
                     onClick={() => openPieceModal(photo)}
-                    className="mt-3.5 cursor-pointer font-title text-base sm:text-lg font-medium text-ink transition-colors hover:text-earth line-clamp-1"
+                    className="cursor-pointer font-title text-xs sm:text-sm font-medium text-ink transition-colors hover:text-earth line-clamp-1"
                   >
                     {photo.title}
                   </h3>
+                  {photo.formattedPrice && (
+                    <span className="figures text-[11px] text-earth/90 font-medium mt-0.5 hidden sm:inline-block">
+                      {photo.formattedPrice}
+                    </span>
+                  )}
                 </div>
-
-                {/* Explicit "View piece" button */}
-                <button
-                  type="button"
-                  onClick={() => openPieceModal(photo)}
-                  className="mt-4 flex w-full items-center justify-center gap-2 border border-earth/60 bg-paper/60 px-4 py-2.5 font-title text-xs font-medium uppercase tracking-widest text-earth transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper group-hover:border-earth"
-                  aria-label={`View piece details for ${photo.title}`}
-                >
-                  <span>View piece</span>
-                  <svg
-                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={1.5}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
-                    />
-                  </svg>
-                </button>
               </li>
             ))}
           </ul>
@@ -538,12 +536,18 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                 </div>
 
                 {/* Modal CTAs */}
-                <div className="mt-8 border-t border-hairline pt-5 flex flex-col sm:flex-row gap-3">
+                <div className="mt-8 border-t border-hairline pt-5 flex flex-col sm:flex-row gap-2.5">
+                  <Link
+                    href={`/jewellery/${(selectedPiece.code || selectedPiece.id).toLowerCase()}`}
+                    className="flex-1 border border-earth/70 bg-paper px-3 py-3 text-center text-xs font-title uppercase tracking-widest font-medium text-earth transition-colors hover:bg-earth hover:text-paper"
+                  >
+                    Details & Zoom
+                  </Link>
                   <Link
                     href={`/private-viewing?piece=${encodeURIComponent(selectedPiece.title)}`}
-                    className="flex-1 bg-earth px-5 py-3 text-center text-xs font-title uppercase tracking-widest font-medium text-paper transition-colors hover:bg-bark"
+                    className="flex-1 bg-earth px-3 py-3 text-center text-xs font-title uppercase tracking-widest font-medium text-paper transition-colors hover:bg-bark"
                   >
-                    Book Private Viewing
+                    Book Viewing
                   </Link>
                   <a
                     href={`https://wa.me/917675898989?text=${encodeURIComponent(
@@ -551,9 +555,9 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 border border-earth/60 px-5 py-3 text-xs font-title uppercase tracking-widest font-medium text-earth transition-colors hover:bg-earth hover:text-paper"
+                    className="flex items-center justify-center gap-1.5 border border-earth/60 px-3 py-3 text-xs font-title uppercase tracking-widest font-medium text-earth transition-colors hover:bg-earth hover:text-paper"
                   >
-                    <span>Inquire via WhatsApp</span>
+                    <span>WhatsApp</span>
                   </a>
                 </div>
               </div>

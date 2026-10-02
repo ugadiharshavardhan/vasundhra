@@ -225,45 +225,34 @@ function PrivateViewingContent({ fontClassName }) {
     <main
       className={`relative isolate min-h-screen overflow-hidden bg-paper ${fontClassName ?? ""}`}
     >
-      {/* The same painting (/miniatures/form.png) — peacock pillar left,
-          pavilion top right, the lake along the foot — but no longer the
-          page's background.
-
-          It was drawn at full width, in full colour, fixed to the foot of
-          the screen so it framed the booking as it scrolled. That made the
-          form a card floating on a picture. Now it is a miniature, treated
-          the way every other miniature on the site is (see .folio-motif in
-          globals.css): drained of its colour to the line, multiplied into
-          the paper so its own painted ground goes to the page's background,
-          and dissolved out from the middle on every side so no edge of it
-          is ever seen. It stands at the foot of the page, behind the form,
-          and thins away into the paper long before it reaches it.
-
-          It keeps the plate's own full width, so its left and right edges
-          are off the window rather than on it (see FOOT_FADE), and only a
-          band near its foot is ever visible.
-
-          The filter is its own too: the standing one lifts a painting's
-          washes past white, which on a plate this pale took the line with
-          them. This lifts less, so the drawing survives as line. */}
+      {/* Background miniatures: ONLY the peacock, horse, and small things with light number */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 select-none"
+        className="pointer-events-none absolute inset-0 overflow-hidden select-none z-0"
       >
-        <Image
-          src="/miniatures/form.png"
-          alt=""
-          width={1136}
-          height={1385}
-          sizes="100vw"
-          style={{
-            "--motif": 0.55,
-            filter: "grayscale(1) brightness(1.16) contrast(1.4) sepia(0.2)",
-            maskImage: FOOT_FADE,
-            WebkitMaskImage: FOOT_FADE,
-          }}
-          className="folio-motif h-auto w-full"
-        />
+        {/* The Horse (Rider) — delicate miniature on bottom-left */}
+        <div className="absolute -bottom-4 -left-6 sm:bottom-4 sm:left-4 lg:bottom-10 lg:left-8 w-[9rem] sm:w-[13rem] lg:w-[17rem] opacity-25 mix-blend-multiply pointer-events-none">
+          <Image
+            src="/miniatures/art/rider.webp"
+            alt=""
+            width={400}
+            height={500}
+            sizes="(min-width: 1024px) 17rem, 12rem"
+            className="h-auto w-full object-contain filter grayscale contrast-125"
+          />
+        </div>
+
+        {/* The Peacock — delicate miniature on bottom-right */}
+        <div className="absolute -bottom-4 -right-4 sm:bottom-4 sm:right-4 lg:bottom-10 lg:right-8 w-[8.5rem] sm:w-[12rem] lg:w-[16rem] opacity-25 mix-blend-multiply pointer-events-none">
+          <Image
+            src="/miniatures/art/peacock-chhatri.webp"
+            alt=""
+            width={380}
+            height={480}
+            sizes="(min-width: 1024px) 16rem, 11rem"
+            className="h-auto w-full object-contain filter grayscale contrast-125"
+          />
+        </div>
       </div>
 
       <div className="relative pb-16 pt-6 sm:pb-24 sm:pt-12 lg:pb-28 lg:pt-16">

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPieceByCodeOrSlug, getPlates } from "@/lib/jewellery";
+import { JewelleryImageViewer } from "@/components/JewelleryImageViewer";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +20,23 @@ export async function generateMetadata({ params }) {
 
 export default async function JewelleryPiecePage({ params }) {
   const { slug } = await params;
-  const piece = await getPieceByCodeOrSlug(slug);
+  const [piece, allPlates] = await Promise.all([
+    getPieceByCodeOrSlug(slug),
+    getPlates(),
+  ]);
 
   if (!piece) {
     notFound();
   }
+
+  // Related / other jewellery pieces for the bottom section
+  const sameCategory = allPlates.filter(
+    (p) => p.code !== piece.code && p.category === piece.category
+  );
+  const otherCategory = allPlates.filter(
+    (p) => p.code !== piece.code && p.category !== piece.category
+  );
+  const relatedPieces = [...sameCategory, ...otherCategory].slice(0, 8);
 
   const whatsappMessage = encodeURIComponent(
     `Hello Vasundhara Diamond Roof, I am inquiring about the ${piece.title} (${piece.code}) priced at ${piece.formattedPrice || "Price on request"}.`
@@ -51,18 +64,13 @@ export default async function JewelleryPiecePage({ params }) {
 
         {/* Piece Details Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-          {/* Left Column: High-Res Photo */}
-          <div className="lg:col-span-6 overflow-hidden border border-hairline bg-tan/20 p-4 sm:p-8 flex items-center justify-center">
-            <div className="relative aspect-[4/5] w-full max-h-[38rem] overflow-hidden">
-              <Image
-                src={piece.full}
-                alt={piece.alt || piece.title}
-                fill
-                priority
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-contain"
-              />
-            </div>
+          {/* Left Column: Consistent Height & Width Photo with Amazon-Style Hover Zoom */}
+          <div className="lg:col-span-6 flex items-center justify-center">
+            <JewelleryImageViewer
+              mainImage={piece.full}
+              alt={piece.alt || piece.title}
+              title={piece.title}
+            />
           </div>
 
           {/* Right Column: Piece Specifications, Price, Inquiry */}
@@ -86,7 +94,8 @@ export default async function JewelleryPiecePage({ params }) {
 
               {/* Description (Baskerville) */}
               <p className="mt-4 font-description text-sm sm:text-base text-soft leading-relaxed max-w-[55ch]">
-                {piece.alt || "Fine jewellery commission from the Vasundhara salon archives, handcrafted with archival precision and precious gemstones."}
+                {piece.alt ||
+                  "Fine jewellery commission from the Vasundhara salon archives, handcrafted with archival precision and precious gemstones."}
               </p>
 
               {/* Price Estimate Card */}
@@ -114,23 +123,33 @@ export default async function JewelleryPiecePage({ params }) {
                 </h2>
                 <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3 text-xs sm:text-sm border-b border-hairline pb-6">
                   <dt className="text-soft font-description">Metal Type</dt>
-                  <dd className="text-ink font-description font-medium text-right">{piece.metalType || "Certified Gold"}</dd>
+                  <dd className="text-ink font-description font-medium text-right">
+                    {piece.metalType || "Certified Gold"}
+                  </dd>
 
                   <dt className="text-soft font-description">Gold Purity / Karat</dt>
-                  <dd className="text-ink font-description font-medium text-right">{piece.goldQuality || "22kt Gold"}</dd>
+                  <dd className="text-ink font-description font-medium text-right">
+                    {piece.goldQuality || "22kt Gold"}
+                  </dd>
 
                   <dt className="text-soft font-description">Gross Weight</dt>
                   <dd className="text-ink font-description font-medium text-right">
-                    {piece.grossWeightG ? `${Number(piece.grossWeightG).toFixed(2)} Grams` : "On request"}
+                    {piece.grossWeightG
+                      ? `${Number(piece.grossWeightG).toFixed(2)} Grams`
+                      : "On request"}
                   </dd>
 
                   <dt className="text-soft font-description">Net Weight</dt>
                   <dd className="text-ink font-description font-medium text-right">
-                    {piece.netWeightG ? `${Number(piece.netWeightG).toFixed(2)} Grams` : "On request"}
+                    {piece.netWeightG
+                      ? `${Number(piece.netWeightG).toFixed(2)} Grams`
+                      : "On request"}
                   </dd>
 
                   <dt className="text-soft font-description">Stones & Settings</dt>
-                  <dd className="text-ink font-description font-medium text-right">{piece.stones || "Precious uncut gemstones"}</dd>
+                  <dd className="text-ink font-description font-medium text-right">
+                    {piece.stones || "Precious uncut gemstones"}
+                  </dd>
                 </dl>
               </div>
             </div>
@@ -155,6 +174,80 @@ export default async function JewelleryPiecePage({ params }) {
             </div>
           </div>
         </div>
+
+        {/* ── BELOW: OTHER ITEMS IN JEWELLERY (2 per row on mobile, decreased size, button ON image) ── */}
+        {relatedPieces.length > 0 && (
+          <section className="mt-16 sm:mt-24 border-t border-hairline/80 pt-12 sm:pt-16">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+              <div>
+                <p className="stamp text-[11px] text-faint uppercase tracking-widest">
+                  From The Salon Archive
+                </p>
+                <h2 className="mt-1.5 font-title text-2xl sm:text-3xl font-medium text-earth">
+                  Other Pieces in Jewellery
+                </h2>
+              </div>
+              <Link
+                href="/jewellery"
+                className="script text-xs sm:text-sm text-earth hover:underline inline-flex items-center gap-1.5 self-start sm:self-auto"
+              >
+                <span>View entire archive</span>
+                <span>→</span>
+              </Link>
+            </div>
+
+            {/* 2 items for each row on mobile, decreased size */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+              {relatedPieces.map((other) => (
+                <div key={other.code} className="group flex flex-col">
+                  {/* Image container with button directly on image */}
+                  <div className="relative aspect-[4/5] w-full overflow-hidden border border-hairline/70 bg-tan/20 transition-all duration-300 group-hover:border-earth/50 group-hover:shadow-sm">
+                    <Link
+                      href={`/jewellery/${(other.code || other.id).toLowerCase()}`}
+                      className="block relative h-full w-full"
+                    >
+                      <Image
+                        src={other.thumb}
+                        alt={other.alt || other.title}
+                        fill
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 50vw"
+                        className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                      />
+                    </Link>
+
+                    {/* Decreased size button placed directly ON the image */}
+                    <div className="absolute inset-x-2 bottom-2 sm:inset-x-2.5 sm:bottom-2.5 z-10">
+                      <Link
+                        href={`/jewellery/${(other.code || other.id).toLowerCase()}`}
+                        className="block w-full border border-earth/70 bg-paper/95 py-1 px-1.5 sm:py-1.5 sm:px-2 text-center font-title text-[9px] sm:text-[11px] font-medium uppercase tracking-wider text-earth backdrop-blur-xs shadow-xs transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper"
+                      >
+                        View piece
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Card Title & Code below image with decreased compact font */}
+                  <div className="mt-2 flex flex-col">
+                    <span className="figures text-[10px] text-faint uppercase tracking-wider">
+                      {other.code}
+                    </span>
+                    <Link
+                      href={`/jewellery/${(other.code || other.id).toLowerCase()}`}
+                      className="font-title text-xs sm:text-sm font-medium text-ink transition-colors hover:text-earth line-clamp-1"
+                    >
+                      {other.title}
+                    </Link>
+                    {other.formattedPrice && (
+                      <span className="figures text-[11px] text-earth/90 font-medium mt-0.5 hidden sm:inline-block">
+                        {other.formattedPrice}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );

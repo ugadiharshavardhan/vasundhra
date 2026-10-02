@@ -56,8 +56,18 @@ export function GalleryIntro({ plates = [] }) {
         className="bottom-0 left-0 hidden w-[8rem] lg:block xl:w-[10rem]"
       />
 
-      <div className="relative lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center lg:gap-x-8 lg:pl-[max(2.5rem,calc((100vw-84rem)/2+2.5rem))]">
-        <div className="relative z-10 px-4 sm:px-8 lg:px-0">
+      <div className="relative flex flex-col lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center lg:gap-x-8 lg:pl-[max(2.5rem,calc((100vw-84rem)/2+2.5rem))]">
+        {/* On mobile, animation comes first */}
+        <div className="order-1 lg:order-2 relative h-[18rem] sm:h-[24rem] lg:h-[min(68vh,36rem)]">
+          <GalleryWall
+            items={items}
+            href="/jewellery"
+            label="The salon archive, drifting. Press a photograph to open the jewellery archive."
+          />
+        </div>
+
+        {/* On mobile, content and button come AFTER the animation */}
+        <div className="order-2 lg:order-1 relative z-10 px-4 pt-6 sm:px-8 sm:pt-8 lg:px-0 lg:pt-0">
           <p className="stamp text-faint">The salon archive</p>
           <h2
             id="gallery-intro-heading"
@@ -65,17 +75,10 @@ export function GalleryIntro({ plates = [] }) {
           >
             A closer look at our world
           </h2>
-          {/* No paragraph under the heading. The wall beside it is already
-              saying what a line of prose would have said, and saying it
-              with the photographs themselves.
-
-              The way in is a button rather than the underlined link it was.
-              A link reads as one more thing to read; this section is an
-              invitation, and the one thing to do in it should look like
-              something to press. */}
+          {/* The way in is a button rather than the underlined link it was. */}
           <Link
             href="/jewellery"
-            className="script mt-7 inline-flex items-center gap-3 border border-earth/50 px-6 py-3 text-earth transition-colors hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-earth sm:mt-8"
+            className="script mt-6 inline-flex items-center gap-3 border border-earth/50 px-6 py-3 text-earth transition-colors hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-earth sm:mt-8"
           >
             Explore jewellery
             <svg
@@ -92,16 +95,6 @@ export function GalleryIntro({ plates = [] }) {
               />
             </svg>
           </Link>
-        </div>
-
-        {/* The wall's own height, not the column's: on a phone it stands
-            under the words, and from lg it sets how tall the section is. */}
-        <div className="relative mt-8 h-[20rem] sm:mt-10 sm:h-[26rem] lg:mt-0 lg:h-[min(68vh,36rem)]">
-          <GalleryWall
-            items={items}
-            href="/jewellery"
-            label="The salon archive, drifting. Press a photograph to open the jewellery archive."
-          />
         </div>
       </div>
     </section>
