@@ -191,8 +191,8 @@ export default async function JewelleryPiecePage({ params }) {
               </Link>
             </div>
 
-            {/* strictly 3 items for each row only, decreased size */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-5 lg:gap-6">
+            {/* 2 items on mobile, 3 on desktop */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:gap-6">
               {relatedPieces.map((other) => (
                 <div key={other.code} className="group flex flex-col">
                   {/* Image container with button directly on image */}
@@ -205,27 +205,24 @@ export default async function JewelleryPiecePage({ params }) {
                         src={other.thumb}
                         alt={other.alt || other.title}
                         fill
-                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 33vw"
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
                         className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
                       />
                     </Link>
 
-                    {/* Decreased size button placed directly ON the image */}
+                    {/* Button placed directly ON the image */}
                     <div className="absolute inset-x-1.5 bottom-1.5 sm:inset-x-2.5 sm:bottom-2.5 z-10">
                       <Link
                         href={`/jewellery/${(other.code || other.id).toLowerCase()}`}
-                        className="block w-full border border-earth/70 bg-paper/95 py-1 px-1 sm:py-1.5 sm:px-2 text-center font-title text-[8px] sm:text-[11px] font-medium uppercase tracking-wider text-earth backdrop-blur-xs shadow-xs transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper"
+                        className="block w-full border border-earth/70 bg-paper/95 py-1.5 px-1.5 sm:py-1.5 sm:px-2 text-center font-title text-[9px] sm:text-[11px] font-medium uppercase tracking-wider text-earth backdrop-blur-xs shadow-xs transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper"
                       >
                         View piece
                       </Link>
                     </div>
                   </div>
 
-                  {/* Card Title & Code below image with decreased compact font */}
-                  <div className="mt-2 flex flex-col">
-                    <span className="figures text-[10px] text-faint uppercase tracking-wider">
-                      {other.code}
-                    </span>
+                  {/* Card Title below image */}
+                  <div className="mt-2.5 flex flex-col">
                     <Link
                       href={`/jewellery/${(other.code || other.id).toLowerCase()}`}
                       className="font-title text-xs sm:text-sm font-medium text-ink transition-colors hover:text-earth line-clamp-1"

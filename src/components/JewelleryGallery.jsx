@@ -321,13 +321,13 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
           </div>
         </div>
 
-        {/* ── PIECE GRID (strictly 3 items per row only, decreased size, button on image) ── */}
+        {/* ── PIECE GRID (2 items on mobile, 3 on tablet/desktop, button on image) ── */}
         {filteredPhotos.length === 0 ? (
           <div className="py-20 text-center">
             <p className="script text-soft">No pieces currently listed in this category.</p>
           </div>
         ) : (
-          <ul className="mt-6 grid grid-cols-3 gap-x-2 gap-y-5 sm:mt-10 sm:gap-x-5 sm:gap-y-8 lg:gap-x-8 lg:gap-y-12">
+          <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:mt-10 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:gap-x-8 lg:gap-y-12">
             {filteredPhotos.map((photo) => (
               <li key={photo.key} className="group flex flex-col">
                 {/* Image container with button directly ON the image */}
@@ -339,12 +339,12 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                     <GridPhoto photo={photo} />
                   </div>
 
-                  {/* Decreased size button directly ON the image */}
+                  {/* Clean button placed directly ON the image */}
                   <div className="absolute inset-x-1.5 bottom-1.5 sm:inset-x-2.5 sm:bottom-2.5 z-10">
                     <button
                       type="button"
                       onClick={() => openPieceModal(photo)}
-                      className="w-full border border-earth/80 bg-paper/95 py-1 px-1 sm:py-1.5 sm:px-2 text-center font-title text-[8px] sm:text-[11px] font-medium uppercase tracking-wider text-earth backdrop-blur-xs shadow-xs transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper active:scale-95"
+                      className="w-full border border-earth/80 bg-paper/95 py-1.5 px-1.5 sm:py-1.5 sm:px-2 text-center font-title text-[9px] sm:text-[11px] font-medium uppercase tracking-wider text-earth backdrop-blur-xs shadow-xs transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper active:scale-95"
                       aria-label={`View piece details for ${photo.title}`}
                     >
                       View piece
@@ -352,11 +352,8 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                   </div>
                 </div>
 
-                {/* Card information: code and title in compact typography */}
-                <div className="mt-2 flex flex-col">
-                  <span className="figures text-[10px] text-faint uppercase tracking-wider">
-                    {photo.code}
-                  </span>
+                {/* Card information: title */}
+                <div className="mt-2.5 flex flex-col">
                   <h3
                     onClick={() => openPieceModal(photo)}
                     className="cursor-pointer font-title text-xs sm:text-sm font-medium text-ink transition-colors hover:text-earth line-clamp-1"

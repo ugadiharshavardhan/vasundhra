@@ -183,7 +183,7 @@
     letter-spacing: 0.005em;
 
     /* The refined compact diamond gem from public/diamond.png as the cursor */
-    cursor: url("/diamond-cursor.png") 10 1, auto;
+    cursor: url("/diamond-cursor.png") 11 1, auto;
   }
 
   /* Headings & Titles are strictly Futura Medium in the signature earth accent colour */
@@ -242,7 +242,7 @@
   }
 
   select {
-    cursor: url("/diamond-cursor.png") 10 1, pointer;
+    cursor: url("/diamond-cursor.png") 11 1, pointer;
   }
 
   input::placeholder,
@@ -289,14 +289,14 @@
   select,
   [role="button"]:not([aria-disabled="true"]),
   [role="link"] {
-    cursor: url("/diamond-cursor.png") 10 1, pointer;
+    cursor: url("/diamond-cursor.png") 11 1, pointer;
   }
 
   /* Inert on purpose: a control that cannot be used says so. */
   button:disabled,
   [aria-disabled="true"],
   [role="button"][aria-disabled="true"] {
-    cursor: url("/diamond-cursor.png") 10 1, not-allowed;
+    cursor: url("/diamond-cursor.png") 11 1, not-allowed;
   }
 
   /* Ink on paper, as in the Gallery — the accent is too scarce to spend on

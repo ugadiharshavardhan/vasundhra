@@ -43,7 +43,7 @@ export default function Loading() {
               ))}
             </div>
 
-            <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
+            <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:mt-10 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:gap-x-8 lg:gap-y-12">
               {Array.from({ length: 6 }, (_, i) => (
                 <li key={i}>
                   <SkeletonPlate />
