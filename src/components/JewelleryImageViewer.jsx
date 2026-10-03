@@ -1,23 +1,44 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import Image from "next/image";
+import { canOptimize } from "@/lib/imageUrl";
 
 /**
  * Luxury Jewellery Image Viewer with Amazon-style Hover Zoom.
- * Ensures consistent width/height across all pieces and responsive touch support.
+ * Ensures consistent width/height across all pieces and edge-to-edge frame fitting
+ * regardless of whether the image is oversized or small.
  */
 export function JewelleryImageViewer({
   mainImage,
   alt = "Vasundhara Fine Jewellery",
   title = "Jewellery Piece",
   additionalImages = [],
+  onImageReady,
 }) {
   const [selectedImage, setSelectedImage] = useState(mainImage);
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
   const [imageLoaded, setImageLoaded] = useState(false);
   const containerRef = useRef(null);
+
+  // Sync if mainImage prop changes
+  useEffect(() => {
+    setSelectedImage(mainImage);
+  }, [mainImage]);
+
+  // Check if image is already cached/downloaded in browser memory
+  useEffect(() => {
+    if (!selectedImage) return;
+    if (typeof window !== "undefined") {
+      const img = new window.Image();
+      img.src = selectedImage;
+      if (img.complete && img.naturalWidth > 0) {
+        setImageLoaded(true);
+        onImageReady?.();
+      }
+    }
+  }, [selectedImage, onImageReady]);
 
   // Combine main image with any additional angles/views
   const allImages = [
@@ -57,14 +78,14 @@ export function JewelleryImageViewer({
 
   return (
     <div className="flex flex-col items-center w-full">
-      {/* ── UNIFORM MAIN IMAGE VIEWPORT (Amazon-Style Hover Zoom) ── */}
+      {/* ── UNIFORM MAIN IMAGE VIEWPORT (Exact 4/5 Aspect Ratio, Edge-to-Edge Frame Fit) ── */}
       <div
         ref={containerRef}
         onMouseMove={handleMouseMove}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onClick={handleTouchToggle}
-        className="group relative aspect-[4/5] w-full max-w-[34rem] h-[25rem] sm:h-[30rem] lg:h-[36rem] overflow-hidden border border-hairline/80 bg-tan/20 shadow-xs cursor-crosshair select-none flex items-center justify-center p-4 sm:p-6"
+        className="group relative aspect-[4/5] w-full max-w-[34rem] overflow-hidden border border-hairline/80 bg-tan/20 shadow-xs cursor-crosshair select-none flex items-center justify-center p-0"
         aria-label="Jewellery image. Hover or tap to zoom"
       >
         {/* The Image itself with high-precision zoom transformation */}
@@ -84,8 +105,12 @@ export function JewelleryImageViewer({
             fill
             priority
             sizes="(min-width: 1024px) 45vw, (min-width: 640px) 75vw, 95vw"
-            onLoad={() => setImageLoaded(true)}
-            className={`object-contain object-center transition-opacity duration-500 pointer-events-none ${
+            unoptimized={!canOptimize(selectedImage)}
+            onLoad={() => {
+              setImageLoaded(true);
+              onImageReady?.();
+            }}
+            className={`w-full h-full object-cover object-center transition-opacity duration-300 pointer-events-none ${
               imageLoaded ? "opacity-100" : "opacity-0"
             }`}
           />
@@ -142,7 +167,7 @@ export function JewelleryImageViewer({
                   setSelectedImage(img.src);
                   setImageLoaded(false);
                 }}
-                className={`relative aspect-[4/5] h-18 w-14 sm:h-22 sm:w-18 shrink-0 overflow-hidden border bg-tan/20 p-1 transition-all duration-200 ${
+                className={`relative aspect-[4/5] h-18 w-14 sm:h-22 sm:w-18 shrink-0 overflow-hidden border bg-tan/20 p-0 transition-all duration-200 ${
                   isSelected
                     ? "border-earth ring-1 ring-earth shadow-sm"
                     : "border-hairline opacity-75 hover:opacity-100 hover:border-earth/50"
@@ -155,7 +180,8 @@ export function JewelleryImageViewer({
                     alt={`${title} thumbnail ${idx + 1}`}
                     fill
                     sizes="80px"
-                    className="object-contain object-center"
+                    unoptimized={!canOptimize(img.src)}
+                    className="object-cover object-center"
                   />
                 </div>
               </button>
@@ -166,3 +192,4 @@ export function JewelleryImageViewer({
     </div>
   );
 }
+

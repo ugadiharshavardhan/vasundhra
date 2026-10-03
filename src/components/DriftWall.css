@@ -21,15 +21,9 @@
   --dw-tile-bg: #0b0b12;
   --dw-shadow: rgba(0, 0, 0, 0.7);
   --dw-focus: rgba(255, 255, 255, 0.9);
-  --dw-edge: 40%;
-  -webkit-mask-image:
-    radial-gradient(ellipse 78% 82% at 50% 46%, #000 var(--dw-edge), transparent 100%),
-    linear-gradient(to top, #000 var(--dw-edge), transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    radial-gradient(ellipse 78% 82% at 50% 46%, #000 var(--dw-edge), transparent 100%),
-    linear-gradient(to top, #000 var(--dw-edge), transparent 100%);
-  mask-composite: intersect;
+  --dw-edge: 100%;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* The plane has a fixed height (the stretch that must stay covered, set

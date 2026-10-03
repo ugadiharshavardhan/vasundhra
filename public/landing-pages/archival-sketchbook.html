@@ -952,7 +952,7 @@ function spreadEl(i,inert,flat){
   recto.appendChild(frame);
 
   const verso=el('div','leaf verso');
-  const no=el('p','plate-no');no.textContent='Plate '+p.id+' · '+(p.categoryLabel||'');
+  const no=el('p','plate-no');no.textContent=(p.categoryLabel||'');
   const title=el('h2','plate-title');title.textContent=p.title;
   const spec=el('dl','plate-spec');
   for(const row of p.spec){

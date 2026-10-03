@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPieceByCodeOrSlug, getPlates } from "@/lib/jewellery";
-import { JewelleryImageViewer } from "@/components/JewelleryImageViewer";
+import { canOptimize } from "@/lib/imageUrl";
+import { JewelleryPieceShowcase } from "@/components/JewelleryPieceShowcase";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }) {
     return { title: "Jewellery Piece | Vasundhara Diamond Roof" };
   }
   return {
-    title: `${piece.title} (${piece.code}) | Vasundhara`,
+    title: `${piece.title} | Vasundhara`,
     description: `${piece.title} handcrafted in ${piece.goldQuality} ${piece.metalType} featuring ${piece.stones}. Vasundhara Diamond Roof salon archive.`,
   };
 }
@@ -39,7 +40,7 @@ export default async function JewelleryPiecePage({ params }) {
   const relatedPieces = [...sameCategory, ...otherCategory].slice(0, 6);
 
   const whatsappMessage = encodeURIComponent(
-    `Hello Vasundhara Diamond Roof, I am inquiring about the ${piece.title} (${piece.code}).`
+    `Hello Vasundhara Diamond Roof, I am inquiring about the ${piece.title}.`
   );
 
   return (
@@ -57,118 +58,11 @@ export default async function JewelleryPiecePage({ params }) {
 
           <div className="flex items-center gap-2 font-title text-xs uppercase tracking-wider text-earth">
             <span>{piece.categoryLabel}</span>
-            <span className="text-hairline">/</span>
-            <span className="figures text-faint">{piece.code}</span>
           </div>
         </div>
 
-        {/* Piece Details Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-          {/* Left Column: Consistent Height & Width Photo with Amazon-Style Hover Zoom */}
-          <div className="lg:col-span-6 flex items-center justify-center">
-            <JewelleryImageViewer
-              mainImage={piece.full}
-              alt={piece.alt || piece.title}
-              title={piece.title}
-            />
-          </div>
-
-          {/* Right Column: Piece Specifications, Price, Inquiry */}
-          <div className="lg:col-span-6 flex flex-col justify-between">
-            <div>
-              {/* Category & Code */}
-              <div className="flex items-center gap-2">
-                <span className="stamp text-xs text-earth uppercase tracking-widest">
-                  {piece.categoryLabel}
-                </span>
-                <span className="text-hairline">·</span>
-                <span className="stamp text-xs text-faint figures">
-                  {piece.code}
-                </span>
-              </div>
-
-              {/* Title (Futura Medium) */}
-              <h1 className="mt-3 font-title text-3xl sm:text-4xl lg:text-5xl font-medium leading-[1.08] text-earth">
-                {piece.title}
-              </h1>
-
-              {/* Description (Baskerville) */}
-              <p className="mt-4 font-description text-sm sm:text-base text-soft leading-relaxed max-w-[55ch]">
-                {piece.alt ||
-                  "Fine jewellery commission from the Vasundhara salon archives, handcrafted with archival precision and precious gemstones."}
-              </p>
-
-              {/* Atelier Hallmark & Craftsmanship Assurance */}
-              <div className="mt-7 border border-hairline bg-leaf/40 p-5 sm:p-6 shadow-xs">
-                <span className="stamp text-[11px] text-faint uppercase tracking-wider block">
-                  Atelier Assurance
-                </span>
-                <p className="mt-1 font-title text-xl sm:text-2xl font-medium text-earth">
-                  Certified Fine Jewellery
-                </p>
-                <p className="mt-2 font-description text-xs text-soft">
-                  Includes 100% BIS hallmark certification, certified diamond verification, and bespoke atelier fitting.
-                </p>
-              </div>
-
-              {/* Technical Specifications */}
-              <div className="mt-8 border-t border-hairline pt-6">
-                <h2 className="stamp text-xs uppercase tracking-widest text-ink mb-4 font-medium">
-                  Technical Specifications
-                </h2>
-                <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3 text-xs sm:text-sm border-b border-hairline pb-6">
-                  <dt className="text-soft font-description">Metal Type</dt>
-                  <dd className="text-ink font-description font-medium text-right">
-                    {piece.metalType || "Certified Gold"}
-                  </dd>
-
-                  <dt className="text-soft font-description">Gold Purity / Karat</dt>
-                  <dd className="text-ink font-description font-medium text-right">
-                    {piece.goldQuality || "22kt Gold"}
-                  </dd>
-
-                  <dt className="text-soft font-description">Gross Weight</dt>
-                  <dd className="text-ink font-description font-medium text-right">
-                    {piece.grossWeightG
-                      ? `${Number(piece.grossWeightG).toFixed(2)} Grams`
-                      : "On request"}
-                  </dd>
-
-                  <dt className="text-soft font-description">Net Weight</dt>
-                  <dd className="text-ink font-description font-medium text-right">
-                    {piece.netWeightG
-                      ? `${Number(piece.netWeightG).toFixed(2)} Grams`
-                      : "On request"}
-                  </dd>
-
-                  <dt className="text-soft font-description">Stones & Settings</dt>
-                  <dd className="text-ink font-description font-medium text-right">
-                    {piece.stones || "Precious uncut gemstones"}
-                  </dd>
-                </dl>
-              </div>
-            </div>
-
-            {/* CTAs */}
-            <div className="mt-8 flex flex-col sm:flex-row gap-3 pt-2">
-              <Link
-                href={`/private-viewing?piece=${encodeURIComponent(piece.title)}`}
-                className="flex-1 bg-earth px-6 py-3.5 text-center font-title text-xs uppercase tracking-widest font-medium text-paper transition-all hover:bg-bark"
-              >
-                Book Private Viewing
-              </Link>
-
-              <a
-                href={`https://wa.me/917675898989?text=${whatsappMessage}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 border border-earth/60 px-6 py-3.5 font-title text-xs uppercase tracking-widest font-medium text-earth transition-all hover:bg-earth hover:text-paper"
-              >
-                <span>Inquire via WhatsApp</span>
-              </a>
-            </div>
-          </div>
-        </div>
+        {/* Piece Details Showcase (Synchronized Skeleton & Content) */}
+        <JewelleryPieceShowcase piece={piece} whatsappMessage={whatsappMessage} />
 
         {/* ── BELOW: OTHER ITEMS IN JEWELLERY (strictly 3 per row only, decreased size, button ON image) ── */}
         {relatedPieces.length > 0 && (
@@ -206,6 +100,7 @@ export default async function JewelleryPiecePage({ params }) {
                         alt={other.alt || other.title}
                         fill
                         sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                        unoptimized={!canOptimize(other.thumb)}
                         className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
                       />
                     </Link>

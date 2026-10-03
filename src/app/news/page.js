@@ -84,7 +84,10 @@ export default async function NewsPage({ searchParams }) {
 
           {/* The categories, as a row of tabs on the masthead's foot. On a
               phone the row scrolls sideways rather than wrapping. */}
-          <nav aria-label="News categories" className="-mx-4 mt-8 overflow-x-auto px-4 sm:mx-0 sm:mt-10 sm:px-0">
+          <nav
+            aria-label="News categories"
+            className="-mx-4 mt-8 overflow-x-auto overflow-y-hidden px-4 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-10 sm:px-0"
+          >
             <ul className="flex min-w-max gap-6 sm:gap-8">
               {[null, ...categories].map((c) => {
                 const active = c === category;

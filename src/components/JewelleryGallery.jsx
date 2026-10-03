@@ -298,7 +298,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
           </div>
 
           {/* Secondary filter bar above the grid for effortless filtering */}
-          <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-2 sm:gap-3 py-1">
+          <div className="flex flex-nowrap items-center justify-between sm:justify-start gap-2.5 sm:gap-6 py-1 w-full sm:w-auto overflow-x-auto no-scrollbar">
             {CATEGORY_TABS.map((tab) => {
               const isActive = activeCategory === tab.id;
               const count = categoryCounts[tab.id] ?? 0;
@@ -308,13 +308,13 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                   type="button"
                   onClick={() => chooseCategory(tab.id)}
                   aria-pressed={isActive}
-                  className={`script shrink-0 whitespace-nowrap text-xs sm:text-sm pb-1 border-b transition-colors ${
+                  className={`script shrink-0 whitespace-nowrap text-[10.5px] sm:text-xs pb-1 border-b transition-colors ${
                     isActive
                       ? "border-earth text-ink font-medium"
                       : "border-transparent text-soft hover:text-ink"
                   }`}
                 >
-                  {tab.label} <span className="figures text-[11px] text-faint">({count})</span>
+                  {tab.label} <span className="figures text-[9.5px] sm:text-[11px] text-faint">({count})</span>
                 </button>
               );
             })}
@@ -365,25 +365,6 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
             ))}
           </ul>
         )}
-
-        {/* Bottom invitation */}
-        <div className="mt-14 sm:mt-24 border-t border-hairline pt-10 sm:pt-14 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-          <div>
-            <h2 className="text-title leading-tight">
-              Any of these can be seen in person
-            </h2>
-            <p className="prose-line mt-2 max-w-[50ch] text-soft text-sm sm:text-base">
-              At our flagship salons in Hyderabad, Vijayawada or Visakhapatnam,
-              under natural daylight with private consultation.
-            </p>
-          </div>
-          <Link
-            href="/private-viewing"
-            className="rule-link script shrink-0 text-sm sm:text-base self-start sm:self-auto"
-          >
-            Book a private viewing →
-          </Link>
-        </div>
       </div>
 
       {/* ── PIECE DETAIL MODAL ("VIEW PIECE") ──────────────────────────
@@ -405,10 +386,6 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
               <div className="flex items-center gap-3">
                 <span className="stamp text-earth text-xs tracking-wider">
                   {selectedPiece.categoryLabel}
-                </span>
-                <span className="text-hairline">|</span>
-                <span className="figures text-xs text-faint">
-                  {selectedPiece.code}
                 </span>
               </div>
               <button
@@ -541,7 +518,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                   </Link>
                   <a
                     href={`https://wa.me/917675898989?text=${encodeURIComponent(
-                      `Hello Vasundhara Diamond Roof, I am inquiring about the ${selectedPiece.title} (${selectedPiece.code}).`
+                      `Hello Vasundhara Diamond Roof, I am inquiring about the ${selectedPiece.title}.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

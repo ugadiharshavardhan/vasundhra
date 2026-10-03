@@ -22,8 +22,7 @@ import { SkeletonWall } from "@/components/Skeleton";
 
    The caller owns the box: give it a height, and the wall fills it. */
 
-/* The tiles rest a little sunk into the parchment, washed with it, and
-   come up to full colour when lifted. */
+/* The tiles rest clear with natural vibrancy and no foggy overlay. */
 const WALL_STYLE = {
   gap: 16,
   radius: 2,
@@ -35,21 +34,16 @@ const WALL_STYLE = {
   variance: 0.45,
   parallax: 0.5,
   lift: 56,
-  dim: 0.9,
-  overlayColor: "#efe4d2",
-  overlayOpacity: 0.22,
-  tileColor: "#e8decb",
-  shadowColor: "rgba(43, 39, 33, 0.5)",
+  dim: 1,
+  overlayColor: "transparent",
+  overlayOpacity: 0,
+  tileColor: "transparent",
+  shadowColor: "rgba(43, 39, 33, 0.25)",
   focusColor: "#9a6a3e",
 };
 
-/* The component's own mask fades it towards its top and its middle, which
-   on its dark demo ground reads as depth; here it left a hard edge on the
-   left, against the title, and at the foot. This one lets all four sides
-   dissolve into the paper instead. */
-const WALL_MASK =
-  "linear-gradient(to right, transparent 0%, #000 16%, #000 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 14%, #000 80%, transparent 100%)";
-const WALL_EDGES = { maskImage: WALL_MASK, WebkitMaskImage: WALL_MASK };
+/* No shadow fog or vignette masks around the animation */
+const WALL_EDGES = { maskImage: "none", WebkitMaskImage: "none" };
 
 /* Tile size by screen: portrait, like the photographs, and smaller on a
    phone so three columns still show across it. */

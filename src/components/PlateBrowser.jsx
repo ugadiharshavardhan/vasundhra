@@ -309,7 +309,7 @@ export function PlateBrowser({
                   book show the same record, so a label that is warm in one
                   and grey in the other reads as two different documents. */}
               <p className="stamp text-earth">
-                Plate {plate.id} · {plate.categoryLabel}
+                {plate.categoryLabel}
               </p>
               <button
                 type="button"

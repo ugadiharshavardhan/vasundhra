@@ -297,9 +297,6 @@ export function SearchModal() {
                     <span className="bg-earth/15 px-1.5 py-0.5 text-[0.62rem] uppercase tracking-wider font-mono text-earth">
                       {item.category}
                     </span>
-                    <span className="text-[0.65rem] font-mono text-soft">
-                      {item.code}
-                    </span>
                   </div>
                   <p className="mt-1 text-sm font-medium text-ink truncate leading-tight">
                     {highlightMatch(item.title, query)}
