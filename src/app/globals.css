@@ -123,16 +123,16 @@
   --color-faint: rgba(43, 39, 33, 0.36);
   --color-hairline: rgba(43, 39, 33, 0.14);
 
-  /* ── Futura Medium for Titles & Headings ──────────────────────────── */
+  /* ── Futura Medium for Navigation, Badges, Labels & Buttons ──────── */
   --font-futura: "Futura Medium", "Futura House", "Futura", var(--font-jost), "Century Gothic",
     "Avenir Next", Avenir, sans-serif;
-  --font-display: var(--font-futura);
-  --font-title: var(--font-futura);
   --font-lockup: var(--font-futura);
 
-  /* ── Baskerville for Descriptions, Content & Inputs ───────────────── */
+  /* ── Baskerville for Titles & Headings (matching "Timeless by nature") ── */
   --font-baskerville: "Baskerville", var(--font-libre-baskerville), var(--font-baskervville),
     "Baskerville Old Face", Georgia, "Times New Roman", serif;
+  --font-display: var(--font-baskerville);
+  --font-title: var(--font-baskerville);
   --font-description: var(--font-baskerville);
   --font-body: var(--font-baskerville);
   --font-content: var(--font-baskerville);
@@ -150,18 +150,18 @@
 
 :root {
   /* Responsive header height: compact on mobile, generous on desktop */
-  --header-h: 3.75rem;
+  --header-h: 4.25rem;
 }
 
 @media (min-width: 640px) {
   :root {
-    --header-h: 4.5rem;
+    --header-h: 5rem;
   }
 }
 
 @media (min-width: 1024px) {
   :root {
-    --header-h: 5rem;
+    --header-h: 5.75rem;
   }
 }
 
@@ -186,7 +186,7 @@
     cursor: url("/diamond-cursor.png") 11 1, auto;
   }
 
-  /* Headings & Titles are strictly Futura Medium in the signature earth accent colour */
+  /* Headings & Titles strictly use Baskerville (matching the masthead "Timeless by nature") */
   h1,
   h2,
   h3,
@@ -198,9 +198,9 @@
   .text-display,
   .text-section,
   .text-title {
-    font-family: var(--font-futura) !important;
-    font-weight: 500;
-    letter-spacing: -0.015em;
+    font-family: var(--font-baskerville) !important;
+    font-weight: 400;
+    letter-spacing: 0.015em;
     color: var(--color-earth);
   }
 
@@ -208,7 +208,7 @@
   h4,
   h5,
   h6 {
-    letter-spacing: -0.005em;
+    letter-spacing: 0.01em;
   }
 
   /* All descriptions and running content are set in Baskerville */
@@ -285,9 +285,13 @@
      one too — the class selector outranks the bare `p`. */
   .script,
   .stamp,
-  .font-futura,
-  .font-title {
+  .font-futura {
     font-family: var(--font-futura) !important;
+  }
+
+  .font-title,
+  .font-display {
+    font-family: var(--font-baskerville) !important;
   }
 
   /* The masthead's headline and its call to action are set in the serif,
@@ -1016,10 +1020,8 @@
      (.hero-sketch, and its entrance and corner variants) are gone with the
      drawings they styled. Nothing else on the site used them.
 
-     The headline is set in the serif, in capitals: the one title on the
-     site that is not Futura, because the masthead's reference sets it so.
-     The h1 rule above carries an !important on its family, so this one
-     needs its own. */
+     The headline is set in the serif Baskerville, in capitals, matching
+     the titles across the entire website. */
   .hero-title {
     font-weight: 400;
     text-transform: uppercase;

@@ -5,13 +5,20 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const BUCKET_NAME = "jewellery-images";
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_FILE_SIZE = 35 * 1024 * 1024; // 35MB for audio / high-res photos
 const ALLOWED_MIME_TYPES = [
   "image/jpeg",
   "image/png",
   "image/webp",
   "image/avif",
   "image/gif",
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/wav",
+  "audio/ogg",
+  "audio/aac",
+  "audio/m4a",
+  "audio/x-m4a",
 ];
 
 function getSupabaseClient() {
@@ -42,16 +49,17 @@ export async function POST(request) {
 
     if (!file || typeof file === "string") {
       return NextResponse.json(
-        { error: "No file provided. Please upload an image." },
+        { error: "No file provided. Please upload an image or audio file." },
         { status: 400 }
       );
     }
 
     // 2. File validation
-    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+    const fileType = file.type || (file.name.endsWith(".mp3") ? "audio/mpeg" : "");
+    if (!ALLOWED_MIME_TYPES.includes(fileType)) {
       return NextResponse.json(
         {
-          error: `Unsupported file format (${file.type}). Allowed formats: JPEG, PNG, WebP, AVIF, GIF.`,
+          error: `Unsupported file format (${file.type}). Allowed formats: Images (JPEG, PNG, WebP, AVIF, GIF) or Audio (MP3, WAV, OGG, M4A).`,
         },
         { status: 400 }
       );
@@ -59,7 +67,7 @@ export async function POST(request) {
 
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        { error: "File exceeds the 10MB upload limit." },
+        { error: "File exceeds the 35MB upload limit." },
         { status: 400 }
       );
     }

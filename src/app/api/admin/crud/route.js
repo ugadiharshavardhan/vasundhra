@@ -4,11 +4,13 @@ import { createClient } from "@supabase/supabase-js";
 import { getAdminSession } from "@/lib/adminAuth";
 import { BRANCHES } from "@/data/branches";
 import { ACHIEVEMENTS } from "@/data/achievements";
+import { SCHEMES } from "@/data/schemes";
 import { ACHIEVEMENTS_TAG } from "@/lib/achievements";
 import { BRANCHES_TAG } from "@/lib/branches";
 import { FOUNDERS_TAG } from "@/lib/founders";
 import { JEWELLERY_TAG } from "@/lib/jewellery";
 import { NEWS_TAG } from "@/lib/news";
+import { SCHEMES_TAG } from "@/lib/schemes";
 import { FOUNDERS } from "@/data/house";
 import { NEWS_ENTRIES } from "@/data/news";
 import fs from "node:fs/promises";
@@ -21,6 +23,7 @@ const ALLOWED_TABLES = [
   "founders",
   "branches",
   "achievements",
+  "schemes",
   "item_enquiries",
   "private_viewings",
 ];
@@ -47,6 +50,7 @@ const PUBLIC_TAGS = {
   founders: FOUNDERS_TAG,
   branches: BRANCHES_TAG,
   achievements: ACHIEVEMENTS_TAG,
+  schemes: SCHEMES_TAG,
 };
 
 function refreshPublicSite(table) {
@@ -60,6 +64,7 @@ function refreshPublicSite(table) {
     revalidatePath("/our-story");
     revalidatePath("/news");
     revalidatePath("/news/[slug]", "page");
+    revalidatePath("/schemes");
     revalidatePath("/");
   } catch {}
 }
@@ -76,6 +81,13 @@ const ACHIEVEMENTS_STORE_FILE = path.join(
   "src",
   "data",
   "achievements-store.json"
+);
+
+const SCHEMES_STORE_FILE = path.join(
+  process.cwd(),
+  "src",
+  "data",
+  "schemes-store.json"
 );
 
 const FOUNDERS_STORE_FILE = path.join(
@@ -253,6 +265,45 @@ async function writeAchievementsStore(data) {
   await fs.writeFile(ACHIEVEMENTS_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
 }
 
+function isSchemesMissingError(table, err) {
+  return table === "schemes" && isMissingTable(err);
+}
+
+async function readSchemesStore() {
+  try {
+    const raw = await fs.readFile(SCHEMES_STORE_FILE, "utf-8");
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch (err) {
+    // ignore read error and fall back to SCHEMES
+  }
+
+  return SCHEMES.map((s, i) => ({
+    id: s.id || `scheme-${i + 1}`,
+    title: s.title,
+    slug: s.slug,
+    tagline: s.tagline || "",
+    badge: s.badge || "",
+    description: s.description,
+    duration_months: s.duration_months ?? 11,
+    monthly_amount: s.monthly_amount,
+    bonus_benefit: s.bonus_benefit,
+    features: s.features || [],
+    terms_summary: s.terms_summary || "",
+    image: s.image || "",
+    enquiry_button_label: s.enquiry_button_label || "Enquire / Join Plan",
+    sort_order: s.sort_order ?? i + 1,
+    is_active: s.is_active !== undefined ? s.is_active : true,
+    created_at: new Date().toISOString(),
+  }));
+}
+
+async function writeSchemesStore(data) {
+  await fs.writeFile(SCHEMES_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
+}
+
 // ── GET: Read records with search, filter, and pagination ──────────────
 export async function GET(request) {
   const session = await getAdminSession();
@@ -302,7 +353,7 @@ export async function GET(request) {
         query = query.eq("status", status);
       } else if (table === "news") {
         query = query.eq("published", status === "published");
-      } else if (table === "jewellery_items" || table === "wedding_jewellery_items" || table === "branches" || table === "achievements") {
+      } else if (table === "jewellery_items" || table === "wedding_jewellery_items" || table === "branches" || table === "achievements" || table === "schemes") {
         query = query.eq("is_active", status === "active");
       }
     }
@@ -319,6 +370,8 @@ export async function GET(request) {
         query = query.or(`city.ilike.%${search}%,name.ilike.%${search}%,address.ilike.%${search}%,phone.ilike.%${search}%`);
       } else if (table === "achievements") {
         query = query.or(`title.ilike.%${search}%,subtitle.ilike.%${search}%,highlight.ilike.%${search}%,description.ilike.%${search}%`);
+      } else if (table === "schemes") {
+        query = query.or(`title.ilike.%${search}%,tagline.ilike.%${search}%,badge.ilike.%${search}%,bonus_benefit.ilike.%${search}%,description.ilike.%${search}%`);
       } else if (table === "item_enquiries") {
         query = query.or(`name.ilike.%${search}%,item_code.ilike.%${search}%,phone.ilike.%${search}%,email.ilike.%${search}%`);
       } else if (table === "private_viewings") {
@@ -452,6 +505,38 @@ export async function GET(request) {
       });
     }
 
+    if (isSchemesMissingError(table, err)) {
+      let list = await readSchemesStore();
+
+      if (status && status !== "all") {
+        const isActive = status === "active";
+        list = list.filter((s) => s.is_active === isActive);
+      }
+
+      if (search) {
+        const q = search.toLowerCase();
+        list = list.filter(
+          (s) =>
+            (s.title && s.title.toLowerCase().includes(q)) ||
+            (s.tagline && s.tagline.toLowerCase().includes(q)) ||
+            (s.badge && s.badge.toLowerCase().includes(q)) ||
+            (s.bonus_benefit && s.bonus_benefit.toLowerCase().includes(q)) ||
+            (s.description && s.description.toLowerCase().includes(q))
+        );
+      }
+
+      list.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+      const total = list.length;
+      const paginated = list.slice(from, to + 1);
+
+      return NextResponse.json({
+        data: paginated,
+        count: total,
+        page,
+        limit,
+      });
+    }
+
     if (table === "founders" && (isMissingTable(err) || isMissingColumnError(err))) {
       let list = await readFoundersStore();
       if (status && status !== "all") {
@@ -540,6 +625,9 @@ export async function POST(request) {
     if (payload.sort_order !== undefined) {
       payload.sort_order = parseInt(payload.sort_order, 10) || 0;
     }
+    if (payload.duration_months !== undefined) {
+      payload.duration_months = parseInt(payload.duration_months, 10) || 11;
+    }
 
     const db = getSupabaseClient();
     try {
@@ -584,6 +672,30 @@ export async function POST(request) {
 
         list.push(newRecord);
         await writeAchievementsStore(list);
+        refreshPublicSite(table);
+        return NextResponse.json({ success: true, data: newRecord });
+      }
+
+      if (isSchemesMissingError(table, insertErr)) {
+        const list = await readSchemesStore();
+        const genSlug =
+          (payload.slug || payload.title || "scheme")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "") || `scheme-${Date.now()}`;
+        const genId = payload.id || `scheme-${Date.now()}`;
+
+        const newRecord = {
+          id: genId,
+          slug: genSlug,
+          ...payload,
+          sort_order: payload.sort_order ?? list.length + 1,
+          is_active: payload.is_active !== undefined ? payload.is_active : true,
+          created_at: new Date().toISOString(),
+        };
+
+        list.push(newRecord);
+        await writeSchemesStore(list);
         refreshPublicSite(table);
         return NextResponse.json({ success: true, data: newRecord });
       }
@@ -697,6 +809,9 @@ export async function PUT(request) {
     if (payload.sort_order !== undefined) {
       payload.sort_order = parseInt(payload.sort_order, 10) || 0;
     }
+    if (payload.duration_months !== undefined) {
+      payload.duration_months = parseInt(payload.duration_months, 10) || 11;
+    }
 
     const db = getSupabaseClient();
     try {
@@ -709,7 +824,21 @@ export async function PUT(request) {
 
       if (error) throw error;
 
-      if (table === "founders") {
+      if (table === "schemes") {
+        try {
+          const list = await readSchemesStore();
+          const strId = String(id).toLowerCase();
+          const idx = list.findIndex(
+            (s) => String(s.id || "").toLowerCase() === strId || String(s.slug || "").toLowerCase() === strId
+          );
+          if (idx !== -1) {
+            list[idx] = { ...list[idx], ...payload, updated_at: new Date().toISOString() };
+          } else {
+            list.push({ id, ...payload, updated_at: new Date().toISOString() });
+          }
+          await writeSchemesStore(list);
+        } catch {}
+      } else if (table === "founders") {
         try {
           const list = await readFoundersStore();
           const strId = String(id).toLowerCase();
@@ -800,6 +929,35 @@ export async function PUT(request) {
         }
 
         await writeAchievementsStore(list);
+        refreshPublicSite(table);
+        return NextResponse.json({ success: true, data: updatedRecord });
+      }
+
+      if (isSchemesMissingError(table, updateErr)) {
+        const list = await readSchemesStore();
+        const strId = String(id).toLowerCase();
+        const idx = list.findIndex(
+          (s) => String(s.id || "").toLowerCase() === strId || String(s.slug || "").toLowerCase() === strId
+        );
+
+        let updatedRecord;
+        if (idx !== -1) {
+          list[idx] = {
+            ...list[idx],
+            ...payload,
+            updated_at: new Date().toISOString(),
+          };
+          updatedRecord = list[idx];
+        } else {
+          updatedRecord = {
+            id,
+            ...payload,
+            updated_at: new Date().toISOString(),
+          };
+          list.push(updatedRecord);
+        }
+
+        await writeSchemesStore(list);
         refreshPublicSite(table);
         return NextResponse.json({ success: true, data: updatedRecord });
       }
@@ -927,6 +1085,15 @@ export async function DELETE(request) {
         const strId = String(id).toLowerCase();
         list = list.filter((a) => String(a.id || "").toLowerCase() !== strId);
         await writeAchievementsStore(list);
+        refreshPublicSite(table);
+        return NextResponse.json({ success: true, id });
+      }
+
+      if (isSchemesMissingError(table, deleteErr)) {
+        let list = await readSchemesStore();
+        const strId = String(id).toLowerCase();
+        list = list.filter((s) => String(s.id || "").toLowerCase() !== strId && String(s.slug || "").toLowerCase() !== strId);
+        await writeSchemesStore(list);
         refreshPublicSite(table);
         return NextResponse.json({ success: true, id });
       }

@@ -52,7 +52,10 @@ export function RecordModal({
     setIsUploading(false);
     setUploadName("");
     if (record) {
-      setFormData({ ...record });
+      setFormData({
+        ...record,
+        features: Array.isArray(record.features) ? record.features.join("\n") : (record.features || ""),
+      });
     } else {
       if (table === "jewellery_items") {
         setFormData({
@@ -123,6 +126,23 @@ export function RecordModal({
           highlight: String(new Date().getFullYear()),
           description: "",
           image: "",
+          is_active: true,
+        });
+      } else if (table === "schemes") {
+        setFormData({
+          title: "",
+          slug: "",
+          tagline: "",
+          badge: "Gold Privilege",
+          description: "",
+          duration_months: 11,
+          monthly_amount: "₹10,000 onwards",
+          bonus_benefit: "1 Month Bonus Contributed by Vasundhara on Maturity",
+          features: "100% BIS 916 Hallmarked Gold Jewellery redemption\nSpecial exemption on value addition up to 18%\nFlexible monthly payment dates",
+          terms_summary: "Redeemable across all flagship Vasundhara Salons upon maturity.",
+          enquiry_button_label: "Enroll in Plan",
+          image: "",
+          sort_order: 1,
           is_active: true,
         });
       } else if (table === "item_enquiries") {
@@ -252,6 +272,21 @@ export function RecordModal({
     if (table === "founders") {
       if (!payload.alt) {
         payload.alt = `${payload.name || "Founder"}, ${payload.role || "Executive"}`;
+      }
+    }
+
+    if (table === "schemes") {
+      if (!payload.slug) {
+        payload.slug = (payload.title || "scheme")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, "");
+      }
+      if (typeof payload.features === "string") {
+        payload.features = payload.features
+          .split("\n")
+          .map((f) => f.trim())
+          .filter(Boolean);
       }
     }
 
@@ -1080,7 +1115,192 @@ export function RecordModal({
             </>
           )}
 
-          {/* ── ENQUIRIES FORM ── */}
+          {/* ── SCHEMES FORM ── */}
+          {table === "schemes" && (
+            <>
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                  Scheme / Plan Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Swarna Nidhi 11-Month Gold Scheme"
+                  value={formData.title || ""}
+                  onChange={(e) => handleChange("title", e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Badge / Privilege Class
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Most Popular / Bridal Exclusive / Solitaire Privilege"
+                    value={formData.badge || ""}
+                    onChange={(e) => handleChange("badge", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Unique URL Slug (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. swarna-nidhi"
+                    value={formData.slug || ""}
+                    onChange={(e) => handleChange("slug", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                  Tagline / Essence
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Accumulate 22kt Gold with Vasundhara's 1-Month Courtesy Contribution"
+                  value={formData.tagline || ""}
+                  onChange={(e) => handleChange("tagline", e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Duration (Months) *
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="60"
+                    required
+                    placeholder="11"
+                    value={formData.duration_months ?? 11}
+                    onChange={(e) => handleChange("duration_months", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Monthly Installment Options *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. ₹5,000 / ₹10,000 / ₹25,000 onwards"
+                    value={formData.monthly_amount || ""}
+                    onChange={(e) => handleChange("monthly_amount", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                  Bonus / Maturity Benefit *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 1 Full Month Bonus Contributed by Vasundhara on Maturity"
+                  value={formData.bonus_benefit || ""}
+                  onChange={(e) => handleChange("bonus_benefit", e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                  Plan Description & Overview *
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  placeholder="Detailed overview explaining how the scheme works and who it is best suited for..."
+                  value={formData.description || ""}
+                  onChange={(e) => handleChange("description", e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                  Key Features & Advantages (One per line)
+                </label>
+                <textarea
+                  rows={4}
+                  placeholder="100% BIS 916 Hallmarked Gold Jewellery redemption&#10;Special exemption on value addition up to 18%&#10;Flexible monthly payment dates&#10;Rate lock benefit on booking date"
+                  value={formData.features || ""}
+                  onChange={(e) => handleChange("features", e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm font-mono text-neutral-200 focus:border-[#9a6a3e] focus:outline-none"
+                />
+                <p className="mt-1 text-[0.7rem] text-neutral-500">
+                  Enter each feature on a separate line. They will be formatted as bullet points on the scheme page.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Enquiry Button Label
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Enroll in Swarna Nidhi"
+                    value={formData.enquiry_button_label || ""}
+                    onChange={(e) => handleChange("enquiry_button_label", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                    Display Sort Order
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="1"
+                    value={formData.sort_order ?? 1}
+                    onChange={(e) => handleChange("sort_order", e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-neutral-400">
+                  Maturity Terms & Salon Redemption Notes
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Redeemable across all flagship Vasundhara Salons upon maturity..."
+                  value={formData.terms_summary || ""}
+                  onChange={(e) => handleChange("terms_summary", e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white focus:border-[#9a6a3e] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center gap-3 pt-2">
+                <input
+                  type="checkbox"
+                  id="is_active_scheme"
+                  checked={Boolean(formData.is_active ?? true)}
+                  onChange={(e) => handleChange("is_active", e.target.checked)}
+                  className="h-4 w-4 rounded border-neutral-700 bg-neutral-800 text-[#9a6a3e] focus:ring-[#9a6a3e]"
+                />
+                <label htmlFor="is_active_scheme" className="text-sm text-white font-medium">
+                  Active (Visible on public Schemes page)
+                </label>
+              </div>
+            </>
+          )}
           {table === "item_enquiries" && (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

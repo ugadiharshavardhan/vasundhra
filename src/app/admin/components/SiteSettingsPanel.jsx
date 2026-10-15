@@ -216,6 +216,19 @@ export function SiteSettingsPanel({ onToast }) {
         </div>
       </Section>
 
+      {/* ── Background Music ────────────────────────────────────────── */}
+      <Section
+        title="Atmospheric House Music"
+        note="Customise the soundtrack that plays when visitors click the 'Music' button in the site navigation."
+      >
+        <MusicField
+          value={values.music_url}
+          fallback={defaults.music_url || "/our-story/vasundharamusic.mp3"}
+          onChange={(src) => set("music_url", src)}
+          onError={(message) => onToast?.(message, "error")}
+        />
+      </Section>
+
       {/* ── the save bar ────────────────────────────────────────────────── */}
       <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#1e232b] bg-[#0c0e12]/95 px-4 py-3.5 backdrop-blur-md sm:-mx-8 sm:px-8">
         <p className="text-[0.7rem] text-neutral-500">
@@ -384,6 +397,126 @@ function PhotoField({
         className={INPUT}
       />
       <p className={HINT}>Read aloud by screen readers in place of the photograph.</p>
+    </div>
+  );
+}
+
+function MusicField({ value, fallback, onChange, onError }) {
+  const fileInputRef = useRef(null);
+  const [uploading, setUploading] = useState(false);
+  const shown = value || fallback;
+  const isDefault = !value || value === fallback;
+
+  const handleUpload = async (file) => {
+    if (!file) return;
+    const isAudio = file.type.startsWith("audio/") || file.name.toLowerCase().endsWith(".mp3");
+    if (!isAudio) {
+      onError("Please choose an audio file (.mp3, .wav, .m4a, or .ogg).");
+      return;
+    }
+    if (file.size > 35 * 1024 * 1024) {
+      onError("The audio file is over the 35 MB limit.");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.error) throw new Error(json.error || "Upload failed");
+      onChange(json.url);
+    } catch (err) {
+      onError(err.message || "Failed to upload MP3 file.");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  return (
+    <div className="rounded-lg border border-[#262c36] bg-[#161a22] p-4 sm:p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <p className={LABEL}>Active Soundtrack File or URL</p>
+          <p className={HINT}>
+            Streams when visitors tap &quot;Music&quot; in the masthead. Supports external links or uploaded MP3s.
+          </p>
+        </div>
+        <span className="self-start rounded-full border border-white/10 bg-black/60 px-2.5 py-0.5 text-[0.68rem] text-[#e3bb93]">
+          {isDefault ? "Default Anthem" : "Custom Soundtrack"}
+        </span>
+      </div>
+
+      <div className="mt-4">
+        <label className="block text-xs uppercase tracking-wider text-neutral-400">
+          Paste MP3 Link or Local Path
+        </label>
+        <div className="mt-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input
+            type="text"
+            placeholder="/our-story/vasundharamusic.mp3 or https://..."
+            value={value || ""}
+            onChange={(e) => onChange(e.target.value)}
+            className="flex-1 rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-xs sm:text-sm text-white placeholder-neutral-600 focus:border-[#9a6a3e] focus:outline-none"
+          />
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+            className="flex items-center justify-center gap-2 rounded-lg border border-[#384252] bg-[#222834] px-4 py-2 text-xs font-medium text-white transition-colors hover:border-[#9a6a3e] hover:bg-[#2a3242] disabled:opacity-50 shrink-0"
+          >
+            {uploading ? (
+              <>
+                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#9a6a3e] border-t-transparent" />
+                <span>Uploading MP3…</span>
+              </>
+            ) : (
+              <>
+                <span>📁 Upload MP3 from Computer</span>
+              </>
+            )}
+          </button>
+          {!isDefault && (
+            <button
+              type="button"
+              onClick={() => onChange("")}
+              className="rounded-lg px-3 py-2 text-xs text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white shrink-0"
+            >
+              Reset to Default
+            </button>
+          )}
+        </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="audio/*,.mp3,.wav,.ogg,.m4a"
+          className="hidden"
+          onChange={(e) => handleUpload(e.target.files?.[0])}
+        />
+        <p className={HINT}>
+          Enter an MP3 link (e.g., https://example.com/audio.mp3) or click the upload button to choose a local file.
+        </p>
+      </div>
+
+      {shown && (
+        <div className="mt-4 rounded-lg border border-[#222731] bg-[#12151b] p-3.5 sm:p-4">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-[0.7rem] uppercase tracking-wider text-[#e3bb93] font-medium">
+              Audio Preview Player:
+            </p>
+            <span className="text-[0.68rem] text-neutral-500 truncate max-w-[18rem]">
+              {shown}
+            </span>
+          </div>
+          <audio
+            controls
+            src={shown}
+            className="w-full h-10 rounded"
+          />
+        </div>
+      )}
     </div>
   );
 }

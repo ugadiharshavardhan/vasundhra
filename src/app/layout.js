@@ -2,6 +2,7 @@ import { Baskervville, Libre_Baskerville, Jost } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Chatbot } from "@/components/Chatbot";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { PrivateViewingProvider } from "@/components/PrivateViewingModal";
 import { ContactModalProvider } from "@/components/ContactModal";
 import { SearchModalProvider } from "@/components/SearchModal";
@@ -87,6 +88,7 @@ export default async function RootLayout({ children }) {
                 <div data-reveal-root className="pt-[var(--header-h)]">
                   {children}
                 </div>
+                <WhatsAppButton />
                 <Chatbot />
                 <SiteFooter />
               </PrivateViewingProvider>

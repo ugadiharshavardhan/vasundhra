@@ -26,6 +26,7 @@ export const DEFAULT_SITE_SETTINGS = {
   veena_photo: "/photos/Vasundhara1544 1 1.jpg",
   veena_photo_alt:
     "A lady of the house seated with her veena, in Vasundhara heirloom jewellery",
+  music_url: "/our-story/vasundharamusic.mp3",
 };
 
 /* Every column the dashboard may write, and nothing else. */

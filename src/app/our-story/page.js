@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Ghost, Grain, Ground, TONE } from "@/components/Folio";
 import { getSiteSettings } from "@/lib/siteSettings";
+import { CraftsmanshipVideo } from "@/components/CraftsmanshipVideo";
 import { ArrowIcon, DiamondIcon, LotusIcon, RosetteIcon } from "./StoryOrnaments";
 
 export const dynamic = "force-dynamic";
@@ -256,6 +257,47 @@ export default async function OurStoryPage() {
         </div>
       </section>
 
+
+      {/* ══════════════════════════════════════════════════════════════════
+          CRAFTSMANSHIP
+          The master karigars at work: workshop video film, artisanal write-up,
+          and the heritage disciplines of Nakshi, Jadau, and Filigree.
+          ══════════════════════════════════════════════════════════════════ */}
+      <section
+        id="craftsmanship"
+        aria-labelledby="craftsmanship-heading"
+        className="relative overflow-x-clip border-t border-gold/30 py-16 sm:py-20 lg:py-24"
+      >
+        <Ground tone={TONE.experience} />
+        <Ghost
+          name="flowers-left"
+          opacity={0.2}
+          className="-bottom-16 -left-12 hidden w-[22rem] lg:block"
+        />
+
+        <div className="mx-auto max-w-[84rem] px-4 sm:px-8 lg:px-10 text-center">
+          <span className={EYEBROW}>Master Atelier & Karigari</span>
+          <h2
+            id="craftsmanship-heading"
+            className={`${HEADING} ${SECTION_TITLE} mt-3 text-center`}
+          >
+            Craftsmanship
+          </h2>
+
+          <span
+            aria-hidden="true"
+            className="mx-auto mt-4 mb-10 block h-px w-14 bg-gold/70"
+          />
+
+          <div className="mx-auto max-w-4xl">
+            <CraftsmanshipVideo
+              poster={settings?.veena_photo || "/photos/Vasundhara1544 1 1.jpg"}
+              label="Master artisans at work in the Vasundhara jewellery workshop"
+              className="aspect-[16/10] sm:aspect-[16/9] w-full"
+            />
+          </div>
+        </div>
+      </section>
 
       {/* ══════════════════════════════════════════════════════════════════
           BEGIN YOUR JOURNEY

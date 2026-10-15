@@ -99,6 +99,8 @@ export default async function JewelleryPiecePage({ params }) {
                         src={other.thumb}
                         alt={other.alt || other.title}
                         fill
+                        loading="lazy"
+                        decoding="async"
                         sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
                         unoptimized={!canOptimize(other.thumb)}
                         className="object-cover object-center transition-transform duration-700 group-hover:scale-105"

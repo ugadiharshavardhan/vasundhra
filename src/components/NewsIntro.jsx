@@ -101,6 +101,9 @@ export function NewsIntro({ news = [] }) {
             const mapQuery = [item.location, item.address].filter(Boolean).join(", ");
             const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
 
+            const todayStr = new Date().toISOString().split("T")[0];
+            const isUpcoming = (item?.end_date || item?.start_date || item?.date || "") >= todayStr;
+
             return (
               <article key={item.id || item.slug} className="group flex flex-col">
                 {/* News Image */}
@@ -117,20 +120,28 @@ export function NewsIntro({ news = [] }) {
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     unoptimized={!canOptimize(imageSrc)}
                   />
+                  {isUpcoming && (
+                    <div className="absolute top-3 left-3 z-10">
+                      <span className="rounded-full border border-gold/80 bg-earth/95 px-3 py-1 text-[0.65rem] tracking-[0.16em] uppercase text-gold shadow-md font-medium backdrop-blur-xs flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-gold animate-pulse" />
+                        Upcoming Exhibition
+                      </span>
+                    </div>
+                  )}
                 </Link>
 
                 {/* Centered Date Range & Location */}
-                <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center text-xs font-description text-faint tracking-wide mb-2 sm:mb-2.5">
+                <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center text-xs font-description tracking-wide mb-2 sm:mb-2.5">
                   {dateStr && (
                     <time
                       dateTime={item.start_date || item.date}
-                      className="figures text-faint"
+                      className={`figures font-medium ${isUpcoming ? "text-earth text-sm font-semibold" : "text-faint"}`}
                     >
                       {dateStr}
                     </time>
                   )}
                   {dateStr && item.location && (
-                    <span aria-hidden="true" className="h-[3px] w-[3px] rounded-full bg-faint" />
+                    <span aria-hidden="true" className="h-[3px] w-[3px] rounded-full bg-gold/60" />
                   )}
                   {item.location && (
                     <a

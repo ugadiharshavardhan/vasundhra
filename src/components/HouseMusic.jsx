@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSiteSettings } from "./SiteSettingsProvider";
 
 import "./HouseMusic.css";
 
@@ -18,11 +19,13 @@ import "./HouseMusic.css";
    with the page; `pagehide` also pauses it for the back-forward cache, so a
    page restored from history does not resume playing on its own. */
 
-const SRC = "/our-story/vasundharamusic.mp3";
+const DEFAULT_SRC = "/our-story/vasundharamusic.mp3";
 const VOLUME = 0.45;
 const FADE_MS = 600;
 
-export function useHouseMusic() {
+export function useHouseMusic(overrideSrc) {
+  const settings = useSiteSettings();
+  const currentSrc = overrideSrc || settings?.music_url || DEFAULT_SRC;
   const audioRef = useRef(null);
   const wantedRef = useRef(false);
   const fadeRef = useRef(0);
@@ -72,7 +75,7 @@ export function useHouseMusic() {
 
   useEffect(() => {
     const audio = new Audio();
-    audio.src = SRC;
+    audio.src = currentSrc;
     audio.loop = true;
     audio.preload = "none";
     audio.volume = VOLUME;
@@ -112,7 +115,7 @@ export function useHouseMusic() {
       audio.load();
       audioRef.current = null;
     };
-  }, [start]);
+  }, [start, currentSrc]);
 
   const toggle = useCallback(() => {
     const audio = audioRef.current;

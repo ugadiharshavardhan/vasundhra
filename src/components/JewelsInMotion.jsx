@@ -242,14 +242,9 @@ export function JewelsInMotion() {
 
       <div className="relative mx-auto max-w-[84rem]">
         <header className="text-center">
-          <p className="stamp flex items-center justify-center gap-4 text-earth">
-            <span aria-hidden="true" className="h-px w-8 bg-earth/40 sm:w-12" />
-            <span>In motion</span>
-            <span aria-hidden="true" className="h-px w-8 bg-earth/40 sm:w-12" />
-          </p>
           <h2
             id="in-motion-heading"
-            className="mt-4 text-[clamp(1.9rem,1.2rem+2.6vw,3.4rem)] font-medium leading-[1.1] tracking-[-0.015em]"
+            className="text-[clamp(1.9rem,1.2rem+2.6vw,3.4rem)] font-medium leading-[1.1] tracking-[-0.015em]"
           >
             Jewels Come to Life
           </h2>

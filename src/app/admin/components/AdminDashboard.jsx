@@ -57,6 +57,12 @@ const TABLES = [
     description: "House milestones, awards, and foundational distinctions",
   },
   {
+    id: "schemes",
+    label: "Schemes",
+    icon: "🪙",
+    description: "Gold savings plans, accumulation schemes & member benefits",
+  },
+  {
     id: "item_enquiries",
     label: "Enquiries & Leads",
     icon: "📩",
@@ -119,14 +125,14 @@ function SidebarLink({ tab, active, onSelect }) {
     <button
       type="button"
       onClick={() => onSelect(tab.id)}
-      className={`group flex w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors text-left ${
+      className={`group flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors text-left ${
         active
           ? "bg-[#9a6a3e]/15 text-[#e3bb93] border border-[#9a6a3e]/40 shadow-xs"
           : "text-neutral-400 hover:bg-[#181c24] hover:text-white border border-transparent"
       }`}
     >
-      <span className="flex items-center gap-2.5 min-w-0 truncate">
-        <span className="text-sm shrink-0" aria-hidden="true">{tab.icon}</span>
+      <span className="flex items-center gap-2 min-w-0 truncate">
+        <span className="text-xs shrink-0" aria-hidden="true">{tab.icon}</span>
         <span className="truncate">{tab.label}</span>
       </span>
       {active && (
@@ -414,47 +420,45 @@ export function AdminDashboard({ user }) {
         </div>
       )}
 
-      {/* ── Fixed Non-Scrollable Sidebar ── */}
-      <aside className="hidden lg:flex w-72 shrink-0 h-screen sticky top-0 flex-col justify-between border-r border-[#1e232b] bg-[#101318] p-6 overflow-hidden select-none">
-        <div>
-          {/* Brand Header */}
-          <div className="border-b border-[#1e232b] pb-6">
-            <Lockup className="h-7 w-auto text-[#9a6a3e]" title="Vasundhara" />
-            <div className="mt-3 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
-              <p className="text-[0.68rem] uppercase tracking-[0.2em] text-neutral-400">
-                Database Console
-              </p>
-            </div>
+      {/* ── Fixed Sidebar with Compact Height & Scrollable Nav ── */}
+      <aside className="hidden lg:flex w-64 xl:w-72 shrink-0 h-screen sticky top-0 flex-col border-r border-[#1e232b] bg-[#101318] p-3.5 xl:p-4 overflow-hidden select-none">
+        {/* Brand Header */}
+        <div className="shrink-0 border-b border-[#1e232b] pb-3">
+          <Lockup className="h-6 w-auto text-[#9a6a3e]" title="Vasundhara" />
+          <div className="mt-2 flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
+            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-neutral-400">
+              Database Console
+            </p>
           </div>
-
-          {/* Table Switchers */}
-          <nav className="mt-6 space-y-1.5">
-            <p className="px-3 pb-2 text-[0.65rem] font-medium uppercase tracking-[0.22em] text-neutral-500">
-              Tables & Catalogues
-            </p>
-            {TABLES.map((tab) => (
-              <SidebarLink
-                key={tab.id}
-                tab={tab}
-                active={tab.id === activeTable}
-                onSelect={selectSection}
-              />
-            ))}
-
-            <p className="px-3 pb-2 pt-5 text-[0.65rem] font-medium uppercase tracking-[0.22em] text-neutral-500">
-              Website
-            </p>
-            <SidebarLink tab={SETTINGS} active={isSettings} onSelect={selectSection} />
-          </nav>
         </div>
 
-        {/* User Info & Actions */}
-        <div className="border-t border-[#1e232b] pt-5">
-          <div className="flex items-center gap-3">
+        {/* Scrollable Table Switchers Area */}
+        <nav className="flex-1 overflow-y-auto min-h-0 py-2.5 space-y-1 pr-1 overscroll-contain">
+          <p className="px-2 pb-1.5 text-[0.62rem] font-medium uppercase tracking-[0.22em] text-neutral-500">
+            Tables & Catalogues
+          </p>
+          {TABLES.map((tab) => (
+            <SidebarLink
+              key={tab.id}
+              tab={tab}
+              active={tab.id === activeTable}
+              onSelect={selectSection}
+            />
+          ))}
+
+          <p className="px-2 pb-1.5 pt-3.5 text-[0.62rem] font-medium uppercase tracking-[0.22em] text-neutral-500">
+            Website
+          </p>
+          <SidebarLink tab={SETTINGS} active={isSettings} onSelect={selectSection} />
+        </nav>
+
+        {/* User Info & Actions - Pinned at bottom */}
+        <div className="shrink-0 border-t border-[#1e232b] pt-3 mt-auto">
+          <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#9a6a3e]/40 bg-[#9a6a3e]/15 text-xs font-medium uppercase text-[#e3bb93]"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#9a6a3e]/40 bg-[#9a6a3e]/15 text-xs font-medium uppercase text-[#e3bb93]"
             >
               {(user?.email || "A").charAt(0)}
             </span>
@@ -462,7 +466,7 @@ export function AdminDashboard({ user }) {
               <p className="text-xs font-medium text-white truncate">
                 {user?.email || "Super Admin"}
               </p>
-              <p className="text-[0.65rem] text-[#9a6a3e] uppercase tracking-wider">
+              <p className="text-[0.62rem] text-[#9a6a3e] uppercase tracking-wider">
                 Full Database Access
               </p>
             </div>
@@ -470,7 +474,7 @@ export function AdminDashboard({ user }) {
           <LogoutButton
             onClick={handleLogout}
             pending={loggingOut}
-            className="mt-4 w-full justify-center py-2.5"
+            className="mt-2.5 w-full justify-center py-2 text-xs"
           />
         </div>
       </aside>
@@ -536,7 +540,7 @@ export function AdminDashboard({ user }) {
                   }}
                   className="rounded-md bg-[#9a6a3e] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#83572e] transition-colors shadow-xs"
                 >
-                  {activeTable === "founders" ? "+ Add Executor" : "+ Add Record"}
+                  {activeTable === "founders" ? "+ Add Executor" : activeTable === "schemes" ? "+ Add Scheme" : "+ Add Record"}
                 </button>
               </>
             )}
@@ -626,7 +630,7 @@ export function AdminDashboard({ user }) {
                 }}
                 className="mt-4 rounded-md bg-[#9a6a3e] px-4 py-2 text-xs font-medium text-white hover:bg-[#83572e]"
               >
-                {activeTable === "founders" ? "+ Add Executor Now" : "+ Add Record Now"}
+                {activeTable === "founders" ? "+ Add Executor Now" : activeTable === "schemes" ? "+ Add Scheme Now" : "+ Add Record Now"}
               </button>
             </div>
           ) : (
@@ -672,6 +676,14 @@ export function AdminDashboard({ user }) {
                         <th className="px-4 py-3.5">Description</th>
                       </>
                     )}
+                    {activeTable === "schemes" && (
+                      <>
+                        <th className="px-4 py-3.5">Plan / Badge</th>
+                        <th className="px-4 py-3.5">Duration</th>
+                        <th className="px-4 py-3.5">Monthly Installment</th>
+                        <th className="px-4 py-3.5">Bonus / Benefit</th>
+                      </>
+                    )}
                     {activeTable === "item_enquiries" && (
                       <>
                         <th className="px-4 py-3.5">Item Asked</th>
@@ -714,7 +726,7 @@ export function AdminDashboard({ user }) {
                           ) : (
                             (!["item_enquiries", "private_viewings"].includes(activeTable)) && (
                               <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-xl border border-[#252b37] bg-[#161a22] text-2xl text-neutral-500 shadow-sm select-none">
-                                {activeTable === "wedding_jewellery_items" ? "💍" : activeTable === "jewellery_items" ? "💎" : activeTable === "news" ? "📰" : activeTable === "branches" ? "📍" : activeTable === "achievements" ? "🏆" : "🏛️"}
+                                {activeTable === "wedding_jewellery_items" ? "💍" : activeTable === "jewellery_items" ? "💎" : activeTable === "news" ? "📰" : activeTable === "branches" ? "📍" : activeTable === "achievements" ? "🏆" : activeTable === "schemes" ? "🪙" : "🏛️"}
                               </div>
                             )
                           )}
@@ -850,6 +862,31 @@ export function AdminDashboard({ user }) {
                           </td>
                           <td className="px-4 py-4 text-xs sm:text-sm text-neutral-300 max-w-[22rem] truncate align-middle">
                             {row.description}
+                          </td>
+                        </>
+                      )}
+
+                      {/* Schemes Columns */}
+                      {activeTable === "schemes" && (
+                        <>
+                          <td className="px-4 py-4 whitespace-nowrap align-middle">
+                            <span className="rounded border border-[#9a6a3e]/40 bg-[#9a6a3e]/15 px-2.5 py-1 text-xs font-semibold text-[#e3bb93]">
+                              {row.badge || "Scheme"}
+                            </span>
+                            <p className="mt-1 text-[0.72rem] text-neutral-400 max-w-[14rem] truncate">
+                              {row.tagline || ""}
+                            </p>
+                          </td>
+                          <td className="px-4 py-4 whitespace-nowrap align-middle text-xs">
+                            <span className="font-semibold text-emerald-400">
+                              {row.duration_months ? `${row.duration_months} Months` : "11 Months"}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4 whitespace-nowrap align-middle text-xs text-neutral-300">
+                            <p className="font-medium text-white">{row.monthly_amount || "Flexible"}</p>
+                          </td>
+                          <td className="px-4 py-4 text-xs text-[#e3bb93] max-w-[18rem] truncate align-middle">
+                            {row.bonus_benefit || "Standard Benefits"}
                           </td>
                         </>
                       )}

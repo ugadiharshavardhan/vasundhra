@@ -9,6 +9,32 @@ import {
   whatsappDigits,
   withDefaults,
 } from "@/data/siteSettings";
+import fs from "node:fs/promises";
+import path from "node:path";
+
+const SETTINGS_STORE_FILE = path.join(
+  process.cwd(),
+  "src",
+  "data",
+  "site-settings-store.json"
+);
+
+async function readSettingsStore() {
+  try {
+    const raw = await fs.readFile(SETTINGS_STORE_FILE, "utf-8");
+    return JSON.parse(raw);
+  } catch {
+    return {};
+  }
+}
+
+async function writeSettingsStore(data) {
+  try {
+    await fs.writeFile(SETTINGS_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
+  } catch (err) {
+    console.warn("[settings-store] write failed:", err);
+  }
+}
 
 /* The dashboard's Site Settings section: read the one row, save the one
    row. Admin only, and written with the service role key — the table's
@@ -84,6 +110,12 @@ function clean(input) {
     values[key] = src;
   }
 
+  const music_url = text("music_url", 1000);
+  if (music_url && !music_url.startsWith("/") && !/^https?:\/\//i.test(music_url)) {
+    return { error: "Music track must be a valid link (https://...) or site path starting with /." };
+  }
+  values.music_url = music_url;
+
   values.family_photo_alt = text("family_photo_alt", 240);
   values.veena_photo_alt = text("veena_photo_alt", 240);
 
@@ -98,17 +130,19 @@ export async function GET() {
 
   try {
     const db = getSupabaseClient();
-    const { data, error } = await db
+    const localStore = await readSettingsStore();
+    const { data } = await db
       .from("site_settings")
       .select("*")
       .eq("id", 1)
       .maybeSingle();
-    if (error) throw error;
+
+    const merged = { ...(data || {}), ...localStore };
 
     /* Blank fields come back blank, so the form shows what is stored; the
        defaults travel alongside for the placeholders. */
     const stored = Object.fromEntries(
-      SITE_SETTINGS_FIELDS.map((key) => [key, data?.[key] ?? ""])
+      SITE_SETTINGS_FIELDS.map((key) => [key, merged?.[key] ?? ""])
     );
     return NextResponse.json({
       data: stored,
@@ -140,25 +174,51 @@ export async function PUT(request) {
   }
 
   try {
+    // 1. Always persist to local settings store first (so music_url works even without DB migration)
+    await writeSettingsStore(values);
+
     const db = getSupabaseClient();
     const row = Object.fromEntries(
       Object.entries(values).map(([key, value]) => [key, value || null])
     );
-    const { data, error } = await db
-      .from("site_settings")
-      .upsert({ id: 1, ...row }, { onConflict: "id" })
-      .select()
-      .single();
-    if (error) throw error;
+
+    let supabaseData = null;
+    try {
+      const { data, error } = await db
+        .from("site_settings")
+        .upsert({ id: 1, ...row }, { onConflict: "id" })
+        .select()
+        .single();
+      if (error) throw error;
+      supabaseData = data;
+    } catch (dbErr) {
+      // If music_url column does not exist in Supabase yet, retry without music_url
+      if (dbErr?.code === "PGRST204" || dbErr?.code === "42703") {
+        const stripped = { ...row };
+        delete stripped.music_url;
+        const { data: retryData } = await db
+          .from("site_settings")
+          .upsert({ id: 1, ...stripped }, { onConflict: "id" })
+          .select()
+          .single();
+        supabaseData = retryData;
+      } else {
+        throw dbErr;
+      }
+    }
+
+    const mergedData = { ...(supabaseData || {}), ...values };
 
     // The next visit to any page reads the new row instead of the cache.
-    revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
+    try {
+      revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
+    } catch {}
 
     return NextResponse.json({
       success: true,
-      data: Object.fromEntries(SITE_SETTINGS_FIELDS.map((key) => [key, data?.[key] ?? ""])),
-      live: withDefaults(data),
-      updated_at: data?.updated_at ?? null,
+      data: Object.fromEntries(SITE_SETTINGS_FIELDS.map((key) => [key, mergedData?.[key] ?? ""])),
+      live: withDefaults(mergedData),
+      updated_at: supabaseData?.updated_at ?? new Date().toISOString(),
     });
   } catch (err) {
     console.error("[admin-settings] save failed:", err);

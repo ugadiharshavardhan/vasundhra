@@ -2,16 +2,16 @@
   {
     "id": "news-1",
     "slug": "archival-heritage-showcase-jubilee-hills",
-    "title": "Archival Heritage Showcase: Rare Nizam-Era Polki & Emerald Suites",
+    "title": "Winter Royal Heritage Showcase: Rare Nizam-Era Polki & Emerald Suites",
     "category": "Exhibition",
-    "date": "2026-08-20",
+    "date": "2026-11-14",
     "summary": "A private curation of closed-setting syndicate polki and antique Colombian emerald masterpieces exhibited at the flagship Jubilee Hills salon, commemorating three decades of artisanal goldsmithing.",
     "body": "The showcase brings together rare heirloom ornaments crafted across three decades of the atelier's history. Each piece is mounted in hallmarked 22kt and 24kt gold, hand-burnished by hereditary karigars, and set with untreated gemstones that reflect the architectural grandeur of South Indian and Deccan jewellery traditions.",
     "image": "/photos/web/full/VD_12.03.25_96696.webp",
     "location": "Jubilee Hills Salon, Hyderabad",
     "address": "Plot No. 1202, Road No. 36, Jubilee Hills, Hyderabad, Telangana 500033",
-    "start_date": "2026-08-20",
-    "end_date": "2026-08-25",
+    "start_date": "2026-11-14",
+    "end_date": "2026-11-20",
     "published": true,
     "sort_order": 1,
     "created_at": "2026-09-11T10:28:10.703Z"
@@ -19,16 +19,16 @@
   {
     "id": "news-2",
     "slug": "bespoke-bridal-atelier-viewings-2026",
-    "title": "The Bespoke Bridal Atelier: New Season Private Viewings in Vijayawada & Vizag",
-    "category": "Bridal Atelier",
-    "date": "2026-07-15",
-    "summary": "Introducing private bridal consultations for the upcoming wedding season. Master designers work one-on-one with brides to design generational trousseau suites and reset heirloom stones.",
+    "title": "The Bespoke Bridal Atelier: Winter Haute Joaillerie Exhibition",
+    "category": "Exhibition",
+    "date": "2026-12-05",
+    "summary": "Introducing private bridal consultations and exclusive previews for the upcoming winter wedding season. Master designers work one-on-one with brides to design generational trousseau suites and reset heirloom stones.",
     "body": "Held within our private viewing suites in Vijayawada and Visakhapatnam, our bespoke bridal service offers families dedicated appointments with principal designers. From customising neckline curvatures to matching rare Basra pearls, every detail is engineered to endure across generations.",
     "image": "/photos/web/full/VD_12.03.25_96762.webp",
     "location": "Vijayawada & Visakhapatnam",
     "address": "MG Road Salon, Vijayawada & VIP Road Salon, Visakhapatnam",
-    "start_date": "2026-07-15",
-    "end_date": "2026-07-22",
+    "start_date": "2026-12-05",
+    "end_date": "2026-12-12",
     "published": true,
     "sort_order": 2,
     "created_at": "2026-09-11T10:28:10.703Z"
@@ -54,8 +54,16 @@
     "id": "dfaad3f5-d34d-4d70-8789-9e1415ba5b00",
     "location": "Jubilee Hills Salon, Hyderabad",
     "address": "Plot No. 1202, Road No. 36, Jubilee Hills, Hyderabad",
-    "start_date": "2026-08-20",
-    "end_date": "2026-08-25",
-    "updated_at": "2026-09-11T10:28:10.703Z"
+    "start_date": "2026-11-14",
+    "end_date": "2026-11-20",
+    "updated_at": "2026-10-15T12:00:00.000Z"
+  },
+  {
+    "id": "dd94dc6c-c0ed-47f1-823e-80e45a72071d",
+    "location": "Vijayawada & Visakhapatnam",
+    "address": "MG Road Salon, Vijayawada & VIP Road Salon, Visakhapatnam",
+    "start_date": "2026-12-05",
+    "end_date": "2026-12-12",
+    "updated_at": "2026-10-15T12:00:00.000Z"
   }
 ]

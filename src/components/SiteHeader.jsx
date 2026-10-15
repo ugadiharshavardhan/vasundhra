@@ -10,11 +10,13 @@ import { MusicButton, useHouseMusic } from "./HouseMusic";
 /* Split either side of the centred lockup, in the order a visitor is most
    likely to want them. */
 const NAV_LEFT = [
+  { href: "/", label: "Home" },
   { href: "/our-story", label: "Our story" },
   { href: "/jewellery", label: "Jewellery" },
 ];
 
 const NAV_RIGHT = [
+  { href: "/schemes", label: "Schemes" },
   { href: "/news", label: "News" },
 ];
 
@@ -26,9 +28,8 @@ const PRIVATE_VIEWING = { href: "/private-viewing", label: "Private viewing" };
 
 const NAV_ALL = [...NAV_LEFT, ...NAV_RIGHT, PRIVATE_VIEWING];
 
-/* The size every word in the masthead is set at — the sections and the
-   VISIT mark alike. One constant, so the row stays one row. */
-const NAV_SIZE = "text-sm lg:text-[0.95rem]";
+/* The size every word in the masthead is set at — increased slightly for enhanced prominence */
+const NAV_SIZE = "text-[0.92rem] lg:text-[1.02rem]";
 
 /* Everything that decides how a word in the masthead is set. Every word in
    the bar takes this — the sections and the Visit link alike — so they
@@ -305,7 +306,7 @@ export function SiteHeader() {
           }`}
         >
           <Lockup
-            className="h-6 w-auto sm:h-8 lg:h-10"
+            className="h-7 w-auto sm:h-9 lg:h-11"
             title="Vasundhara, countless tales of precious"
           />
         </Link>

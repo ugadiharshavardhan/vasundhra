@@ -107,7 +107,34 @@ export async function getNews() {
 
 export async function getFeaturedNews(limit = 3) {
   const all = await getNews();
-  return all.slice(0, limit);
+  const todayStr = new Date().toISOString().split("T")[0];
+
+  const sorted = [...all].sort((a, b) => {
+    const aDate = a.end_date || a.start_date || a.date || "";
+    const bDate = b.end_date || b.start_date || b.date || "";
+    const aIsFuture = aDate >= todayStr;
+    const bIsFuture = bDate >= todayStr;
+    const aIsExhibition = a.category?.toLowerCase() === "exhibition";
+    const bIsExhibition = b.category?.toLowerCase() === "exhibition";
+
+    // 1. Future exhibitions first
+    if (aIsFuture && aIsExhibition && !(bIsFuture && bIsExhibition)) return -1;
+    if (bIsFuture && bIsExhibition && !(aIsFuture && aIsExhibition)) return 1;
+
+    // 2. Any future events
+    if (aIsFuture && !bIsFuture) return -1;
+    if (bIsFuture && !aIsFuture) return 1;
+
+    // 3. Nearest upcoming future date first
+    if (aIsFuture && bIsFuture) {
+      return aDate.localeCompare(bDate);
+    }
+
+    // 4. Default newest past date first
+    return bDate.localeCompare(aDate);
+  });
+
+  return sorted.slice(0, limit);
 }
 
 /* One dispatch by its slug, with what its page leads on to:
