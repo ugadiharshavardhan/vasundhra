@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { ARCH } from "./CollectionArches";
+import { ARCH } from "@/data/collectionArch";
 import { Crest } from "./Logo";
 import { canOptimize } from "@/lib/imageUrl";
 
@@ -41,20 +41,15 @@ export function FoundersSection({ founders, index }) {
       <div className="mx-auto max-w-[84rem] px-4 py-14 sm:px-8 sm:py-18 md:py-24 lg:px-10">
         <div className="max-w-[48rem]">
           <p className="stamp text-faint">
-            {index ? `${index}. The Founders` : "The Founders"}
+            {index ? `${index}. The House` : "The House"}
           </p>
           <h2
             id="founders-heading"
             className="mt-4 max-w-[20ch] text-section leading-[1.1] sm:mt-6"
           >
-            The People the House Answers To
+            Leadership
           </h2>
-          <p className="prose-line mt-4 text-soft sm:mt-6 max-w-[54ch]">
-            Four offices (commerce, brand, operations and design) held by
-            the people who run the house rather than by anyone appointed to
-            represent it. A piece brought back years later is recognised by
-            one of them.
-          </p>
+
         </div>
 
         <ul className="mt-10 grid gap-5 sm:gap-6 md:grid-cols-2 lg:mt-14 lg:gap-8">

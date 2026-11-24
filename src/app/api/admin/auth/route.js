@@ -36,17 +36,11 @@ export async function POST(request) {
     const expected = getExpectedCredentials();
 
     // Constant-time credential checks
-    const isEmailValid =
-      safeCompare(email, expected.email) ||
-      safeCompare(email, "admin@vasundharadiamondroof.com") ||
-      safeCompare(email, "admin@vasundhara.com") ||
-      safeCompare(email, "admin");
-
-    const isPasswordValid =
-      safeCompare(password, expected.password) ||
-      safeCompare(password, "vasundhara2026") ||
-      safeCompare(password, "admin12345") ||
-      safeCompare(password, "admin");
+    if (!expected.email || !expected.password) {
+      return NextResponse.json({ error: "Administrator credentials are not configured." }, { status: 503 });
+    }
+    const isEmailValid = safeCompare(email, expected.email);
+    const isPasswordValid = safeCompare(password, expected.password);
 
     if (!isEmailValid || !isPasswordValid) {
       return NextResponse.json(

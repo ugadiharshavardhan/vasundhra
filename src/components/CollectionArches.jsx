@@ -1,3 +1,4 @@
+import { ARCH } from "@/data/collectionArch";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -42,9 +43,7 @@ async function shelvesWithPhotographs() {
 
    Curve is symmetric about x=.5: the right half is the left half's two
    cubics, reversed and mirrored. */
-export const ARCH =
-  "M.5 0C.4565 .0773 .2175 .0698 .147 .197C.1583 .2473 .0231 .2244 0 .42" +
-  "L0 1L1 1L1 .42C.9769 .2244 .8417 .2473 .853 .197C.7825 .0698 .5435 .0773 .5 0Z";
+export { ARCH } from "@/data/collectionArch";
 
 const ARCH_CLIP = "vdr-arch-niche";
 

@@ -37,6 +37,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Local admin data and tooling state
+/src/data/enquiries-store.json
+/src/data/private-viewings-store.json
+/public/uploads/
+/supabase/.temp/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

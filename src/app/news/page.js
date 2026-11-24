@@ -49,17 +49,23 @@ export default async function NewsPage({ searchParams }) {
     ...KNOWN_CATEGORIES.filter((c) => present.has(c)),
     ...[...present].filter((c) => !KNOWN_CATEGORIES.includes(c)),
   ];
-  const category = categories.includes(rawCategory) ? rawCategory : null;
-  const entries = category ? all.filter((entry) => entry.category === category) : all;
+  const category = ["Exhibition", "stories", "upcoming"].includes(rawCategory) || categories.includes(rawCategory) ? rawCategory : "Exhibition";
+  const entries = all.filter((entry) => {
+    if (category === "upcoming") return entry.category === "Exhibition" && isUpcoming(entry);
+    if (category === "stories") return entry.category !== "Exhibition";
+    return category ? entry.category === category : true;
+  });
 
   /* Page 1 holds the lead and six more; every page after it, nine. */
+  const exhibitionView = category === "Exhibition" || category === "upcoming";
+  const firstCapacity = FIRST_PAGE + (exhibitionView ? 0 : 1);
   const pages =
-    entries.length <= FIRST_PAGE + 1
+    entries.length <= firstCapacity
       ? 1
-      : 1 + Math.ceil((entries.length - FIRST_PAGE - 1) / PER_PAGE);
+      : 1 + Math.ceil((entries.length - firstCapacity) / PER_PAGE);
   const current = Math.min(Math.max(Number.parseInt(page, 10) || 1, 1), pages);
-  const lead = current === 1 ? entries[0] : null;
-  const start = current === 1 ? 1 : FIRST_PAGE + 1 + (current - 2) * PER_PAGE;
+  const lead = current === 1 && !exhibitionView ? entries[0] : null;
+  const start = current === 1 ? (lead ? 1 : 0) : firstCapacity + (current - 2) * PER_PAGE;
   const grid = entries.slice(start, start + (current === 1 ? FIRST_PAGE : PER_PAGE));
   const upcoming = all.filter(isUpcoming).length;
 
@@ -67,62 +73,41 @@ export default async function NewsPage({ searchParams }) {
     <main className="bg-paper">
       {/* ── the masthead ───────────────────────────────────────────────── */}
       <header className="border-b border-hairline">
-        <div className="mx-auto max-w-[84rem] px-4 pt-12 sm:px-8 sm:pt-16 md:pt-20 lg:px-10 lg:pt-24">
+        <div className="mx-auto max-w-[84rem] px-4 pb-7 pt-10 sm:px-8 sm:pb-9 sm:pt-14 lg:px-10 lg:pt-16">
           <p className="stamp text-faint">
-            The journal
+            From Vasundhara
             {upcoming > 0 && (
               <span className="ml-3 text-earth">
                 <span className="figures">{upcoming}</span> upcoming
               </span>
             )}
           </p>
-          <h1 className="mt-3 text-display leading-[1.04] sm:mt-4">News and exhibitions</h1>
-          <p className="line-clamp-2 prose-line mt-4 max-w-[56ch] text-soft sm:mt-5">
-            Exhibitions, salon viewings and new work from the house, announced
-            here before they open.
+          <h1 className="mt-3 text-[clamp(2.5rem,4.9vw,4.5rem)] leading-[1.06] tracking-[-0.035em] sm:mt-4">Exhibitions & news</h1>
+          <p className="house-editorial-copy mt-4">
+            Explore collection launches, upcoming exhibitions and stories behind our jewellery.
           </p>
 
-          {/* The categories, as a row of tabs on the masthead's foot. On a
-              phone the row scrolls sideways rather than wrapping. */}
-          <nav
-            aria-label="News categories"
-            className="-mx-4 mt-8 overflow-x-auto overflow-y-hidden px-4 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-10 sm:px-0"
-          >
-            <ul className="flex min-w-max gap-6 sm:gap-8">
-              {[null, ...categories].map((c) => {
-                const active = c === category;
-                return (
-                  <li key={c ?? "all"}>
-                    <Link
-                      href={categoryHref(c)}
-                      aria-current={active ? "page" : undefined}
-                      className={`script -mb-px block border-b-2 pb-3.5 transition-colors ${
-                        active
-                          ? "border-earth text-ink"
-                          : "border-transparent text-soft hover:border-hairline hover:text-ink"
-                      }`}
-                    >
-                      {c ?? "All stories"}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+          <nav aria-label="News categories" className="journal-choices mt-7 sm:mt-8">
+            <Link href={categoryHref("Exhibition")} scroll={false} aria-current={exhibitionView ? "page" : undefined} className="journal-choice">
+              Exhibitions <span aria-hidden="true">→</span>
+            </Link>
+            <Link href={categoryHref("stories")} scroll={false} aria-current={!exhibitionView ? "page" : undefined} className="journal-choice">
+              News <span aria-hidden="true">→</span>
+            </Link>
           </nav>
         </div>
       </header>
 
       <section
         id="stories"
-        aria-label={category ? `${category} stories` : "All stories"}
-        className="mx-auto max-w-[84rem] scroll-mt-[var(--header-h)] px-4 py-10 sm:px-8 sm:py-14 lg:px-10 lg:py-16"
+        aria-label={exhibitionView ? "Exhibitions" : "News"}
+        className="mx-auto max-w-[84rem] scroll-mt-[var(--header-h)] px-4 py-8 sm:px-8 sm:py-10 lg:px-10"
       >
         {entries.length === 0 ? (
           <div className="py-16 text-center">
             <h2 className="text-title">Nothing published yet</h2>
-            <p className="line-clamp-2 prose-line mx-auto mt-3 max-w-[46ch] text-soft">
-              The first stories are being written. In the meantime, the work
-              itself is on the jewellery and gallery pages.
+            <p className="prose-line mx-auto mt-3 max-w-[46ch] text-soft">
+              {exhibitionView ? "Exhibition announcements will appear here when published." : "News from the house will appear here when published."}
             </p>
           </div>
         ) : (
@@ -140,7 +125,7 @@ export default async function NewsPage({ searchParams }) {
                   </div>
                 )}
 
-                <ul className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-14">
+                <ul className={`grid gap-x-8 gap-y-12 md:grid-cols-2 ${exhibitionView ? "" : "lg:grid-cols-3"} lg:gap-x-10 lg:gap-y-14`}>
                   {grid.map((entry) => (
                     <li key={entry.id || entry.slug}>
                       <StoryCard entry={entry} headingLevel={lead ? "h3" : "h2"} />
@@ -208,11 +193,10 @@ export default async function NewsPage({ searchParams }) {
         <div className="mx-auto flex max-w-[84rem] flex-col gap-6 px-4 py-12 sm:px-8 sm:py-14 md:flex-row md:items-center md:justify-between lg:px-10">
           <div>
             <h2 id="visit-heading" className="text-title">
-              See the work before the exhibition opens
+              Seen something you’d like to try?
             </h2>
-            <p className="line-clamp-2 prose-line mt-2 max-w-[52ch] text-soft">
-              Every piece in these stories can be seen at our salons in Hyderabad,
-              Vijayawada and Visakhapatnam, by appointment.
+            <p className="prose-line mt-2 max-w-[52ch] text-soft">
+              Share the piece or collection with our team to enquire about availability and arrange a visit.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -220,7 +204,7 @@ export default async function NewsPage({ searchParams }) {
               href="/private-viewing"
               className="script group inline-flex items-center gap-2 border border-earth bg-earth px-5 py-2.5 text-paper transition-colors duration-300 hover:bg-bark sm:px-7 sm:py-3"
             >
-              Book a private viewing
+              Enquire about a viewing
               <Arrow className="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
             </Link>
             <Link href="/contact" className="rule-link script text-earth hover:text-bark">

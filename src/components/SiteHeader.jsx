@@ -16,7 +16,7 @@ const NAV_LEFT = [
 ];
 
 const NAV_RIGHT = [
-  { href: "/schemes", label: "Schemes" },
+  { href: "/schemes", label: "Jewellery Savings" },
   { href: "/news", label: "News" },
 ];
 
@@ -28,15 +28,7 @@ const PRIVATE_VIEWING = { href: "/private-viewing", label: "Private viewing" };
 
 const NAV_ALL = [...NAV_LEFT, ...NAV_RIGHT, PRIVATE_VIEWING];
 
-/* The size every word in the masthead is set at — increased slightly for enhanced prominence */
-const NAV_SIZE = "text-[0.92rem] lg:text-[1.02rem]";
-
-/* Everything that decides how a word in the masthead is set. Every word in
-   the bar takes this — the sections and the Visit link alike — so they
-   cannot be set differently. Visit was given a face, a weight and a case of
-   its own for a while, to mark it as the thing you do rather than a place
-   to go; it read as the odd one out instead, which is what it was. */
-const NAV_TYPE = `script ${NAV_SIZE} font-medium tracking-[0.02em]`;
+const NAV_TYPE = "script text-[0.76rem] font-medium uppercase tracking-[0.12em] xl:text-[0.81rem]";
 
 /* And how it is coloured: paper over the film, ink on the paper, with the
    current section underlined. */
@@ -53,7 +45,7 @@ const NAV_LINK = "whitespace-nowrap border-b pb-0.5 transition-colors";
 
 function NavList({ items, pathname, isHero = false, className = "" }) {
   return (
-    <ul className={`${NAV_TYPE} flex items-center gap-6 lg:gap-8 ${className}`}>
+    <ul className={`${NAV_TYPE} flex items-center gap-6 xl:gap-9 ${className}`}>
       {items.map((item) => {
         const active = pathname === item.href;
         return (
@@ -183,26 +175,19 @@ export function SiteHeader() {
     };
   }, [open, pathname]);
 
-  /* Reset header state cleanly on route transitions without frame glitches */
+  // Read scroll position after the browser restores it for the new route.
   useEffect(() => {
-    const scrollY = typeof window !== "undefined" ? window.scrollY || 0 : 0;
-    lastScrollY.current = scrollY;
-    setOpen(false);
-    setVisible(true);
-    setScrolled(scrollY > 10);
-    if (pathname === "/") {
-      if (scrollY <= 10) {
-        setInHero(true);
-      } else {
-        const heroEl = document.getElementById("top");
-        const heroBottom = heroEl
-          ? heroEl.getBoundingClientRect().bottom
-          : ((window.innerHeight || 800) - scrollY);
-        setInHero(heroBottom > 60);
-      }
-    } else {
-      setInHero(false);
-    }
+    const frame = requestAnimationFrame(() => {
+      const scrollY = window.scrollY;
+      lastScrollY.current = scrollY;
+      setOpen(false);
+      setVisible(true);
+      setScrolled(scrollY > 10);
+      setInHero(pathname === "/" && (
+        scrollY <= 10 || (document.getElementById("top")?.getBoundingClientRect().bottom ?? 0) > 60
+      ));
+    });
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
   // Escape is the expected way out of an open menu.
@@ -256,14 +241,14 @@ export function SiteHeader() {
       }`}
     >
       <div className="mx-auto grid h-[var(--header-h)] max-w-[84rem] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-8 lg:px-10">
-        <div className="hidden justify-start lg:flex">
+        <div className="hidden justify-start xl:flex">
           <NavList items={NAV_LEFT} pathname={pathname} isHero={isHero} />
         </div>
 
         {/* the mobile counterpart of the left-hand sections: the drawer
             toggle alone, as an icon — "Menu"/"Close" only ever repeated
             what the glyph already showed. */}
-        <div className="flex items-center justify-self-start lg:hidden">
+        <div className="flex items-center justify-self-start xl:hidden">
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
@@ -311,7 +296,7 @@ export function SiteHeader() {
           />
         </Link>
 
-        <div className="hidden justify-end items-center gap-5 xl:gap-7 lg:flex">
+        <div className="hidden justify-end items-center gap-5 xl:gap-7 xl:flex">
           <NavList items={NAV_RIGHT} pathname={pathname} isHero={isHero} />
           <div className="flex items-center gap-3">
             <VisitMark isHero={isHero} pathname={pathname}>
@@ -325,7 +310,7 @@ export function SiteHeader() {
             and the music. Below 640px VISIT and its rule step aside — the
             drawer carries the link there — and the glass stands alone, so
             the end of the bar never crowds the lockup. */}
-        <div className="flex items-center gap-3 justify-self-end lg:hidden">
+        <div className="flex items-center gap-3 justify-self-end xl:hidden">
           <span className="hidden sm:block">
             <VisitMark isHero={isHero} pathname={pathname}>
               <NavbarSearch isHero={isHero} />
@@ -342,7 +327,7 @@ export function SiteHeader() {
         id="site-menu"
         aria-label="Primary"
         hidden={!open}
-        className="border-t border-hairline bg-paper lg:hidden"
+        className="border-t border-hairline bg-paper xl:hidden"
       >
         <ul className="script mx-auto max-w-[84rem] px-6 py-2">
           {NAV_ALL.map((item) => (

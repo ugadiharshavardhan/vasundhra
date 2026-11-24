@@ -125,17 +125,18 @@ export default async function NewsArticlePage({ params }) {
 
         {/* ── the photograph ─────────────────────────────────────────── */}
         <figure className="mx-auto mt-8 max-w-[84rem] px-4 sm:mt-10 sm:px-8 lg:px-10">
-          <div className="relative aspect-[16/10] overflow-hidden bg-tan sm:aspect-[21/9]">
+          <div className={`relative overflow-hidden bg-tan ${article.image_caption ? "aspect-[4/3] max-h-[36rem]" : "aspect-[16/10] sm:aspect-[21/9]"}`}>
             <Image
               src={article.image}
-              alt={article.title}
+              alt={article.image_caption || article.title}
               fill
-              priority
+              preload
               sizes="(min-width: 1344px) 80rem, 100vw"
               unoptimized={!canOptimize(article.image)}
-              className="object-cover"
+              className={`${article.category === "Exhibition" ? "exhibition-image" : ""} ${article.image_caption ? "object-contain" : "object-cover"}`}
             />
           </div>
+          {article.image_caption && <figcaption className="mt-3 text-sm text-ink/75">{article.image_caption}</figcaption>}
         </figure>
 
         {/* ── the text, and the margin beside it ─────────────────────── */}
@@ -249,6 +250,11 @@ export default async function NewsArticlePage({ params }) {
                 <ShareBar title={article.title} />
               </div>
             </div>
+            {article.source_url && (
+              <a href={article.source_url} className="salon-text-link mt-6 text-bark">
+                {article.source_label || "Exhibition source"} <span aria-hidden="true">↗</span>
+              </a>
+            )}
           </div>
 
           {latest.length > 0 && (

@@ -97,18 +97,23 @@ export const branchById = (id) => BRANCHES.find((b) => b.id === id);
 
 /* One set of rules for both sides of the wire. Returns { field: message }
    and is empty when the booking can be taken. */
-export function validateBooking(booking, now = new Date()) {
+export function validateBooking(booking, now = new Date(), branches = BRANCHES) {
   const errors = {};
   const name = String(booking.name ?? "").trim();
+  const email = String(booking.email ?? "").trim();
   const date = String(booking.date ?? "");
   const time = String(booking.time ?? "");
 
-  if (!branchById(booking.branch)) errors.branch = "Please choose a location.";
+  if (!branches.some((branch) => branch.id === booking.branch)) errors.branch = "Please choose a location.";
 
   if (name.length < 2) errors.name = "Please enter your name.";
 
   if (!normaliseIndianMobile(booking.phone)) {
     errors.phone = "Please enter a 10-digit mobile number.";
+  }
+
+  if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    errors.email = "Please enter a valid email address.";
   }
 
   if (!isIsoDate(date)) {

@@ -41,9 +41,11 @@ const ICONS = {
 const SECTIONS = [
   { href: "/jewellery", label: "Jewellery" },
   { href: "/our-story", label: "Our story" },
-  { href: "/news", label: "News" },
-  { href: "/contact", label: "Contact" },
-  { href: "/private-viewing", label: "Private viewing" },
+  { href: "/schemes", label: "Jewellery Savings" },
+  { href: "/news", label: "News & Exhibitions" },
+  { href: "/#our-store", label: "Visit Us" },
+  { href: "/contact", label: "Contact Us" },
+  { href: "/private-viewing", label: "Book a Private Viewing" },
 ];
 
 /* The footer carries an archival header strip, followed by the lockup and sections.
@@ -141,12 +143,15 @@ export function SiteFooter() {
 
       <div className="mx-auto max-w-[84rem] px-4 py-10 sm:px-8 sm:py-14 lg:py-16 lg:px-10">
         <div className="flex flex-col items-center gap-8 md:flex-row md:items-start md:justify-between">
+          <div className="text-center md:text-left">
           <Link href="/" aria-label="Vasundhara, countless tales of precious" className="text-earth">
             <Lockup
               className="h-8 w-auto sm:h-11"
               title="Vasundhara, countless tales of precious"
             />
           </Link>
+          <p className="mt-3 max-w-[30ch] text-base leading-snug text-ink/75">For the pieces you choose today, and the stories they become part of.</p>
+          </div>
 
           <nav aria-label="Footer">
             <ul className="script flex flex-wrap items-center justify-center gap-x-7 gap-y-3 md:justify-end">

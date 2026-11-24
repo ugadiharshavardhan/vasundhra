@@ -1,8 +1,10 @@
+import { addLocalRecord } from "@/lib/localRecords";
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { getBranches } from "@/lib/branches";
 
 import {
-  branchById,
   normaliseIndianMobile,
   validateBooking,
 } from "@/data/privateViewing";
@@ -29,16 +31,22 @@ export async function POST(request) {
     return NextResponse.json({ error: "Malformed request." }, { status: 400 });
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Malformed request." }, { status: 400 });
+  }
+
   const booking = {
     branch: str(body.branch, 40),
     name: str(body.name, 120),
     phone: str(body.phone, 32),
+    email: typeof body.email === "string" ? body.email.trim() : "",
     date: str(body.date, 10),
     time: str(body.time, 20),
     viewingType: str(body.viewingType, 80),
   };
 
-  const errors = validateBooking(booking);
+  const branches = await getBranches();
+  const errors = validateBooking(booking, new Date(), branches);
   if (Object.keys(errors).length) {
     return NextResponse.json({ errors }, { status: 422 });
   }
@@ -46,21 +54,7 @@ export async function POST(request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!url || !key) {
-    /* Unlike an enquiry, a booking the salon never sees is worse than an
-       error: the guest would arrive expecting to be met. */
-    console.error("[private-viewing] Supabase not configured, booking refused.");
-    return NextResponse.json(
-      { error: "Bookings are unavailable right now. Please call the salon." },
-      { status: 503 }
-    );
-  }
-
-  const db = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const branch = branchById(booking.branch);
+  const branch = branches.find(({ id }) => id === booking.branch);
   const row = {
     branch_id: branch.id,
     branch_city: branch.city,
@@ -70,7 +64,24 @@ export async function POST(request) {
     preferred_time: booking.time,
     viewing_type: booking.viewingType,
     piece: str(body.piece, 160) || null,
+    ...(booking.email ? { guest_email: booking.email } : {}),
+    ...(str(body.message, 1000) ? { guest_message: str(body.message, 1000) } : {}),
   };
+
+  if (!url || !key) {
+    try {
+      const saved = await addLocalRecord("private_viewings", {
+        ...row, reference: randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase(),
+      });
+      return NextResponse.json({ ok: true, booking: saved }, { status: 201 });
+    } catch {
+      return NextResponse.json({ error: "Your request could not be recorded. Please call the salon." }, { status: 503 });
+    }
+  }
+
+  const db = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   /* The reference is eight random hex characters, drawn by the database. A
      collision is vanishingly rare, and the unique index turns one into an

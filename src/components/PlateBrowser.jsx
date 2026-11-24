@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BOOK_BOX, BOOK_FRAME, SketchbookFrame } from "./SketchbookFrame";
 import { SkeletonBook } from "./Skeleton";
@@ -355,8 +356,14 @@ export function PlateBrowser({
                   onClick={() => setEnquiryId(plate.id)}
                   className="mt-6 bg-earth px-5 py-2.5 text-xs sm:mt-8 sm:px-7 sm:py-3.5 sm:text-sm text-paper transition-colors hover:bg-bark"
                 >
-                  Request Details
+                  Request details
                 </button>
+                <Link href={`/private-viewing?piece=${encodeURIComponent(plate.title + " (" + (plate.code || plate.id) + ")")}`} className="mt-3 block border border-earth/60 px-5 py-3 text-center text-sm text-earth hover:bg-earth hover:text-paper">
+                  Book an appointment
+                </Link>
+                <a href={`https://wa.me/917675898989?text=${encodeURIComponent("Hello Vasundhara Diamond Roof, I would like to enquire about " + plate.title + " (" + (plate.code || plate.id) + ").")}`} target="_blank" rel="noopener noreferrer" className="mt-3 block border border-earth/60 px-5 py-3 text-center text-sm text-earth hover:bg-earth hover:text-paper">
+                  WhatsApp about this piece
+                </a>
               </div>
             </div>
           </div>

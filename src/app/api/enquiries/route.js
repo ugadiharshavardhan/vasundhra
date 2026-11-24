@@ -1,3 +1,4 @@
+import { addLocalRecord } from "@/lib/localRecords";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -74,15 +75,11 @@ export async function POST(request) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!url || !key) {
-    /* No database configured yet. The enquiry is still real, so it is logged
-       rather than silently dropped, and the visitor is not shown a failure
-       for something that is the operator's to fix. */
-    console.warn("[enquiry] Supabase not configured, not persisted:", {
-      itemCode,
-      name,
-      contactVia,
+    await addLocalRecord("item_enquiries", {
+      item_code: plate.code, item_title: plate.title, enquiry_type: enquiryType,
+      contact_via: contactVia, name, phone: phone || null, email: email || null, message: message || null,
     });
-    return NextResponse.json({ ok: true, persisted: false });
+    return NextResponse.json({ ok: true, persisted: true });
   }
 
   const db = createClient(url, key, {

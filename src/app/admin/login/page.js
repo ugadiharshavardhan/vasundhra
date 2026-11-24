@@ -38,19 +38,19 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#0a0c0f] px-4 py-12 text-neutral-200">
-      <div className="w-full max-w-md rounded-2xl border border-[#20252e] bg-[#12151c] p-8 shadow-2xl sm:p-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f2e8d7] px-4 py-12 text-[#35291f]">
+      <div className="w-full max-w-md rounded-2xl border border-[#d7c7af] bg-[#fbf6ec] p-8 shadow-2xl sm:p-10">
         {/* Brand Lockup */}
         <div className="text-center">
           <Lockup
             className="mx-auto h-8 w-auto text-[#9a6a3e]"
             title="Vasundhara"
           />
-          <h1 className="mt-4 text-lg font-medium text-white tracking-wide">
-            Atelier Database Console
+          <h1 className="mt-4 text-lg font-medium text-[#35291f] tracking-wide">
+            Vasundhara administration
           </h1>
-          <p className="mt-1 text-xs text-neutral-400">
-            Sign in with administrative credentials to access database tables.
+          <p className="mt-1 text-xs text-[#786955]">
+            Sign in to manage the website, collections and appointments.
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export default function AdminLoginPage() {
           <div>
             <label
               htmlFor="email"
-              className="block text-xs uppercase tracking-wider text-neutral-400 font-display font-medium"
+              className="block text-xs uppercase tracking-wider text-[#786955] font-display font-medium"
             >
               Admin Email
             </label>
@@ -75,14 +75,14 @@ export default function AdminLoginPage() {
               placeholder="admin@vasundhara.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#242933] bg-[#181c24] px-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:border-[#9a6a3e] focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-[#d7c7af] bg-[#fbf6ec] px-4 py-2.5 text-sm text-[#35291f] placeholder-[#978670] focus:border-[#9a6a3e] focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="password"
-              className="block text-xs uppercase tracking-wider text-neutral-400 font-display font-medium"
+              className="block text-xs uppercase tracking-wider text-[#786955] font-display font-medium"
             >
               Passphrase / Password
             </label>
@@ -93,21 +93,21 @@ export default function AdminLoginPage() {
               placeholder="••••••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#242933] bg-[#181c24] px-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:border-[#9a6a3e] focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-[#d7c7af] bg-[#fbf6ec] px-4 py-2.5 text-sm text-[#35291f] placeholder-[#978670] focus:border-[#9a6a3e] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="mt-6 w-full rounded-lg bg-[#9a6a3e] py-3 text-sm font-medium text-white hover:bg-[#855931] disabled:opacity-50 transition-all shadow-md active:scale-[0.99]"
+            className="mt-6 w-full rounded-lg admin-primary bg-[#9a6a3e] py-3 text-sm font-medium text-[#35291f] hover:bg-[#855931] disabled:opacity-50 transition-all shadow-md active:scale-[0.99]"
           >
             {loading ? "Authenticating..." : "Enter Admin Console"}
           </button>
         </form>
 
-        <div className="mt-8 border-t border-[#1c2028] pt-4 text-center">
-          <p className="text-[0.68rem] text-neutral-500">
+        <div className="mt-8 border-t border-[#fbf6ec] pt-4 text-center">
+          <p className="text-[0.68rem] text-[#786955]">
             Vasundhara Diamond Roof · Secure Admin Gateway
           </p>
         </div>

@@ -1,29 +1,21 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { whatsappHref } from "@/data/siteSettings";
 import Image from "next/image";
 import Link from "next/link";
-import { GalleryWall } from "@/components/GalleryWall";
-import { formatPrice } from "@/data/jewelleryCatalogue";
+import { JewelleryImageViewer } from "./JewelleryImageViewer";
 import { canOptimize } from "@/lib/imageUrl";
 
-/* The renovated Jewellery Gallery:
-   Categories strictly: "all", "bridal", "occasion", "pret".
-   - Left side of the hero displays the category selector.
-   - Drifting wall on the right displays the images of the selected category.
-   - Grid below displays ONLY the images related to the selected category.
-   - Each image features a prominent "View piece" button that reveals price, 
-     craftsmanship specifications, and enquiry actions in an archival modal. */
-
 const ALL = "all";
-const WALL_FADE_MS = 280;
 const PAGE_SIZE = 12;
+const normalizeSearch = (text) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
 const CATEGORY_TABS = [
-  { id: "all", label: "All" },
+  { id: "all", label: "All Jewellery" },
   { id: "bridal", label: "Bridal" },
+  { id: "pret", label: "Prêt" },
   { id: "occasion", label: "Occasion" },
-  { id: "pret", label: "Pret" },
 ];
 
 const toPhoto = (plate) => {
@@ -54,14 +46,14 @@ const toPhoto = (plate) => {
     full: plate.full,
     price_inr: price,
     formattedPrice: formattedPrice,
-    metalType: plate.metalType || "Gold",
-    goldQuality: plate.goldQuality || "22kt",
+    metalType: plate.metalType || "On request",
+    goldQuality: plate.goldQuality || "On request",
     grossWeightG: plate.grossWeightG,
     netWeightG: plate.netWeightG,
-    stones: plate.stones || "Uncut Polki & Diamonds",
+    stones: plate.stones || "On request",
     spec: plate.spec || [
-      ["Metal Type", plate.metalType || "Gold"],
-      ["Gold Quality", plate.goldQuality || "22kt"],
+      ["Metal Type", plate.metalType || "On request"],
+      ["Gold Quality", plate.goldQuality || "On request"],
       [
         "Gross Weight",
         plate.grossWeightG
@@ -93,7 +85,7 @@ function GridPhoto({ photo }) {
         unoptimized={!canOptimize(photo.thumb)}
         sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
         onLoad={() => setLoaded(true)}
-        className={`object-cover object-center transition-all duration-700 ease-out group-hover:scale-105 ${
+        className={`object-cover object-center transition-all duration-700 ease-out motion-safe:group-hover:scale-[1.025] ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -104,7 +96,7 @@ function GridPhoto({ photo }) {
   );
 }
 
-export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
+export function JewelleryGallery({ plates = [], initialCategory = "all", settings }) {
   const photos = useMemo(() => plates.map(toPhoto), [plates]);
 
   // Initial category validation
@@ -117,91 +109,25 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
   }, [initialCategory]);
 
   const [activeCategory, setActiveCategory] = useState(validInitial);
-  const [wallCategory, setWallCategory] = useState(validInitial);
-  const [wallShown, setWallShown] = useState(true);
+  const [query, setQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const loadMoreRef = useRef(null);
-  const swapTimer = useRef(null);
-
-  // Selected piece for the "View Piece" modal
   const [selectedPiece, setSelectedPiece] = useState(null);
 
-  // Category counts
-  const categoryCounts = useMemo(() => {
-    return {
-      all: photos.length,
-      bridal: photos.filter((p) => p.category === "bridal").length,
-      occasion: photos.filter((p) => p.category === "occasion").length,
-      pret: photos.filter((p) => p.category === "pret").length,
-    };
-  }, [photos]);
-
-  const photosIn = useCallback(
-    (id) => (id === ALL ? photos : photos.filter((photo) => photo.category === id)),
-    [photos]
-  );
-
-  const filteredPhotos = useMemo(
-    () => photosIn(activeCategory),
-    [photosIn, activeCategory]
-  );
-
-  const displayedPhotos = useMemo(
-    () => filteredPhotos.slice(0, visibleCount),
-    [filteredPhotos, visibleCount]
-  );
-
+  const matches = useMemo(() => {
+    const words = normalizeSearch(query).split(/\s+/).filter(Boolean);
+    return photos.filter((item) => {
+      const text = normalizeSearch([item.title, item.code, item.categoryLabel, item.alt].join(" "));
+      return words.every((word) => text.includes(word));
+    });
+  }, [photos, query]);
+  const filteredPhotos = activeCategory === ALL ? matches : matches.filter((photo) => photo.category === activeCategory);
+  const displayedPhotos = filteredPhotos.slice(0, visibleCount);
   const hasMore = visibleCount < filteredPhotos.length;
 
-  const loadMore = useCallback(() => {
-    setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, filteredPhotos.length));
-  }, [filteredPhotos.length]);
-
-  // IntersectionObserver for seamless infinite-scroll lazy loading
-  useEffect(() => {
-    if (!hasMore) return undefined;
-    const sentinel = loadMoreRef.current;
-    if (!sentinel) return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          loadMore();
-        }
-      },
-      { rootMargin: "350px 0px" }
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMore, loadMore]);
-
-  const wallPhotos = useMemo(
-    () => photosIn(wallCategory),
-    [photosIn, wallCategory]
-  );
-
-  const wallItems = useMemo(
-    () => wallPhotos.map((photo) => ({ image: photo.thumb, title: photo.title, photo })),
-    [wallPhotos]
-  );
-
-  const chooseCategory = useCallback(
-    (id) => {
-      if (id === activeCategory) return;
-      setActiveCategory(id);
-      setVisibleCount(PAGE_SIZE);
-      clearTimeout(swapTimer.current);
-      setWallShown(false);
-      swapTimer.current = setTimeout(() => {
-        setWallCategory(id);
-        setWallShown(true);
-      }, WALL_FADE_MS);
-    },
-    [activeCategory]
-  );
-
-  useEffect(() => () => clearTimeout(swapTimer.current), []);
+  function chooseCategory(id) {
+    setActiveCategory(id);
+    setVisibleCount(PAGE_SIZE);
+  }
 
   const openPieceModal = useCallback((piece) => {
     setSelectedPiece(piece);
@@ -229,12 +155,6 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
     setSelectedPiece(filteredPhotos[nextIdx]);
   }, [currentModalIndex, filteredPhotos]);
 
-  // Wall click also opens piece modal
-  const handleWallSelect = useCallback(
-    (item) => openPieceModal(item.photo),
-    [openPieceModal]
-  );
-
   // Keyboard navigation
   useEffect(() => {
     if (!selectedPiece) return undefined;
@@ -250,124 +170,35 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
   }, [selectedPiece, closePieceModal, handlePrevPiece, handleNextPiece]);
 
   return (
-    <section className="bg-paper">
-      {/* ── THE TOP SECTION / DRIFTING WALL ──────────────────────────────
-          Left side part: Displays piece count, title, description, and
-          the 4 categories (All, Bridal, Occasion, Pret).
-          Right side part: The drifting wall showing images of that category. */}
-      <div className="relative overflow-hidden lg:grid lg:grid-cols-[minmax(0,29rem)_minmax(0,1fr)] lg:items-center lg:pl-[max(2.5rem,calc((100vw-84rem)/2+2.5rem))]">
-        <div className="relative z-10 px-4 pt-10 sm:px-8 sm:pt-14 md:pt-18 lg:px-0 lg:py-20">
-          <p className="stamp text-faint">
-            <span className="figures text-earth font-medium">{filteredPhotos.length}</span>{" "}
-            {activeCategory === ALL
-              ? "pieces in archive"
-              : `pieces in ${activeCategory}`}
-          </p>
-
-          <h1 className="mt-3 font-title text-display font-medium text-earth leading-[1.04] sm:mt-4">
-            The salon archive
-          </h1>
-
-          {/* ── CATEGORIES IN THE LEFT SIDE PART ──────────────────────── */}
-          <div className="mt-6 sm:mt-8 border-t border-hairline/80 pt-5">
-            <p className="stamp text-[11px] text-faint tracking-widest uppercase mb-3">
-              Explore by category
-            </p>
-            <div
-              role="group"
-              aria-label="Choose a jewellery category"
-              className="grid grid-cols-4 gap-1 sm:flex sm:flex-wrap sm:gap-2.5"
-            >
-              {CATEGORY_TABS.map((tab) => {
-                const count = categoryCounts[tab.id] ?? 0;
-                const isActive = activeCategory === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => chooseCategory(tab.id)}
-                    aria-pressed={isActive}
-                    className={`script group relative flex items-center justify-center gap-1 px-1 py-1.5 sm:px-3.5 sm:py-1.5 text-[10.5px] sm:text-sm tracking-tight sm:tracking-wide transition-all duration-300 border text-center ${
-                      isActive
-                        ? "border-earth bg-earth text-paper shadow-sm"
-                        : "border-hairline bg-paper/70 text-soft hover:border-earth/60 hover:text-ink"
-                    }`}
-                  >
-                    <span>{tab.label}</span>
-                    <span
-                      className={`figures text-[9.5px] sm:text-[11px] transition-colors ${
-                        isActive ? "text-paper/85 font-medium" : "text-faint group-hover:text-soft"
-                      }`}
-                    >
-                      ({count})
-                    </span>
-                  </button>
-                );
-              })}
+    <section className="bg-paper" aria-labelledby="archive-heading">
+      <div id="archive" className="mx-auto max-w-[84rem] px-4 pb-16 pt-10 sm:px-8 sm:pt-16 lg:px-10">
+        <header className="border-b border-gold/45 pb-5">
+          <p className="stamp text-bark">The collections</p>
+          <h1 id="archive-heading" className="house-editorial-title mt-3">Jewellery, with you in mind.</h1>
+          <p className="house-editorial-copy mt-4">Explore bridal, prêt and occasion jewellery. Follow a style you love, or discover something unexpected.</p>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+            <div role="group" aria-label="Jewellery category" className="flex flex-wrap gap-2">
+              {CATEGORY_TABS.map(({ id, label }) => (
+                <button key={id} type="button" onClick={() => chooseCategory(id)} aria-pressed={activeCategory === id}
+                  className={`script min-h-11 border px-3 text-xs transition-colors sm:px-4 ${activeCategory === id ? "border-earth bg-earth text-paper" : "border-gold/45 text-ink hover:border-earth"}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div role="search" aria-label="Jewellery catalogue" className="w-full sm:w-72">
+              <label htmlFor="jewellery-search" className="sr-only">Search jewellery</label>
+              <input id="jewellery-search" type="search" placeholder="Search jewellery" value={query}
+                onChange={(event) => { setQuery(event.target.value); setVisibleCount(PAGE_SIZE); }}
+                className="min-h-11 w-full rounded-none border border-gold/50 bg-leaf px-3 py-2 text-base text-ink" />
             </div>
           </div>
-        </div>
-
-        <div
-          className={`relative mt-6 sm:mt-8 lg:mt-0 h-[22rem] transition-opacity duration-300 ease-out motion-reduce:transition-none sm:h-[32rem] lg:h-[min(84vh,50rem)] ${
-            wallShown ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <GalleryWall
-            items={wallItems}
-            onSelect={handleWallSelect}
-            label={`${
-              activeCategory === ALL
-                ? "The salon archive"
-                : `${activeCategory} collection`
-            }, drifting. Click any piece to view details.`}
-          />
-        </div>
-      </div>
-
-      {/* ── THE ARCHIVE GRID (BELOW) ────────────────────────────────────
-          2 items for each row on mobile, decreased size, button directly ON image */}
-      <div
-        id="archive"
-        className="mx-auto max-w-[84rem] scroll-mt-[var(--header-h)] px-4 pb-16 pt-8 sm:px-8 sm:pb-20 md:pb-24 lg:px-10 lg:pb-32 lg:pt-14"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-hairline pb-4">
-          <div>
-            <h2 className="text-title leading-tight">Every piece, by kind</h2>
-            <p className="mt-1.5 text-xs sm:text-sm text-soft">
-              Viewing {displayedPhotos.length} of {filteredPhotos.length}{" "}
-              {activeCategory === ALL ? "pieces across all collections" : `${activeCategory} pieces`}.
-            </p>
-          </div>
-
-          {/* Secondary filter bar above the grid for effortless filtering */}
-          <div className="flex flex-nowrap items-center justify-between sm:justify-start gap-2.5 sm:gap-6 py-1 w-full sm:w-auto overflow-x-auto no-scrollbar">
-            {CATEGORY_TABS.map((tab) => {
-              const isActive = activeCategory === tab.id;
-              const count = categoryCounts[tab.id] ?? 0;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => chooseCategory(tab.id)}
-                  aria-pressed={isActive}
-                  className={`script shrink-0 whitespace-nowrap text-[10.5px] sm:text-xs pb-1 border-b transition-colors ${
-                    isActive
-                      ? "border-earth text-ink font-medium"
-                      : "border-transparent text-soft hover:text-ink"
-                  }`}
-                >
-                  {tab.label} <span className="figures text-[9.5px] sm:text-[11px] text-faint">({count})</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        </header>
+        <p role="status" className="mt-4 text-sm text-ink/75">{filteredPhotos.length} {filteredPhotos.length === 1 ? "result" : "results"}</p>
 
         {/* ── PIECE GRID (2 items on mobile, 3 on tablet/desktop, button on image) ── */}
         {filteredPhotos.length === 0 ? (
           <div className="py-20 text-center">
-            <p className="script text-soft">No pieces currently listed in this category.</p>
+            <p className="script text-soft">No jewellery matches your filters.</p>
           </div>
         ) : (
           <>
@@ -375,7 +206,7 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
               {displayedPhotos.map((photo) => (
                 <li key={photo.key} className="group flex flex-col">
                   {/* Image container with button directly ON the image */}
-                  <div className="relative aspect-[4/5] w-full overflow-hidden border border-hairline/70 bg-tan/20 transition-all duration-300 group-hover:border-earth/50 group-hover:shadow-sm">
+                  <div className="jewel-light relative aspect-[4/5] w-full overflow-hidden border border-hairline/70 bg-tan/20 transition-all duration-300 group-hover:border-earth/50 group-hover:shadow-sm">
                     <div
                       onClick={() => openPieceModal(photo)}
                       className="cursor-pointer relative h-full w-full"
@@ -389,9 +220,9 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                         type="button"
                         onClick={() => openPieceModal(photo)}
                         className="w-full border border-earth/80 bg-paper/95 py-1.5 px-1.5 sm:py-1.5 sm:px-2 text-center font-title text-[9px] sm:text-[11px] font-medium uppercase tracking-wider text-earth backdrop-blur-xs shadow-xs transition-all duration-300 hover:border-earth hover:bg-earth hover:text-paper active:scale-95"
-                        aria-label={`View piece details for ${photo.title}`}
+                        aria-label={`View details for ${photo.title}, ${photo.code || photo.id}`}
                       >
-                        View piece
+                        View details
                       </button>
                     </div>
                   </div>
@@ -409,22 +240,10 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
               ))}
             </ul>
 
-            {/* Infinite scroll sentinel and fallback load button */}
             {hasMore && (
-              <div
-                ref={loadMoreRef}
-                className="mt-10 flex flex-col items-center justify-center py-6"
-              >
-                <div className="flex items-center gap-2 text-xs script text-soft">
-                  <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border border-earth/40 border-t-earth" />
-                  <span>Loading more pieces...</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={loadMore}
-                  className="mt-3 text-xs font-title uppercase tracking-widest text-earth hover:underline border border-hairline px-4 py-2 bg-paper/80"
-                >
-                  Load next {Math.min(PAGE_SIZE, filteredPhotos.length - visibleCount)} pieces
+              <div className="mt-8 text-center">
+                <button type="button" className="salon-text-link text-earth" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
+                  Discover more
                 </button>
               </div>
             )}
@@ -470,16 +289,12 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
             <div className="grid grid-cols-1 lg:grid-cols-12 overflow-y-auto max-h-[calc(92vh-8rem)]">
               {/* Left Column: Photograph with Navigation */}
               <div className="relative min-h-[18rem] sm:min-h-[26rem] lg:min-h-[32rem] lg:col-span-6 bg-tan/20 flex items-center justify-center p-4">
-                <div className="relative aspect-[4/5] w-full max-h-[28rem] overflow-hidden">
-                  <Image
-                    src={selectedPiece.full}
-                    alt={selectedPiece.alt}
-                    fill
-                    sizes="(min-width: 1024px) 45vw, 90vw"
-                    className="object-contain"
-                    priority
-                  />
-                </div>
+                <JewelleryImageViewer
+                  key={selectedPiece.key}
+                  mainImage={selectedPiece.full}
+                  alt={selectedPiece.alt}
+                  title={selectedPiece.title}
+                />
 
                 {/* Previous & Next buttons */}
                 {filteredPhotos.length > 1 && (
@@ -571,28 +386,28 @@ export function JewelleryGallery({ plates = [], initialCategory = "all" }) {
                 </div>
 
                 {/* Modal CTAs */}
-                <div className="mt-8 border-t border-hairline pt-5 flex flex-col sm:flex-row gap-2.5">
+                <div className="mt-8 border-t border-hairline pt-5 flex flex-col gap-2.5">
                   <Link
                     href={`/jewellery/${(selectedPiece.code || selectedPiece.id).toLowerCase()}`}
                     className="flex-1 border border-earth/70 bg-paper px-3 py-3 text-center text-xs font-title uppercase tracking-widest font-medium text-earth transition-colors hover:bg-earth hover:text-paper"
                   >
-                    Details & Zoom
+                    View details
                   </Link>
                   <Link
-                    href={`/private-viewing?piece=${encodeURIComponent(selectedPiece.title)}`}
+                    href={`/private-viewing?piece=${encodeURIComponent(selectedPiece.title + " (" + (selectedPiece.code || selectedPiece.id) + ")")}`}
                     className="flex-1 bg-earth px-3 py-3 text-center text-xs font-title uppercase tracking-widest font-medium text-paper transition-colors hover:bg-bark"
                   >
-                    Book Viewing
+                    Book an appointment
                   </Link>
                   <a
-                    href={`https://wa.me/917675898989?text=${encodeURIComponent(
-                      `Hello Vasundhara Diamond Roof, I am inquiring about the ${selectedPiece.title}.`
-                    )}`}
+                    href={whatsappHref(settings || { whatsapp: "917675898989" },
+                      `Hello Vasundhara Diamond Roof, I am inquiring about the ${selectedPiece.title} (${selectedPiece.code || selectedPiece.id}).`
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-1.5 border border-earth/60 px-3 py-3 text-xs font-title uppercase tracking-widest font-medium text-earth transition-colors hover:bg-earth hover:text-paper"
                   >
-                    <span>WhatsApp</span>
+                    <span>WhatsApp about this piece</span>
                   </a>
                 </div>
               </div>

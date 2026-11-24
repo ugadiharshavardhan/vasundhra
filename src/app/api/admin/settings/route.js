@@ -1,5 +1,6 @@
+import { contentRoot } from "@/lib/contentRoot";
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
+import { revalidateTag, revalidatePath } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { getAdminSession } from "@/lib/adminAuth";
 import { SITE_SETTINGS_TAG } from "@/lib/siteSettings";
@@ -13,7 +14,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const SETTINGS_STORE_FILE = path.join(
-  process.cwd(),
+  contentRoot(),
   "src",
   "data",
   "site-settings-store.json"
@@ -29,11 +30,20 @@ async function readSettingsStore() {
 }
 
 async function writeSettingsStore(data) {
+  const temporary = `${SETTINGS_STORE_FILE}.${crypto.randomUUID()}.tmp`;
   try {
-    await fs.writeFile(SETTINGS_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
-  } catch (err) {
-    console.warn("[settings-store] write failed:", err);
+    await fs.writeFile(temporary, JSON.stringify(data, null, 2), "utf8");
+    await fs.rename(temporary, SETTINGS_STORE_FILE);
+  } finally {
+    await fs.rm(temporary, { force: true });
   }
+}
+
+const databaseConfigured = () => Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+function refreshSettings() {
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
+  revalidatePath("/", "layout");
 }
 
 /* The dashboard's Site Settings section: read the one row, save the one
@@ -73,9 +83,9 @@ function clean(input) {
   const values = {};
   const text = (key, max = 300) => String(input?.[key] ?? "").trim().slice(0, max);
 
-  const phone = text("phone", 40);
-  if (phone && !/^[\d\s()+-]{7,40}$/.test(phone)) {
-    return { error: "The phone number can only contain digits, spaces, +, - and brackets." };
+  const phone = text("phone", 60);
+  if (phone && !/^[\d\s()+/,-]{7,60}$/.test(phone)) {
+    return { error: "The phone number can only contain digits, spaces, +, -, / and brackets." };
   }
   values.phone = phone;
 
@@ -119,6 +129,17 @@ function clean(input) {
   values.family_photo_alt = text("family_photo_alt", 240);
   values.veena_photo_alt = text("veena_photo_alt", 240);
 
+  for (const key of ["hero_title", "hero_subtitle", "collections_heading", "heritage_heading", "heritage_description", "craftsmanship_heading"]) {
+    values[key] = text(key, key === "heritage_description" ? 1000 : 160);
+  }
+  for (const key of ["hero_video", "hero_poster", "craftsmanship_video", "craftsmanship_poster", "bridal_video", "bridal_poster", "pret_video", "pret_poster", "occasion_video", "occasion_poster"]) {
+    const src = text(key, 1000);
+    if (src && (!src.startsWith("/") || src.startsWith("//")) && !/^https:\/\//i.test(src)) {
+      return { error: "Use a site media path starting with / or an HTTPS link." };
+    }
+    values[key] = src;
+  }
+
   return { values };
 }
 
@@ -129,15 +150,21 @@ export async function GET() {
   }
 
   try {
-    const db = getSupabaseClient();
     const localStore = await readSettingsStore();
+    if (!databaseConfigured()) {
+      return NextResponse.json({
+        data: Object.fromEntries(SITE_SETTINGS_FIELDS.map((key) => [key, localStore[key] ?? ""])),
+        defaults: DEFAULT_SITE_SETTINGS, source: "local", updated_at: localStore.updated_at ?? null,
+      });
+    }
+    const db = getSupabaseClient();
     const { data } = await db
       .from("site_settings")
       .select("*")
       .eq("id", 1)
       .maybeSingle();
 
-    const merged = { ...(data || {}), ...localStore };
+    const merged = { ...localStore, ...(data || {}) };
 
     /* Blank fields come back blank, so the form shows what is stored; the
        defaults travel alongside for the placeholders. */
@@ -174,12 +201,26 @@ export async function PUT(request) {
   }
 
   try {
-    // 1. Always persist to local settings store first (so music_url works even without DB migration)
-    await writeSettingsStore(values);
+    if (!databaseConfigured()) {
+      const updated_at = new Date().toISOString();
+      await writeSettingsStore({ ...values, updated_at });
+      refreshSettings();
+      return NextResponse.json({ success: true, data: values, live: withDefaults(values), updated_at, source: "local" });
+    }
 
     const db = getSupabaseClient();
+    const { data: current, error: readError } = await db.from("site_settings").select("*").eq("id", 1).maybeSingle();
+    if (readError) throw readError;
+    const legacyFields = ["phone", "whatsapp", "email", "instagram_url", "facebook_url", "youtube_url", "pinterest_url", "family_photo", "family_photo_alt", "veena_photo", "veena_photo_alt", "music_url"];
+    const supported = new Set(current ? Object.keys(current) : legacyFields);
+    const unsupported = Object.keys(values).filter((key) => values[key] && !supported.has(key));
+    if (unsupported.length) {
+      return NextResponse.json({
+        error: "The connected database is missing website content fields: " + unsupported.join(", ") + ". Add these fields before publishing the new content.",
+      }, { status: 409 });
+    }
     const row = Object.fromEntries(
-      Object.entries(values).map(([key, value]) => [key, value || null])
+      Object.entries(values).filter(([key]) => supported.has(key)).map(([key, value]) => [key, value || null])
     );
 
     let supabaseData = null;
@@ -196,22 +237,24 @@ export async function PUT(request) {
       if (dbErr?.code === "PGRST204" || dbErr?.code === "42703") {
         const stripped = { ...row };
         delete stripped.music_url;
-        const { data: retryData } = await db
+        const { data: retryData, error: retryError } = await db
           .from("site_settings")
           .upsert({ id: 1, ...stripped }, { onConflict: "id" })
           .select()
           .single();
+        if (retryError) throw retryError;
         supabaseData = retryData;
       } else {
         throw dbErr;
       }
     }
 
+    await writeSettingsStore({ ...values, updated_at: new Date().toISOString() });
     const mergedData = { ...(supabaseData || {}), ...values };
 
     // The next visit to any page reads the new row instead of the cache.
     try {
-      revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
+      refreshSettings();
     } catch {}
 
     return NextResponse.json({

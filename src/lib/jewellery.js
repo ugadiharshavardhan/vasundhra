@@ -1,3 +1,4 @@
+import { readLocalRecords, catalogueRecords } from "@/lib/localRecords";
 import { createClient } from "@supabase/supabase-js";
 
 import {
@@ -96,12 +97,15 @@ function fromCatalogue() {
   return CATALOGUE.map((item) => {
     const category = normalizeCategory(item.category);
     return {
-      ...item,
+      id: item.id,
+      code: item.code,
       category,
       categoryLabel: CATEGORY_LABEL[category] ?? category,
       group: "jewellery",
-      price_inr: item.price_inr,
-      formattedPrice: item.formattedPrice || formatPrice(item.price_inr),
+      title: `${CATEGORY_LABEL[category] ?? "Jewellery"} archive`,
+      alt: "Jewellery from the Vasundhara Diamond Roof photographic archive",
+      image: item.image,
+      spec: [],
       thumb: `${WEB}/thumb/${item.image}.webp`,
       full: `${WEB}/full/${item.image}.webp`,
       leaf: optimizedSrc(`${WEB}/full/${item.image}.webp`, LEAF_WIDTH),
@@ -114,8 +118,8 @@ function warnOnce(reason) {
   if (warned) return;
   warned = true;
   console.warn(
-    `[jewellery] Serving the catalogue from src/data/jewelleryCatalogue.js: ${reason}. ` +
-    "Apply supabase/migrations/, then `npm run seed:jewellery`."
+    `[jewellery] Serving the photographic archive: ${reason}. ` +
+    "Connect the approved showroom catalogue to display product records."
   );
 }
 
@@ -128,7 +132,11 @@ function warnOnce(reason) {
 export async function getPlates() {
   if (!url || !anonKey) {
     warnOnce("Supabase is not configured");
-    return fromCatalogue();
+    const rows = [
+      ...await readLocalRecords("jewellery_items", catalogueRecords("jewellery_items")),
+      ...await readLocalRecords("wedding_jewellery_items", catalogueRecords("wedding_jewellery_items")),
+    ];
+    return rows.filter((row) => row.is_active !== false).map(toPlate).sort((a, b) => a.sort - b.sort);
   }
 
   const db = createClient(url, anonKey, {
@@ -153,20 +161,6 @@ export async function getPlates() {
   const rows = [...(jewellery.data ?? []), ...(wedding.data ?? [])];
   if (!rows.length) {
     warnOnce("both tables are empty");
-    return fromCatalogue();
-  }
-
-  /* Migrated but not seeded is a real state and it used to render a book of
-     blank spec sheets: the columns existed, so the query succeeded, and every
-     value in it was null. An empty table falls back; a table full of empty
-     rows has to as well, or the fallback protects against the one failure
-     nobody hits and not the one everybody does.
-
-     The test is the whole set, not each row: one piece missing its weight is
-     someone mid-edit in the dashboard and their business, and dropping the
-     other thirty-four for it would be worse than showing it. */
-  if (!rows.some((row) => row.metal_type)) {
-    warnOnce("the tables carry no specification; they have not been seeded");
     return fromCatalogue();
   }
 

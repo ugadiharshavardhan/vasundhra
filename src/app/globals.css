@@ -105,17 +105,17 @@
      the same paper lifted or tinted a little, for a sheet that must read
      as sitting on top of it; neither is a new hue. */
   /* Background color set to #f1e8d7 from attached color swatch */
-  --color-paper: #eddcc1; /* the ground of every section on every page: the champagne of the exhibitions and the stores */
-  --color-leaf: #f9f5ec; /* the raised sheet */
-  --color-tan: #e8decb; /* a tinted panel, and the ground behind an image */
+  --color-paper: #f4efe5; /* luminous ivory */
+  --color-leaf: #fbf8f1; /* raised porcelain */
+  --color-tan: #e9dfcf; /* warm stone */
 
   /* The sixth value: authentic warm parchment */
-  --color-parchment: #efe4d2;
-  --color-ink: #2b2721; /* --ink */
-  --color-earth: #9a6a3e; /* --earth, the one accent */
-  --color-bark: #6d4c2b; /* earth deepened — hover states only */
+  --color-parchment: #f1e7d5;
+  --color-ink: #211b17;
+  --color-earth: #795330;
+  --color-bark: #553923;
   /* Antique gold, for rules, frames and small ornaments only; never type. */
-  --color-gold: #b08d57;
+  --color-gold: #a88448;
 
   /* The document's own three tints of ink, named so a component asks for
      the role rather than inventing an opacity at each call site. */
@@ -179,11 +179,10 @@
     font-family: var(--font-baskerville);
     font-size: var(--text-body);
     font-weight: 400;
-    line-height: 1.75;
-    letter-spacing: 0.005em;
+    line-height: 1.8;
+    letter-spacing: 0.012em;
 
-    /* The refined compact diamond gem from public/diamond.png as the cursor */
-    cursor: url("/diamond-cursor.png") 11 1, auto;
+    cursor: auto;
   }
 
   /* Headings & Titles strictly use Baskerville (matching the masthead "Timeless by nature") */
@@ -261,7 +260,7 @@
   }
 
   select {
-    cursor: url("/diamond-cursor.png") 11 1, pointer;
+    cursor: pointer;
   }
 
   input::placeholder,
@@ -304,7 +303,7 @@
     font-family: var(--font-baskerville) !important;
   }
 
-  /* Anything that actually responds gets the diamond cursor */
+  /* Standard system cursors for interactive controls. */
   a[href],
   button:not(:disabled),
   summary,
@@ -312,14 +311,14 @@
   select,
   [role="button"]:not([aria-disabled="true"]),
   [role="link"] {
-    cursor: url("/diamond-cursor.png") 11 1, pointer;
+    cursor: pointer;
   }
 
   /* Inert on purpose: a control that cannot be used says so. */
   button:disabled,
   [aria-disabled="true"],
   [role="button"][aria-disabled="true"] {
-    cursor: url("/diamond-cursor.png") 11 1, not-allowed;
+    cursor: not-allowed;
   }
 
   /* Ink on paper, as in the Gallery — the accent is too scarce to spend on
@@ -330,23 +329,23 @@
   }
 
   :focus-visible {
-    outline: 1px solid var(--color-earth);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-gold);
+    outline-offset: 4px;
+    border-radius: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
+
+
+
 
   /* ── Mobile view typography and button scale ─────────────────────── */
   @media (max-width: 639px) {
@@ -1025,8 +1024,9 @@
   .hero-title {
     font-weight: 400;
     text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: color-mix(in srgb, var(--color-earth) 52%, var(--color-ink));
+    letter-spacing: 0.095em;
+    line-height: 1.02;
+    color: color-mix(in srgb, var(--color-paper) 96%, white);
   }
 
   /* The same headline standing on the film rather than on paper. The rule
@@ -1042,15 +1042,23 @@
   }
 
   .hero-eyebrow {
-    letter-spacing: 0.34em;
+    letter-spacing: 0.38em;
+    text-shadow: 0 1px 12px rgba(24, 16, 10, 0.7);
   }
 
   .hero-cta {
     font-size: clamp(0.7rem, 0.64rem + 0.2vw, 0.86rem);
     font-weight: 500;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
   }
+
+  .hero-title-on-film {
+    max-width: 11ch;
+    text-wrap: balance;
+    text-shadow: 0 3px 32px rgba(24, 16, 10, 0.62);
+  }
+
 
   /* One of the house paintings, laid in a margin. It is not a picture set
      on the sheet, it is a drawing left in it — the painting's colour and
@@ -1368,3 +1376,514 @@
 }
 
 
+
+.salon-text-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-futura);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#top .hero-title {
+  max-width: 18ch;
+  text-transform: none;
+  letter-spacing: -0.025em;
+}
+
+#top .hero-title em {
+  font-weight: inherit;
+}
+
+.hero-gold-rule {
+  display: block;
+  width: 2.75rem;
+  height: 1px;
+  margin-bottom: clamp(1rem, 2.5vw, 1.65rem);
+  background: #e4bd81;
+}
+
+.hero-film-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .5rem .85rem;
+  border: 1px solid #fbf2e199;
+  border-radius: 999px;
+  background: #241418e6;
+  color: #fbf2e1;
+  font-family: var(--font-futura);
+  font-size: .85rem;
+}
+
+.hero-film-control:hover,
+.hero-film-control:focus-visible {
+  background: #fbf2e1;
+  color: #241418;
+}
+
+.hero-film-control svg {
+  flex: none;
+  width: 1rem;
+}
+
+.hero-film-control:focus-visible {
+  outline: 2px solid #fbf2e1;
+  outline-offset: 3px;
+}
+
+.pv-page {
+  background: var(--color-paper);
+}
+
+.pv-masthead {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(17rem, 34vw, 28rem);
+  background: #34211c;
+  color: #fbf2e1;
+}
+
+.pv-masthead::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  content: "";
+  background: linear-gradient(90deg, #211713f2, #211713ad 48%, #21171338),
+    linear-gradient(0deg, #21171380, transparent);
+}
+
+.pv-masthead-copy {
+  z-index: 1;
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 5vw, 4rem);
+}
+
+.pv-masthead h1 {
+  margin-block: 0.4rem 0.65rem;
+  color: inherit;
+  font-size: clamp(2.9rem, 7vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.pv-masthead p:last-child {
+  max-width: 40ch;
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.pv-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+  max-width: 76rem;
+  padding: clamp(1.25rem, 5vw, 4rem);
+  margin-inline: auto;
+}
+
+.pv-booking,
+.pv-showroom {
+  padding: clamp(1.15rem, 3vw, 2.5rem);
+  border: 1px solid var(--color-hairline);
+}
+
+.pv-booking {
+  background: var(--color-leaf);
+  scroll-margin-top: var(--header-h);
+}
+
+.pv-showroom {
+  border-top: 2px solid var(--color-gold);
+  background: var(--color-parchment);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.pv-showroom h2 {
+  margin-block: 0.55rem;
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.pv-showroom .salon-text-link {
+  margin-top: 0.4rem;
+}
+
+.pv-confirmation-note {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.pv-locations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 850px) {
+  .pv-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .pv-locations { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A short reflection on the jewellery photograph when a card is explored. */
+.archive-photo::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 36%, #ffdd9166 50%, transparent 64%);
+  opacity: 0;
+  transform: translateX(-100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    button:hover > .archive-photo::after {
+      animation: jewellery-reflection 650ms ease-out;
+    }
+  }
+
+  button:focus-visible > .archive-photo::after {
+    animation: jewellery-reflection 650ms ease-out;
+  }
+}
+
+@keyframes jewellery-reflection {
+  25%, 65% { opacity: 0.45; }
+  to { opacity: 0; transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .salon-archive-row {
+    animation: salon-archive-enter 480ms ease-out both;
+  }
+}
+
+@keyframes salon-archive-enter {
+  from { opacity: 0.35; transform: translateY(0.35rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.exhibition-card {
+  border-radius: clamp(2.4rem, 5vw, 4rem) clamp(2.4rem, 5vw, 4rem) 1.25rem 1.25rem;
+  box-shadow: 0 8px 24px #492e1910;
+}
+
+.exhibition-photo {
+  border-radius: clamp(1.8rem, 4.2vw, 3.3rem) clamp(1.8rem, 4.2vw, 3.3rem) 0.85rem 0.85rem;
+}
+
+.exhibition-card:is(:hover, :focus-visible) .exhibition-arrow {
+  background: var(--color-bark);
+  color: var(--color-leaf);
+}
+
+
+/* Shared editorial typography on the established parchment palette. */
+.house-editorial-title {
+  max-width: 20ch;
+  font-size: clamp(2.55rem, 5.6vw, 5.6rem);
+  line-height: 0.99;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.house-editorial-copy {
+  max-width: 53ch;
+  color: color-mix(in srgb, var(--color-ink) 84%, transparent);
+  font-size: clamp(1.05rem, 1.55vw, 1.23rem);
+  line-height: 1.55;
+}
+
+.journal-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.5rem, 2vw, 1rem);
+}
+
+.journal-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .375rem;
+  min-height: clamp(4rem, 7vw, 5.5rem);
+  padding: .75rem clamp(.65rem, 2.6vw, 2rem);
+  border: 1px solid var(--color-gold);
+  border-radius: .85rem;
+  background: var(--color-leaf);
+  color: var(--color-bark);
+  font-family: var(--font-baskerville);
+  font-size: clamp(1.25rem, 3.2vw, 2.2rem);
+  line-height: 1.1;
+  text-align: start;
+}
+
+.journal-choice > span {
+  flex: none;
+  font-size: .8em;
+}
+
+.journal-choice:hover {
+  background: var(--color-tan);
+}
+
+.journal-choice:is([aria-current="page"], [aria-pressed="true"]) {
+  border-color: var(--color-bark);
+  background: var(--color-bark);
+  color: var(--color-leaf);
+}
+
+.journal-choice:focus-visible {
+  outline: 2px solid var(--color-bark);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journal-choice { transition: background-color .2s ease, color .2s ease; }
+}
+
+#top .hero-title {
+  font-size: clamp(2.6rem, 5.75vw, 6.35rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .salon-text-link > [aria-hidden="true"] {
+    transition: transform 180ms ease;
+  }
+
+  .salon-text-link:is(:hover, :focus-visible) > [aria-hidden="true"] {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* The film, gold frames and exhibition photography carry the movement. */
+.house-hero-entrance h1 > span,
+.house-hero-entrance h1 > em {
+  display: block;
+}
+
+
+
+
+
+
+
+.house-arch-trace {
+  opacity: 0;
+  color: #e8bc72;
+  stroke-dasharray: 0.32 1;
+  stroke-dashoffset: 0.32;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .house-hero-film {
+    transition: opacity 680ms ease;
+  }
+
+
+
+
+
+
+
+  .exhibition-card {
+    transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease;
+  }
+
+  .exhibition-card:is(:hover, :focus-visible) {
+    transform: translateY(-4px);
+    border-color: var(--color-gold);
+    box-shadow: 0 16px 36px #492e1926;
+  }
+}
+
+@keyframes house-entrance {
+  from { opacity: 0.42; transform: translateY(1.35rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+
+
+.home-film-ambient,
+.home-film-picture,
+.home-film-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.home-film-ambient {
+  display: none;
+}
+
+.home-film-picture {
+  overflow: hidden;
+}
+
+.home-film-subject {
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.home-film-wash {
+  background: linear-gradient(to bottom, #21140fbb, transparent 21%),
+    linear-gradient(to top, #21140fe8, #21140f66 21%, transparent 46%);
+}
+
+@media (min-width: 960px) {
+  .home-film-ambient {
+    display: block;
+    background: radial-gradient(ellipse at 76% 38%, #65412c 0, #39231c 52%, #21140f 100%);
+  }
+
+  .home-film-picture {
+    left: 40%;
+    right: 4%;
+    mask-image: linear-gradient(to right, transparent, #000 13%, #000 84%, transparent);
+  }
+
+  .home-film-wash {
+    background: linear-gradient(to bottom, #21140fbb, transparent 23%),
+      linear-gradient(to right, #21140fe8, #21140f55 42%, transparent 67%),
+      linear-gradient(to top, #21140fc9, transparent 44%);
+  }
+}
+
+/* Lift the campaign shadows against the parchment. */
+.exhibition-image {
+  filter: brightness(1.32) contrast(0.88) saturate(0.94);
+}
+
+.story-image,
+.archive-campaign-image {
+  filter: brightness(1.14) contrast(0.94);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-botanical-motion {
+    transform-origin: 50% 86%;
+    animation: folio-breeze 16s ease-in-out infinite;
+  }
+
+  .folio-botanical-motion:nth-of-type(even) {
+    animation-delay: -6s;
+    animation-duration: 19s;
+  }
+
+  .folio-rider-motion {
+    transform-origin: 52% 72%;
+    animation: folio-rider-step 18s ease-in-out infinite;
+  }
+
+  @keyframes folio-breeze {
+    0%, 100% { transform: skewX(-0.9deg); }
+    38% { transform: skewX(1.8deg) rotate(0.7deg); }
+    67% { transform: skewX(-1.4deg) rotate(-0.55deg); }
+  }
+
+  @keyframes folio-rider-step {
+    0%, 100% { transform: translateX(0); }
+    24% { transform: translate(3px, -1.5px) rotate(0.35deg); }
+    49% { transform: translate(9px, 0) rotate(-0.35deg); }
+    71% { transform: translate(6px, -1.25px) rotate(0.2deg); }
+  }
+}
+
+.admin-portal {
+  color-scheme: light;
+}
+.admin-portal .admin-primary {
+  color: #fff8ed;
+}
+.admin-portal input,
+.admin-portal textarea,
+.admin-portal select {
+  font-size: 0.875rem;
+}
+.admin-portal :is(input, textarea, select, button, a):focus-visible {
+  outline: 2px solid #9a6a3e;
+  outline-offset: 3px;
+}
+
+/* The house's motion vocabulary: silk, light and measured depth. */
+.house-word-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding-bottom: .1em;
+  margin-bottom: -.1em;
+}
+.house-word-mask > span { display: inline-block; }
+.hero-line { display: block; overflow: clip; padding-block: .1em; margin-block: -.1em; }
+.hero-line-inner { display: block; }
+.jewel-light { isolation: isolate; }
+.jewel-light::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: -15% -45%;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 34%, #fff5da00 42%, #fff5da38 48%, #f6daa61a 52%, transparent 61%);
+  opacity: 0;
+  transform: translateX(-55%);
+}
+.house-heritage-frame::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -7px;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 40%, transparent);
+  transform: scale(.985);
+  opacity: .45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-line-inner {
+    animation: house-silk-reveal 1.4s cubic-bezier(.16,1,.3,1) both;
+    animation-delay: 100ms;
+  }
+  em.hero-line .hero-line-inner { animation-delay: 260ms; }
+  .hero-gold-rule {
+    transform-origin: left;
+    animation: house-rule-draw 1.2s cubic-bezier(.22,1,.36,1) both;
+    animation-delay: 160ms;
+  }
+  .hero-cta { animation: house-copy-settle .95s .65s ease both; }
+  .archive-photo { animation: archive-photo-arrive 1.05s calc(var(--archive-order, 0) * 100ms) cubic-bezier(.16,1,.3,1) both; }
+  .salon-text-link { transition: color .25s ease, border-color .25s ease, gap .4s cubic-bezier(.22,1,.36,1); }
+  .salon-text-link:is(:hover, :focus-visible) { gap: 1.1rem; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .jewel-light:is(:hover, :focus-within)::after { animation: house-jewel-light 1.1s cubic-bezier(.22,1,.36,1); }
+}
+@keyframes house-silk-reveal {
+  from { transform: translateY(112%); opacity: .3; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes house-rule-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes house-copy-settle { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes house-jewel-light { 0% { opacity: 0; transform: translateX(-55%); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateX(55%); } }
+@keyframes archive-photo-arrive { from { opacity: .2; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .jewel-light::after { display: none; }
+}

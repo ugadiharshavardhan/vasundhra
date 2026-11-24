@@ -1,4 +1,7 @@
+import { contentRoot } from "@/lib/contentRoot";
 import { createClient } from "@supabase/supabase-js";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { NEWS_ENTRIES } from "@/data/news";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -14,26 +17,35 @@ const byNewest = (a, b) =>
   String(b.date).localeCompare(String(a.date)) ||
   (a.sort_order ?? a.sortOrder ?? 0) - (b.sort_order ?? b.sortOrder ?? 0);
 
-/* A dispatch saved without a picture takes one of the house's photographs,
-   chosen by its place in the list, so the card on /news, the card on the
-   home page and the head of its own article all show the same one. */
-const DEFAULT_IMAGES = [
-  "/photos/web/full/VD_12.03.25_96696.webp",
-  "/photos/web/full/VD_12.03.25_96762.webp",
-  "/photos/web/full/VD_12.03.25_96819.webp",
-];
+export const RETIRED_DEMO_SLUGS = new Set([
+  "archival-heritage-showcase-jubilee-hills",
+  "bespoke-bridal-atelier-viewings-2026",
+  "master-craftsman-retrospective-kundan-tradition",
+]);
 
-const withImages = (entries) =>
-  entries.map((entry, i) =>
-    entry.image ? entry : { ...entry, image: DEFAULT_IMAGES[i % DEFAULT_IMAGES.length] }
-  );
+function publicEntries(entries) {
+  return entries.filter((entry) => entry?.published === true && entry.slug && !RETIRED_DEMO_SLUGS.has(entry.slug))
+    .map((entry) => ({
+      ...entry,
+      image: entry.image || "/branches/hyderabad.jpg",
+      image_caption: entry.image ? entry.image_caption : "The Vasundhara Diamond Roof showroom in Jubilee Hills",
+    }))
+    .sort(byNewest);
+}
 
-const FALLBACK = withImages([...NEWS_ENTRIES].sort(byNewest));
+async function readLocalNews() {
+  try {
+    const file = path.join(contentRoot(), "src", "data", "news-store.json");
+    const entries = JSON.parse(await readFile(file, "utf8"));
+    if (Array.isArray(entries)) return publicEntries(entries);
+  } catch {
+    // Use the documented exhibition archive when the local store is unavailable.
+  }
+  return publicEntries(NEWS_ENTRIES);
+}
 
 export async function getNews() {
-  if (!url || !anonKey) {
-    return FALLBACK;
-  }
+  if (!url || !anonKey) return readLocalNews();
 
   try {
     const db = createClient(url, anonKey, {
@@ -43,94 +55,30 @@ export async function getNews() {
           fetch(input, { ...init, cache: "no-store", next: { revalidate: 0, tags: [NEWS_TAG] } }),
       },
     });
-
-    const { data, error } = await db
-      .from("news")
-      .select("*")
-      .eq("published", true)
-      .order("date", { ascending: false })
-      .order("sort_order", { ascending: true });
-
-    let entries = data;
-    if (error || !entries || entries.length === 0) {
-      entries = FALLBACK;
-    }
-
-    // Try reading local store for any updated location, address, or dates
-    try {
-      const fs = await import("node:fs/promises");
-      const path = await import("node:path");
-      const storeFile = path.join(process.cwd(), "src", "data", "news-store.json");
-      const raw = await fs.readFile(storeFile, "utf-8");
-      const storeList = JSON.parse(raw);
-      if (Array.isArray(storeList)) {
-        const storeMap = new Map();
-        storeList.forEach((n) => {
-          if (n.id) storeMap.set(String(n.id).toLowerCase(), n);
-          if (n.slug) storeMap.set(String(n.slug).toLowerCase(), n);
-        });
-        entries = entries.map((n) => {
-          const fallback =
-            (n.id && storeMap.get(String(n.id).toLowerCase())) ||
-            (n.slug && storeMap.get(String(n.slug).toLowerCase())) ||
-            {};
-          return {
-            ...n,
-            location: n.location || fallback.location || "Jubilee Hills Salon, Hyderabad",
-            address: n.address || fallback.address || "",
-            start_date: n.start_date || fallback.start_date || n.date,
-            end_date: n.end_date || fallback.end_date || n.date,
-          };
-        });
-      }
-    } catch {
-      // ignore
-    }
-
-    // Ensure location/dates have default values if not present
-    entries = entries.map((n, i) => {
-      const defaultEntry = NEWS_ENTRIES[i % NEWS_ENTRIES.length];
-      return {
-        ...n,
-        location: n.location || defaultEntry?.location || "Jubilee Hills Salon, Hyderabad",
-        address: n.address || defaultEntry?.address || "",
-        start_date: n.start_date || defaultEntry?.start_date || n.date,
-        end_date: n.end_date || defaultEntry?.end_date || n.date,
-      };
-    });
-
-    return withImages(entries);
+    const { data, error } = await db.from("news").select("*").eq("published", true);
+    if (!error && data) return publicEntries(data);
   } catch {
-    return FALLBACK;
+    // The local archive keeps confirmed historical entries available offline.
   }
+  return readLocalNews();
 }
 
 export async function getFeaturedNews(limit = 3) {
-  const all = await getNews();
-  const todayStr = new Date().toISOString().split("T")[0];
+  const all = (await getNews()).filter((entry) => entry.category?.toLowerCase() === "exhibition");
+  const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
   const sorted = [...all].sort((a, b) => {
     const aDate = a.end_date || a.start_date || a.date || "";
     const bDate = b.end_date || b.start_date || b.date || "";
     const aIsFuture = aDate >= todayStr;
     const bIsFuture = bDate >= todayStr;
-    const aIsExhibition = a.category?.toLowerCase() === "exhibition";
-    const bIsExhibition = b.category?.toLowerCase() === "exhibition";
-
-    // 1. Future exhibitions first
-    if (aIsFuture && aIsExhibition && !(bIsFuture && bIsExhibition)) return -1;
-    if (bIsFuture && bIsExhibition && !(aIsFuture && aIsExhibition)) return 1;
-
-    // 2. Any future events
     if (aIsFuture && !bIsFuture) return -1;
     if (bIsFuture && !aIsFuture) return 1;
 
-    // 3. Nearest upcoming future date first
     if (aIsFuture && bIsFuture) {
       return aDate.localeCompare(bDate);
     }
 
-    // 4. Default newest past date first
     return bDate.localeCompare(aDate);
   });
 

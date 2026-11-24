@@ -1,4 +1,5 @@
-import { Baskervville, Libre_Baskerville, Jost } from "next/font/google";
+import localFont from "next/font/local";
+import { HouseMotion } from "@/components/HouseMotion";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Chatbot } from "@/components/Chatbot";
@@ -7,45 +8,29 @@ import { PrivateViewingProvider } from "@/components/PrivateViewingModal";
 import { ContactModalProvider } from "@/components/ContactModal";
 import { SearchModalProvider } from "@/components/SearchModal";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { ScrollReveal } from "@/components/ScrollReveal";
 import { StableImages } from "@/components/StableImages";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { SiteSettingsProvider } from "@/components/SiteSettingsProvider";
-import { InitialVideoLoader } from "@/components/InitialVideoLoader";
 import "./globals.css";
 
-/* The brand face is Futura Medium. It is declared in globals.css as
-   both `Futura Medium` and `Futura House`, asking for the visitor's own
-   installed copy first, then self-hosted woff files in public/brand/fonts.
-
-   Jost stands behind it in the stack as a geometric sans fallback, self-hosted
-   by next/font so there is no request to Google and no layout shift. */
-const jost = Jost({
+// Keep the existing typefaces bundled locally so builds work without Google Fonts.
+const jost = localFont({
+  src: [{ path: "./fonts/jost-normal.woff2", weight: "400 500", style: "normal" }, { path: "./fonts/jost-italic.woff2", weight: "400 500", style: "italic" }],
   variable: "--font-jost",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
   display: "swap",
   fallback: ["Century Gothic", "Avenir Next", "Avenir", "sans-serif"],
 });
 
-/* The faces for descriptions, running content, and form inputs:
-   Baskerville family. Baskervville & Libre Baskerville provide crisp,
-   readable serif typography across all screens and devices. */
-const baskervville = Baskervville({
+const baskervville = localFont({
+  src: [{ path: "./fonts/baskervville-normal.woff2", weight: "400", style: "normal" }, { path: "./fonts/baskervville-italic.woff2", weight: "400", style: "italic" }],
   variable: "--font-baskervville",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
   display: "swap",
   fallback: ["Baskerville", "Baskerville Old Face", "Georgia", "serif"],
 });
 
-const libreBaskerville = Libre_Baskerville({
+const libreBaskerville = localFont({
+  src: [{ path: "./fonts/libreBaskerville-normal.woff2", weight: "400 700", style: "normal" }, { path: "./fonts/libreBaskerville-italic.woff2", weight: "400 700", style: "italic" }],
   variable: "--font-libre-baskerville",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
   display: "swap",
   fallback: ["Baskerville", "Baskerville Old Face", "Georgia", "serif"],
 });
@@ -73,19 +58,15 @@ export default async function RootLayout({ children }) {
       className={`${jost.variable} ${baskervville.variable} ${libreBaskerville.variable} h-full`}
     >
       <body className="min-h-full bg-paper">
-        {/* Initial brand loading experience */}
-        <InitialVideoLoader />
         <SmoothScroll />
-        <ScrollReveal />
+        <HouseMotion />
         <StableImages />
         <SiteSettingsProvider settings={settings}>
           <SearchModalProvider>
             <ContactModalProvider>
               <PrivateViewingProvider>
                 <SiteHeader />
-                {/* clears the fixed header without any page having to know its
-                    height; ScrollReveal animates what is inside it */}
-                <div data-reveal-root className="pt-[var(--header-h)]">
+                <div className="pt-[var(--header-h)]">
                   {children}
                 </div>
                 <WhatsAppButton />

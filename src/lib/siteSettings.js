@@ -1,3 +1,4 @@
+import { contentRoot } from "@/lib/contentRoot";
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { DEFAULT_SITE_SETTINGS, withDefaults } from "@/data/siteSettings";
@@ -10,7 +11,7 @@ const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const SITE_SETTINGS_TAG = "site-settings";
 
 const SETTINGS_STORE_FILE = path.join(
-  process.cwd(),
+  contentRoot(),
   "src",
   "data",
   "site-settings-store.json"
@@ -50,7 +51,7 @@ export const getSiteSettings = cache(async () => {
       .eq("id", 1)
       .maybeSingle();
 
-    return withDefaults({ ...(data || {}), ...localStore });
+    return withDefaults({ ...localStore, ...(data || {}) });
   } catch {
     return withDefaults({ ...DEFAULT_SITE_SETTINGS, ...localStore });
   }

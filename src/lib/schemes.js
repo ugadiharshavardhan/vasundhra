@@ -1,3 +1,4 @@
+import { contentRoot } from "@/lib/contentRoot";
 import { createClient } from "@supabase/supabase-js";
 import { SCHEMES } from "@/data/schemes";
 import fs from "node:fs/promises";
@@ -9,7 +10,7 @@ const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const SCHEMES_TAG = "schemes";
 
 const STORE_FILE = path.join(
-  process.cwd(),
+  contentRoot(),
   "src",
   "data",
   "schemes-store.json"
@@ -19,7 +20,7 @@ async function getFallbackSchemes() {
   try {
     const raw = await fs.readFile(STORE_FILE, "utf-8");
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
+    if (Array.isArray(parsed)) {
       return parsed
         .filter((s) => s.is_active !== false)
         .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));

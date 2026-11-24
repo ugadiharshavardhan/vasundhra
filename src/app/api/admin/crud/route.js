@@ -1,3 +1,4 @@
+import { contentRoot } from "@/lib/contentRoot";
 import { NextResponse } from "next/server";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
@@ -9,10 +10,12 @@ import { ACHIEVEMENTS_TAG } from "@/lib/achievements";
 import { BRANCHES_TAG } from "@/lib/branches";
 import { FOUNDERS_TAG } from "@/lib/founders";
 import { JEWELLERY_TAG } from "@/lib/jewellery";
-import { NEWS_TAG } from "@/lib/news";
+import { NEWS_TAG, RETIRED_DEMO_SLUGS } from "@/lib/news";
 import { SCHEMES_TAG } from "@/lib/schemes";
 import { FOUNDERS } from "@/data/house";
 import { NEWS_ENTRIES } from "@/data/news";
+import { randomUUID } from "node:crypto";
+import { hasAdminDatabase, catalogueRecords, readLocalRecords, updateLocalRecords } from "@/lib/localRecords";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -57,10 +60,16 @@ function refreshPublicSite(table) {
   const tag = PUBLIC_TAGS[table];
   if (tag) {
     try {
-      revalidateTag(tag);
+      revalidateTag(tag, { expire: 0 });
     } catch {}
   }
   try {
+    revalidatePath("/api/plates");
+    revalidatePath("/api/jewellery/search");
+    revalidatePath("/jewellery");
+    revalidatePath("/jewellery/[slug]", "page");
+    revalidatePath("/gallery");
+    revalidatePath("/private-viewing");
     revalidatePath("/our-story");
     revalidatePath("/news");
     revalidatePath("/news/[slug]", "page");
@@ -70,35 +79,35 @@ function refreshPublicSite(table) {
 }
 
 const BRANCHES_STORE_FILE = path.join(
-  process.cwd(),
+  contentRoot(),
   "src",
   "data",
   "branches-store.json"
 );
 
 const ACHIEVEMENTS_STORE_FILE = path.join(
-  process.cwd(),
+  contentRoot(),
   "src",
   "data",
   "achievements-store.json"
 );
 
 const SCHEMES_STORE_FILE = path.join(
-  process.cwd(),
+  contentRoot(),
   "src",
   "data",
   "schemes-store.json"
 );
 
 const FOUNDERS_STORE_FILE = path.join(
-  process.cwd(),
+  contentRoot(),
   "src",
   "data",
   "founders-store.json"
 );
 
 const NEWS_STORE_FILE = path.join(
-  process.cwd(),
+  contentRoot(),
   "src",
   "data",
   "news-store.json"
@@ -112,7 +121,7 @@ async function readFoundersStore() {
   try {
     const raw = await fs.readFile(FOUNDERS_STORE_FILE, "utf-8");
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
+    if (Array.isArray(parsed)) {
       return parsed;
     }
   } catch {
@@ -178,7 +187,9 @@ function getSupabaseClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !key) {
-    throw new Error("Supabase credentials not configured in environment.");
+    const error = new Error("Supabase credentials not configured in environment.");
+    error.code = "SUPABASE_NOT_CONFIGURED";
+    throw error;
   }
 
   return createClient(url, key, {
@@ -196,14 +207,14 @@ function isMissingTable(err) {
 }
 
 function isBranchesMissingError(table, err) {
-  return table === "branches" && isMissingTable(err);
+  return table === "branches" && (isMissingTable(err) || err?.code === "SUPABASE_NOT_CONFIGURED");
 }
 
 async function readBranchesStore() {
   try {
     const raw = await fs.readFile(BRANCHES_STORE_FILE, "utf-8");
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
+    if (Array.isArray(parsed)) {
       return parsed;
     }
   } catch (err) {
@@ -304,6 +315,36 @@ async function writeSchemesStore(data) {
   await fs.writeFile(SCHEMES_STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
 }
 
+async function localDefaults(table) {
+  const readers = {
+    founders: readFoundersStore,
+    news: readNewsStore,
+    branches: readBranchesStore,
+    achievements: readAchievementsStore,
+    schemes: readSchemesStore,
+  };
+  if (readers[table]) return readers[table]();
+  return ["jewellery_items", "wedding_jewellery_items"].includes(table) ? catalogueRecords(table) : [];
+}
+
+function filterLocalRecords(records, { search, category, status, table }) {
+  return records.filter((record) => {
+    if (category && category !== "all" && record.category !== category) return false;
+    if (status && status !== "all") {
+      if (LEAD_TABLES.includes(table) && record.status !== status) return false;
+      if (table === "news" && Boolean(record.published) !== (status === "published")) return false;
+      if (!LEAD_TABLES.includes(table) && table !== "news" &&
+          (record.is_active !== false) !== ["active", "appear"].includes(status)) return false;
+    }
+    return !search || Object.values(record).some((value) =>
+      String(value ?? "").toLowerCase().includes(search.toLowerCase())
+    );
+  }).sort((a, b) => LEAD_TABLES.includes(table)
+    ? String(b.created_at).localeCompare(String(a.created_at))
+    : table === "news" ? String(b.date).localeCompare(String(a.date))
+    : (a.sort_order ?? 0) - (b.sort_order ?? 0));
+}
+
 // ── GET: Read records with search, filter, and pagination ──────────────
 export async function GET(request) {
   const session = await getAdminSession();
@@ -324,12 +365,18 @@ export async function GET(request) {
   const search = searchParams.get("search")?.trim();
   const category = searchParams.get("category");
   const status = searchParams.get("status");
-  const limit = parseInt(searchParams.get("limit") || "100", 10);
-  const page = parseInt(searchParams.get("page") || "1", 10);
+  const limit = Math.min(150, Math.max(1, parseInt(searchParams.get("limit") || "100", 10) || 100));
+  const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
   const from = (page - 1) * limit;
   const to = from + limit - 1;
 
   try {
+    if (!hasAdminDatabase()) {
+      const records = await readLocalRecords(table, await localDefaults(table));
+      const visibleRecords = table === "news" ? records.filter((record) => !RETIRED_DEMO_SLUGS.has(record.slug)) : records;
+      const filtered = filterLocalRecords(visibleRecords, { search, category, status, table });
+      return NextResponse.json({ data: filtered.slice(from, to + 1), count: filtered.length, page, limit, source: "local" });
+    }
     const db = getSupabaseClient();
     let query = db.from(table).select("*", { count: "exact" });
 
@@ -438,6 +485,7 @@ export async function GET(request) {
 
     return NextResponse.json({
       data: resultData,
+      source: "database",
       count: resultCount,
       page,
       limit,
@@ -537,7 +585,7 @@ export async function GET(request) {
       });
     }
 
-    if (table === "founders" && (isMissingTable(err) || isMissingColumnError(err))) {
+    if (table === "founders" && (isMissingTable(err) || isMissingColumnError(err) || err?.code === "SUPABASE_NOT_CONFIGURED")) {
       let list = await readFoundersStore();
       if (status && status !== "all") {
         const wantActive = status === "active" || status === "appear";
@@ -629,8 +677,26 @@ export async function POST(request) {
       payload.duration_months = parseInt(payload.duration_months, 10) || 11;
     }
 
-    const db = getSupabaseClient();
+    if (!hasAdminDatabase()) {
+      const data = await updateLocalRecords(table, await localDefaults(table), (records) => {
+        if (payload.code && records.some((row) => row.code === payload.code)) {
+          throw new Error("A jewellery record with this code already exists.");
+        }
+        const row = {
+          ...payload, id: randomUUID(), created_at: new Date().toISOString(),
+          is_active: payload.is_active ?? true,
+          ...(table === "news" ? { published: payload.published ?? false } : {}),
+        };
+        records.push(row);
+        return row;
+      });
+      refreshPublicSite(table);
+      return NextResponse.json({ success: true, data, source: "local" });
+    }
+
+    let db;
     try {
+      db = getSupabaseClient();
       const { data, error } = await db.from(table).insert(payload).select().single();
       if (error) throw error;
       refreshPublicSite(table);
@@ -797,6 +863,11 @@ export async function PUT(request) {
       }
     }
 
+    if (editable && payload.status !== undefined) {
+      const statuses = table === "private_viewings" ? ["new", "confirmed", "completed", "cancelled"] : ["new", "contacted", "closed"];
+      if (!statuses.includes(payload.status)) return NextResponse.json({ error: "Invalid request status" }, { status: 400 });
+    }
+
     if (payload.gross_weight_g !== undefined) {
       payload.gross_weight_g = payload.gross_weight_g === "" ? null : parseFloat(payload.gross_weight_g);
     }
@@ -813,8 +884,23 @@ export async function PUT(request) {
       payload.duration_months = parseInt(payload.duration_months, 10) || 11;
     }
 
-    const db = getSupabaseClient();
+    if (!hasAdminDatabase()) {
+      const data = await updateLocalRecords(table, await localDefaults(table), (records) => {
+        const index = records.findIndex((row) => String(row.id) === String(id));
+        if (index < 0) throw new Error("This record no longer exists. Refresh the list.");
+        if (payload.code && records.some((row, i) => i !== index && row.code === payload.code)) {
+          throw new Error("A jewellery record with this code already exists.");
+        }
+        records[index] = { ...records[index], ...payload, updated_at: new Date().toISOString() };
+        return records[index];
+      });
+      refreshPublicSite(table);
+      return NextResponse.json({ success: true, data, source: "local" });
+    }
+
+    let db;
     try {
+      db = getSupabaseClient();
       const { data, error } = await db
         .from(table)
         .update(payload)
@@ -1060,8 +1146,19 @@ export async function DELETE(request) {
       return NextResponse.json({ error: "Missing record ID" }, { status: 400 });
     }
 
-    const db = getSupabaseClient();
+    let db;
+    if (!hasAdminDatabase()) {
+      await updateLocalRecords(table, await localDefaults(table), (records) => {
+        const index = records.findIndex((row) => String(row.id) === String(id));
+        if (index < 0) throw new Error("This record no longer exists. Refresh the list.");
+        records.splice(index, 1);
+      });
+      refreshPublicSite(table);
+      return NextResponse.json({ success: true, source: "local" });
+    }
+
     try {
+      db = getSupabaseClient();
       const { error } = await db.from(table).delete().eq("id", id);
       if (error) throw error;
       refreshPublicSite(table);

@@ -16,13 +16,13 @@ export function useSearchModal() {
   return useContext(SearchModalContext);
 }
 
-const POPULAR_TAGS = ["Polki", "Choker", "Emerald", "Bridal", "Jhumka", "Kada", "Diamond", "Necklace"];
+const POPULAR_TAGS = ["Bridal", "Occasion", "Prêt"];
 
 export function SearchModalProvider({ children }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  const openSearch = () => setIsSearchOpen(true);
-  const closeSearch = () => setIsSearchOpen(false);
+  const openSearch = useCallback(() => setIsSearchOpen(true), []);
+  const closeSearch = useCallback(() => setIsSearchOpen(false), []);
 
   useEffect(() => {
     // Listen for custom event if triggered from non-react or external handlers
@@ -56,6 +56,11 @@ export function SearchModal() {
   const inputRef = useRef(null);
   const debounceTimer = useRef(null);
 
+  const handleSelectPiece = useCallback((item) => {
+    closeSearch();
+    router.push(`/jewellery/${encodeURIComponent(String(item.code).toLowerCase())}`);
+  }, [closeSearch, router]);
+
   // Focus input when opened
   useEffect(() => {
     if (isSearchOpen) {
@@ -63,9 +68,8 @@ export function SearchModal() {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "unset";
-      setQuery("");
-      setResults([]);
-      setSelectedIndex(-1);
+      const frame = requestAnimationFrame(() => { setQuery(""); setResults([]); setSelectedIndex(-1); });
+      return () => cancelAnimationFrame(frame);
     }
     return () => {
       document.body.style.overflow = "unset";
@@ -95,7 +99,7 @@ export function SearchModal() {
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [isSearchOpen, results, selectedIndex]);
+  }, [isSearchOpen, results, selectedIndex, closeSearch, handleSelectPiece]);
 
   const fetchSuggestions = useCallback(async (searchTerm) => {
     if (!searchTerm.trim()) {
@@ -121,6 +125,7 @@ export function SearchModal() {
   const handleInputChange = (e) => {
     const val = e.target.value;
     setQuery(val);
+    setLoading(Boolean(val.trim()));
     setSelectedIndex(-1);
 
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
@@ -135,15 +140,21 @@ export function SearchModal() {
     inputRef.current?.focus();
   };
 
-  const handleSelectPiece = (item) => {
-    closeSearch();
-    const targetParam = item.plate_no || item.code || item.id;
-    router.push(`/jewellery?plate=${encodeURIComponent(targetParam)}`);
-  };
+
 
   const highlightMatch = (text, q) => {
     if (!q || !text) return text;
-    const parts = text.split(new RegExp(`(${q})`, "gi"));
+    const parts = [];
+    const lower = text.toLowerCase();
+    const needle = q.toLowerCase();
+    let offset = 0;
+    let position = lower.indexOf(needle);
+    while (position !== -1) {
+      parts.push(text.slice(offset, position), text.slice(position, position + q.length));
+      offset = position + q.length;
+      position = lower.indexOf(needle, offset);
+    }
+    parts.push(text.slice(offset));
     return parts.map((part, i) =>
       part.toLowerCase() === q.toLowerCase() ? (
         <span key={i} className="text-earth font-semibold underline decoration-earth/40">
@@ -181,7 +192,7 @@ export function SearchModal() {
           <div className="flex items-center gap-3">
             <Crest className="h-6 w-auto text-earth" />
             <h2 id="search-modal-title" className="script text-base font-medium tracking-wide">
-              Search Archival Collection
+              Search the collection
             </h2>
           </div>
           <button
@@ -217,7 +228,7 @@ export function SearchModal() {
               type="text"
               value={query}
               onChange={handleInputChange}
-              placeholder="Search jewellery, polki, chokers, emeralds, bridal..."
+              placeholder="Search by piece code, name or category..."
               className="w-full bg-transparent text-sm sm:text-base text-ink placeholder:text-soft/60 focus:outline-none"
             />
             {query && (
@@ -302,7 +313,7 @@ export function SearchModal() {
                     {highlightMatch(item.title, query)}
                   </p>
                   <p className="mt-0.5 text-xs text-soft truncate">
-                    {item.stones ? `${item.stones} · ` : ""}{item.gold_quality || ""} {item.metal_type || "Gold"}
+                    {item.stones ? `${item.stones} · ` : ""}{item.gold_quality || ""} {item.metal_type || "Specifications on request"}
                   </p>
                 </div>
                 <span className="text-earth text-sm shrink-0 font-mono transition-transform group-hover:translate-x-1">
@@ -312,11 +323,11 @@ export function SearchModal() {
             ))
           ) : query ? (
             <div className="py-12 text-center text-xs text-soft">
-              No pieces found matching &ldquo;{query}&rdquo;. Try another term like &ldquo;Polki&rdquo; or &ldquo;Choker&rdquo;.
+              No pieces found matching &ldquo;{query}&rdquo;. Try a category or piece code.
             </div>
           ) : (
             <div className="py-8 text-center text-xs text-soft/80 script">
-              Type to discover handcrafted archival masterpieces, polki sets, and solitary diamonds
+              Search by piece code, name or category.
             </div>
           )}
         </div>

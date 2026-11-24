@@ -1,161 +1,65 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { RevealWords } from "./RevealWords";
+
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 
-import { ARCH } from "./CollectionArches";
+import { ARCH } from "@/data/collectionArch";
 import { Ground, Motif, TONE } from "./Folio";
 import { filmSrc } from "@/lib/filmSrc";
-
-/* Jewels come to life.
-   ══════════════════════════════════════════════════════════════════════
-
-   Three arched cards, each a film from public/our-story, each still until
-   it is asked to move:
-
-   - with a mouse, a film plays while the pointer is over its card (or the
-     card has keyboard focus) and pauses when it leaves;
-   - on a touch screen there is no hover, so the film that is crossing the
-     middle of the screen is the one that plays, and the others rest.
-
-   Nothing is fetched until a card is nearly on screen, and then only the
-   first frames (preload="metadata"): the web cut from lib/filmSrc.js, never
-   the master. The still a card shows is the film's own first moment. The
-   films are muted; the site's music, from the header, is the only sound. */
 
 const ARCH_CLIP = "vdr-motion-arch";
 
 const CARDS = [
   {
     src: "/our-story/video.mp4",
+    poster: "/our-story/web/video-still.webp",
+    mediaKey: "bridal",
     label: "Bridal",
     href: "/jewellery?category=bridal",
-    line: "Tradition, reimagined",
     alt: "A film of Vasundhara bridal jewellery",
   },
   {
     src: "/our-story/5th.mp4",
+    poster: "/our-story/web/5th-still.webp",
+    mediaKey: "pret",
     label: "Prêt Luxury",
     href: "/jewellery?category=pret",
-    line: "Subtle. Striking. Yours.",
     alt: "A film of Vasundhara pret luxury jewellery",
   },
   {
     src: "/our-story/6th.mp4",
+    poster: "/our-story/web/6th-still.webp",
+    mediaKey: "occasion",
     label: "Occasion",
     href: "/jewellery?category=occasion",
-    line: "For moments that matter",
     alt: "A film of Vasundhara occasion jewellery",
   },
 ];
 
-function MotionCard({ card }) {
-  const cardRef = useRef(null);
-  const videoRef = useRef(null);
-  const [playing, setPlaying] = useState(false);
-
-  const load = () => {
-    const video = videoRef.current;
-    if (video && !video.getAttribute("src")) {
-      video.preload = "metadata"; // the still: enough to draw one frame
-      video.src = `${filmSrc(card.src)}#t=0.5`;
-    }
-    return video;
-  };
-
-  const play = () => {
-    const video = load();
-    if (video) video.play().catch(() => {});
-  };
-
-  const pause = () => {
-    const video = videoRef.current;
-    if (video && !video.paused) video.pause();
-  };
-
-  useEffect(() => {
-    const el = cardRef.current;
-    const video = videoRef.current;
-    if (!el || !video) return undefined;
-
-    video.muted = true;
-    video.defaultMuted = true;
-
-    // fetch the first frames when the card is about to be seen
-    const near = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          load();
-          near.disconnect();
-        }
-      },
-      { rootMargin: "300px 0px" }
-    );
-    near.observe(el);
-
-    // touch screens: the card crossing the middle of the screen plays
-    let focus = null;
-    const touch = window.matchMedia("(hover: none)").matches;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (touch && !reduceMotion) {
-      focus = new IntersectionObserver(
-        ([entry]) => (entry.isIntersecting && !document.hidden ? play() : pause()),
-        { rootMargin: "-38% 0px -38% 0px" }
-      );
-      focus.observe(el);
-    }
-
-    const onVisibility = () => document.hidden && pause();
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      near.disconnect();
-      focus?.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
-      video.pause();
-    };
-    // load/play/pause only touch refs
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+function MotionCard({ card, index }) {
   return (
     <article
-      ref={cardRef}
-      tabIndex={0}
-      aria-label={`${card.label}: ${card.line}`}
-      onPointerEnter={(e) => e.pointerType === "mouse" && play()}
-      onPointerLeave={(e) => e.pointerType === "mouse" && pause()}
-      onFocus={play}
-      onBlur={pause}
+      data-house-reveal="film"
+      style={{ "--house-order": index }}
       className="group mx-auto w-full max-w-[23rem] outline-none sm:max-w-none"
     >
-      <div className="relative aspect-[3/3.7]">
+      <div className="jewel-light relative aspect-[3/3.7]">
         <div
           className="absolute inset-[9px] overflow-hidden bg-tan"
           style={{ clipPath: `url(#${ARCH_CLIP})` }}
         >
           <video
-            ref={videoRef}
+            data-film-source={card.src}
+            poster={card.poster}
             aria-label={card.alt}
             className="h-full w-full object-cover"
             loop
             muted
             playsInline
             preload="none"
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
           />
-          {/* the play mark, until the film is moving */}
-          <span
-            aria-hidden="true"
-            className={`absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/85 bg-black/10 text-white backdrop-blur-[1px] transition-opacity duration-300 ${
-              playing ? "opacity-0" : "opacity-100"
-            }`}
-          >
-            <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
-              <path d="M8 5.5v13l10-6.5Z" />
-            </svg>
-          </span>
         </div>
 
         <svg
@@ -166,6 +70,7 @@ function MotionCard({ card }) {
           className="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-gold transition-colors duration-500 group-hover:text-earth group-focus-visible:text-earth"
         >
           <path d={ARCH} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <path className="house-arch-trace" d={ARCH} pathLength="1" fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         </svg>
         <div aria-hidden="true" className="pointer-events-none absolute inset-[5px]">
           <svg
@@ -179,31 +84,80 @@ function MotionCard({ card }) {
         </div>
       </div>
 
-      {/* the caption, in the same frame */}
-      <div className="border-x border-b border-gold/70 px-4 pb-7 pt-5 text-center">
-        <h3 className="stamp !text-[0.7rem] sm:!text-[0.78rem]">{card.label}</h3>
-        <span aria-hidden="true" className="mx-auto mt-2.5 block h-px w-8 bg-earth/40" />
-        <p className="mt-3 text-[0.95rem] italic leading-snug text-soft">{card.line}</p>
+      <h3 className="border-x border-b border-gold/45 pb-4 pt-2 text-center sm:pb-5">
         <Link
           href={card.href}
-          className="script group/cta mt-5 inline-flex items-center gap-3 border border-earth/55 px-5 py-2.5 text-[0.68rem] uppercase tracking-[0.18em] text-earth transition-colors duration-300 hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-earth sm:text-[0.72rem]"
+          className="salon-text-link text-bark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-earth"
         >
-          Explore {card.label}
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 26 8" className="h-2 w-[22px] transition-transform duration-300 group-hover/cta:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1">
-            <path d="M0 4h20M16.6 1 20 4l-3.4 3" strokeLinecap="square" />
-          </svg>
+          {card.label} <span aria-hidden="true">↗</span>
         </Link>
-      </div>
+      </h3>
     </article>
   );
 }
 
-export function JewelsInMotion() {
+export function JewelsInMotion({ heading = "The art of adornment", settings }) {
+  const cards = CARDS.map((card) => ({
+    ...card,
+    src: settings?.[card.mediaKey + "_video"] || card.src,
+    poster: settings?.[card.mediaKey + "_poster"] || card.poster,
+  }));
+  const gridRef = useRef(null);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || typeof IntersectionObserver !== "function") return;
+
+    const films = [...grid.querySelectorAll("video")];
+    const visible = new Set();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let startTimer;
+
+    const refreshPlayback = () => {
+      clearTimeout(startTimer);
+      const enabled = !reducedMotion.matches && !document.hidden;
+      films.forEach((film) => {
+        if (!enabled || !visible.has(film)) film.pause();
+      });
+      if (!enabled || visible.size === 0) return;
+
+      // Let a quick scroll past the section pass before starting the decoders.
+      startTimer = setTimeout(() => {
+        visible.forEach((film) => {
+          if (!film.getAttribute("src")) {
+            film.muted = true;
+            film.src = filmSrc(film.dataset.filmSource);
+          }
+          if (film.paused) film.play().catch(() => {});
+        });
+      }, 150);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, intersectionRatio }) => {
+        if (intersectionRatio >= 0.25) visible.add(target);
+        else visible.delete(target);
+      });
+      refreshPlayback();
+    }, { threshold: 0.25 });
+
+    films.forEach((film) => observer.observe(film));
+    reducedMotion.addEventListener("change", refreshPlayback);
+    document.addEventListener("visibilitychange", refreshPlayback);
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(startTimer);
+      reducedMotion.removeEventListener("change", refreshPlayback);
+      document.removeEventListener("visibilitychange", refreshPlayback);
+      films.forEach((film) => film.pause());
+    };
+  }, [settings]);
+
   return (
     <section
       id="in-motion"
       aria-labelledby="in-motion-heading"
-      className="relative overflow-x-clip px-4 pb-16 pt-6 sm:px-8 sm:pb-20 sm:pt-10 lg:pt-14"
+      className="relative overflow-x-clip px-4 pb-16 pt-12 sm:px-8 sm:py-20 lg:py-24"
     >
       <Ground tone={TONE.collections} />
       {/* The lady and the peacock's pavilion, one at each margin. They are
@@ -241,21 +195,18 @@ export function JewelsInMotion() {
       />
 
       <div className="relative mx-auto max-w-[84rem]">
-        <header className="text-center">
+        <header data-house-reveal="heading" className="text-center">
           <h2
             id="in-motion-heading"
-            className="text-[clamp(1.9rem,1.2rem+2.6vw,3.4rem)] font-medium leading-[1.1] tracking-[-0.015em]"
+            className="text-[clamp(2rem,4vw,3.65rem)] leading-[1.05] tracking-[-0.025em]"
           >
-            Jewels Come to Life
+            <RevealWords text={heading} />
           </h2>
-          <p className="mx-auto mt-3 max-w-[52ch] text-[0.85rem] italic text-soft sm:text-[0.95rem]">
-            Grace in every movement. Discover our creations through their most natural muse.
-          </p>
         </header>
 
-        <div className="mt-9 grid gap-9 sm:mt-12 sm:grid-cols-3 sm:gap-5 lg:gap-8">
-          {CARDS.map((card) => (
-            <MotionCard key={card.src} card={card} />
+        <div id="jewellery-films" ref={gridRef} className="mt-7 grid gap-9 sm:mt-12 sm:grid-cols-3 sm:gap-5 lg:gap-8">
+          {cards.map((card, index) => (
+            <MotionCard key={`${card.mediaKey}:${card.src}`} card={card} index={index} />
           ))}
         </div>
       </div>

@@ -1,7 +1,7 @@
+import Link from "next/link";
 import { DirectionsLink } from "./DirectionsLink";
 import { GoldRule, Ground, Motif, TONE } from "./Folio";
 import { getBranches } from "@/lib/branches";
-import { StoresCarousel } from "./StoresCarousel";
 
 /* The salons on the home page, backed by Supabase with static fallback.
 
@@ -42,20 +42,17 @@ export async function Stores() {
       />
 
       <div className="relative mx-auto max-w-[84rem] px-5 py-14 sm:px-10 sm:py-16 lg:px-14 lg:py-20 xl:px-20">
+        <p className="stamp mb-3 text-center text-bark">Visit Vasundhara</p>
         <h2
           id="our-store-heading"
           className="text-center text-3xl leading-tight tracking-[0.02em] text-earth sm:text-4xl lg:text-[2.6rem]"
         >
-          Our Stores
+          Some choices are best made in person.
         </h2>
 
-        {/* ── Mobile View: Auto-moving Carousel (1 store at a time) ── */}
-        <div className="mt-7 block md:hidden">
-          <StoresCarousel branches={branches} />
-        </div>
+        <p className="mx-auto mt-4 max-w-[54ch] text-center text-lg leading-relaxed text-ink/80">See the details up close. Try on the pieces you’ve been thinking about. Take your time finding the one that feels right.</p>
 
-        {/* ── Desktop View: 3 Stores Side-by-Side ── */}
-        <ul className="mx-auto mt-9 hidden max-w-[72rem] gap-x-10 gap-y-10 sm:mt-11 md:grid md:grid-cols-3">
+        <ul className="mx-auto mt-8 grid max-w-[72rem] gap-x-10 gap-y-9 sm:mt-11 md:grid-cols-3">
           {branches.map((branch) => {
             const hours = Array.isArray(branch.hours)
               ? branch.hours
@@ -67,7 +64,7 @@ export async function Stores() {
                 ? branch.address
                 : branch.lines.join(", ");
             return (
-              <li key={branch.id} className="flex flex-col items-center text-center">
+              <li key={branch.id} className="flex flex-col items-center border-b border-gold/25 pb-8 text-center last:border-b-0 md:border-b-0 md:pb-0">
                 <h3 className="font-title text-[1.5rem] font-medium uppercase leading-tight tracking-[0.14em] text-earth sm:text-[1.75rem]">
                   {branch.city}
                 </h3>
@@ -93,19 +90,28 @@ export async function Stores() {
                 )}
                 {branch.phone && (
                   <p className="mt-3 font-mono text-[0.82rem] sm:text-[0.88rem] text-earth font-medium tracking-wide">
-                    {branch.phone}
+                    <a href={`tel:${branch.phone.split("/")[0].replace(/[^+\d]/g, "")}`} className="underline decoration-gold underline-offset-4">Call the store</a>
                   </p>
                 )}
                 <DirectionsLink
                   branch={branch}
                   className="mt-5 inline-block cursor-pointer border-b border-earth pb-0.5 text-xs font-medium uppercase tracking-[0.18em] text-earth transition-colors hover:border-bark hover:text-bark sm:text-[0.82rem]"
                 >
-                  DIRECTIONS
+                  Get directions
                 </DirectionsLink>
               </li>
             );
           })}
         </ul>
+
+        {branches.length > 0 && (
+          <div className="mt-9 flex justify-center sm:mt-12">
+            <Link href="/private-viewing" className="salon-text-link group text-bark">
+              Book a private viewing
+              <span aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:translate-x-0.5">↗</span>
+            </Link>
+          </div>
+        )}
 
         <GoldRule className="folio-art bottom-6 left-1/2 hidden h-2 w-40 -translate-x-1/2 opacity-70 lg:block" />
       </div>

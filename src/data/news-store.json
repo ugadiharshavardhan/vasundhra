@@ -1,5 +1,41 @@
 [
   {
+    "id": "exhibition-diwali-2025",
+    "slug": "diwali-edit-jubilee-hills-2025",
+    "title": "The Diwali Edit",
+    "category": "Exhibition",
+    "date": "2025-10-13",
+    "start_date": "2025-10-13",
+    "end_date": "2025-10-18",
+    "location": "Jubilee Hills, Hyderabad",
+    "image": "/photos/web/full/VD_12.03.25_97274.webp",
+    "image_caption": "Vasundhara campaign photograph of gold jewellery styled with a green sari",
+    "summary": "A festive jewellery exhibition at the Jubilee Hills showroom for Diwali 2025.",
+    "body": "The Diwali Edit ran from 13 to 18 October at the Vasundhara Diamond Roof showroom on Road No. 45 in Jubilee Hills.",
+    "source_url": "https://allevents.in/hyderabad/diwali-edit-in-store-exhibition-hyderabad/200029018783806",
+    "source_label": "Original exhibition listing",
+    "published": true,
+    "sortOrder": 1
+  },
+  {
+    "id": "exhibition-vijayawada-2017",
+    "slug": "wedding-jewellery-exhibition-vijayawada-2017",
+    "title": "Wedding Jewellery Exhibition",
+    "category": "Exhibition",
+    "date": "2017-11-26",
+    "start_date": "2017-11-26",
+    "end_date": "2017-11-27",
+    "location": "MG Road, Vijayawada",
+    "image": "/photos/web/full/VD_12.03.25_97137.webp",
+    "image_caption": "Vasundhara bridal campaign photograph of layered jewellery styled with a red sari",
+    "summary": "A two-day showcase of bridal jewellery, from jadau and traditional jhumkas to diamond designs.",
+    "body": "Vasundhara Diamond Roof held the exhibition at its MG Road showroom on 26 and 27 November. The New Indian Express reported on the range of designs, which included carved gold jewellery, jadau and diamond pieces.",
+    "source_url": "https://www.newindianexpress.com/vijayawada/2017/Nov/26/vasundhara-diamond-roofs-bridal-jewellery-exhibition-from-today-1711259.html",
+    "source_label": "Coverage in The New Indian Express",
+    "published": true,
+    "sortOrder": 2
+  },
+  {
     "id": "news-1",
     "slug": "archival-heritage-showcase-jubilee-hills",
     "title": "Winter Royal Heritage Showcase: Rare Nizam-Era Polki & Emerald Suites",
@@ -12,7 +48,7 @@
     "address": "Plot No. 1202, Road No. 36, Jubilee Hills, Hyderabad, Telangana 500033",
     "start_date": "2026-11-14",
     "end_date": "2026-11-20",
-    "published": true,
+    "published": false,
     "sort_order": 1,
     "created_at": "2026-09-11T10:28:10.703Z"
   },
@@ -29,7 +65,7 @@
     "address": "MG Road Salon, Vijayawada & VIP Road Salon, Visakhapatnam",
     "start_date": "2026-12-05",
     "end_date": "2026-12-12",
-    "published": true,
+    "published": false,
     "sort_order": 2,
     "created_at": "2026-09-11T10:28:10.703Z"
   },
@@ -46,24 +82,8 @@
     "address": "Road No. 36, Jubilee Hills, Hyderabad",
     "start_date": "2026-06-02",
     "end_date": "2026-06-10",
-    "published": true,
+    "published": false,
     "sort_order": 3,
     "created_at": "2026-09-11T10:28:10.703Z"
-  },
-  {
-    "id": "dfaad3f5-d34d-4d70-8789-9e1415ba5b00",
-    "location": "Jubilee Hills Salon, Hyderabad",
-    "address": "Plot No. 1202, Road No. 36, Jubilee Hills, Hyderabad",
-    "start_date": "2026-11-14",
-    "end_date": "2026-11-20",
-    "updated_at": "2026-10-15T12:00:00.000Z"
-  },
-  {
-    "id": "dd94dc6c-c0ed-47f1-823e-80e45a72071d",
-    "location": "Vijayawada & Visakhapatnam",
-    "address": "MG Road Salon, Vijayawada & VIP Road Salon, Visakhapatnam",
-    "start_date": "2026-12-05",
-    "end_date": "2026-12-12",
-    "updated_at": "2026-10-15T12:00:00.000Z"
   }
 ]

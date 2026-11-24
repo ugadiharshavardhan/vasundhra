@@ -46,6 +46,7 @@ const MD = 768;
 const STRETCH = 1.25;
 
 export function filmSrc(master) {
+  if (!/^\/our-story\/(video|5th|6th)\.mp4$/.test(master)) return master;
   const stem = master.replace(/^.*\//, "").replace(/\.[^.]+$/, "");
   const widest = CUTS[CUTS.length - 1];
 

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { ARCH } from "./CollectionArches";
+import { ARCH } from "@/data/collectionArch";
 import { Ghost, GoldRule, Ground, Plate } from "./Folio";
 
 const ARCH_CLIP = "vdr-band-arch";

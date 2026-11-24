@@ -1,3 +1,5 @@
+import { getSiteSettings } from "@/lib/siteSettings";
+import { whatsappHref } from "@/data/siteSettings";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,15 +17,16 @@ export async function generateMetadata({ params }) {
   }
   return {
     title: `${piece.title} | Vasundhara`,
-    description: `${piece.title} handcrafted in ${piece.goldQuality} ${piece.metalType} featuring ${piece.stones}. Vasundhara Diamond Roof salon archive.`,
+    description: piece.alt || "Explore the Vasundhara Diamond Roof jewellery archive.",
   };
 }
 
 export default async function JewelleryPiecePage({ params }) {
   const { slug } = await params;
-  const [piece, allPlates] = await Promise.all([
+  const [piece, allPlates, settings] = await Promise.all([
     getPieceByCodeOrSlug(slug),
     getPlates(),
+    getSiteSettings(),
   ]);
 
   if (!piece) {
@@ -40,7 +43,7 @@ export default async function JewelleryPiecePage({ params }) {
   const relatedPieces = [...sameCategory, ...otherCategory].slice(0, 6);
 
   const whatsappMessage = encodeURIComponent(
-    `Hello Vasundhara Diamond Roof, I am inquiring about the ${piece.title}.`
+    `Hello Vasundhara Diamond Roof, I am inquiring about the ${piece.title} (${piece.code || piece.id}).`
   );
 
   return (
@@ -62,7 +65,7 @@ export default async function JewelleryPiecePage({ params }) {
         </div>
 
         {/* Piece Details Showcase (Synchronized Skeleton & Content) */}
-        <JewelleryPieceShowcase piece={piece} whatsappMessage={whatsappMessage} />
+        <JewelleryPieceShowcase piece={piece} whatsappMessage={whatsappMessage} whatsappUrl={whatsappHref(settings, decodeURIComponent(whatsappMessage))} />
 
         {/* ── BELOW: OTHER ITEMS IN JEWELLERY (strictly 3 per row only, decreased size, button ON image) ── */}
         {relatedPieces.length > 0 && (

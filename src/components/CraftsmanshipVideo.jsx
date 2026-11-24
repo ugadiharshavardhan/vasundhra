@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { filmSrc } from "@/lib/filmSrc";
 
 export function CraftsmanshipVideo({
+  src = "/our-story/web/video-720.mp4",
   poster = "/photos/Vasundhara1544 1 1.jpg",
   label = "Master karigars at work in the Vasundhara jewellery atelier",
   className = "",
@@ -26,7 +27,7 @@ export function CraftsmanshipVideo({
     const sync = () => {
       if (inView && !document.hidden && !reduceMotion) {
         if (!video.getAttribute("src")) {
-          video.src = filmSrc("/our-story/video.mp4");
+          video.src = filmSrc(src);
         }
         video
           .play()
@@ -58,14 +59,14 @@ export function CraftsmanshipVideo({
       document.removeEventListener("visibilitychange", sync);
       video.pause();
     };
-  }, []);
+  }, [src]);
 
   const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
 
     if (!video.getAttribute("src")) {
-      video.src = filmSrc("/our-story/video.mp4");
+      video.src = filmSrc(src);
     }
 
     if (video.paused) {

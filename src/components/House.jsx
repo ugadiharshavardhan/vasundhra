@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { optimizedSrc } from "@/lib/imageUrl";
 
-import { ARCH } from "./CollectionArches";
+import { ARCH } from "@/data/collectionArch";
 import { GoldRule, Ground, Plate, TONE } from "./Folio";
 import { StoryFilm } from "./StoryFilm";
 

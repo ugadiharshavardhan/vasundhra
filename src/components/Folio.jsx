@@ -60,8 +60,8 @@ import artFortDeer from "../../public/miniatures/art/fort-deer.webp";
    `npm run build` does the same before it compiles. `npm run folio` is the
    same pass by hand, and `npm run folio -- --force` redraws everything.
 
-   Nothing here moves or should be revealed on scroll, so every layer opts
-   out of ScrollReveal with data-no-reveal. */
+   The decorative layers opt out of ScrollReveal. Some marginal drawings
+   have their own slow movement. */
 
 /* Each section's tone, top to bottom. One champagne for the whole site (the
    exhibitions' and the stores'), so nothing changes tone between sections;
@@ -123,6 +123,9 @@ const MOTIFS = {
   "fort-deer": artFortDeer,
 };
 
+const BOTANICAL_GHOSTS = new Set(["flowers-left", "flowers-right", "bough", "lotuses"]);
+const BOTANICAL_MOTIFS = new Set(["lotus-ledge", "lake-flowers"]);
+
 /* The section's tone. `last` stops it at the section's foot, for the final
    section, whose bleed would otherwise run on under the footer. */
 export function Ground({ tone, last = false }) {
@@ -173,7 +176,7 @@ export function Ghost({ name, className = "", opacity, flip = false, sizes = "24
       width={ghost.width}
       height={ghost.height}
       sizes={sizes}
-      className={`folio-art folio-ghost h-auto select-none ${flip ? "-scale-x-100" : ""} ${className}`}
+      className={`folio-art folio-ghost h-auto select-none ${BOTANICAL_GHOSTS.has(name) ? "folio-botanical-motion" : ""} ${flip ? "-scale-x-100" : ""} ${className}`}
       style={opacity == null ? undefined : { "--ghost": opacity }}
     />
   );
@@ -187,6 +190,9 @@ export function Ghost({ name, className = "", opacity, flip = false, sizes = "24
    way a botanical engraving sits in the margin of a printed page. */
 export function Motif({ name, className = "", opacity = 0.55, flip = false, sketch = false, sizes = "18rem" }) {
   const { src, width, height } = MOTIFS[name];
+  const motion = name === "rider"
+    ? "folio-rider-motion"
+    : BOTANICAL_MOTIFS.has(name) ? "folio-botanical-motion" : "";
   return (
     <Image
       src={src}
@@ -196,7 +202,7 @@ export function Motif({ name, className = "", opacity = 0.55, flip = false, sket
       width={width}
       height={height}
       sizes={sizes}
-      className={`folio-art folio-motif h-auto select-none ${sketch ? "folio-motif-sketch" : ""} ${flip ? "-scale-x-100" : ""} ${className}`}
+      className={`folio-art folio-motif h-auto select-none ${motion} ${sketch ? "folio-motif-sketch" : ""} ${flip ? "-scale-x-100" : ""} ${className}`}
       style={{ "--motif": opacity }}
     />
   );

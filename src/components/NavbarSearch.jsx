@@ -6,7 +6,7 @@ import { canOptimize } from "@/lib/imageUrl";
 import { useRouter } from "next/navigation";
 import { useSearchModal } from "./SearchModal";
 
-const POPULAR_TAGS = ["Polki", "Choker", "Emerald", "Bridal", "Jhumka", "Kada", "Diamond"];
+const POPULAR_TAGS = ["Bridal", "Occasion", "Prêt"];
 
 export function NavbarSearch({ isHero = false }) {
   const router = useRouter();
@@ -48,6 +48,7 @@ export function NavbarSearch({ isHero = false }) {
   const handleInputChange = (e) => {
     const val = e.target.value;
     setQuery(val);
+    setLoading(Boolean(val.trim()));
     setSelectedIndex(-1);
     if (!isOpen) setIsOpen(true);
 
@@ -67,10 +68,7 @@ export function NavbarSearch({ isHero = false }) {
     setIsOpen(false);
     setMobileOpen(false);
     setQuery("");
-    // Navigate to unified jewellery page and target piece
-    const cat = item.category ? `&category=${encodeURIComponent(item.category)}` : "";
-    const targetParam = item.plate_no || item.code || item.id;
-    router.push(`/jewellery?plate=${encodeURIComponent(targetParam)}${cat}`);
+    router.push(`/jewellery/${encodeURIComponent(String(item.code).toLowerCase())}`);
   };
 
   // Keyboard navigation
@@ -116,7 +114,17 @@ export function NavbarSearch({ isHero = false }) {
   // Highlight matching text helper
   const highlightMatch = (text, q) => {
     if (!q || !text) return text;
-    const parts = text.split(new RegExp(`(${q})`, "gi"));
+    const parts = [];
+    const lower = text.toLowerCase();
+    const needle = q.toLowerCase();
+    let offset = 0;
+    let position = lower.indexOf(needle);
+    while (position !== -1) {
+      parts.push(text.slice(offset, position), text.slice(position, position + q.length));
+      offset = position + q.length;
+      position = lower.indexOf(needle, offset);
+    }
+    parts.push(text.slice(offset));
     return parts.map((part, i) =>
       part.toLowerCase() === q.toLowerCase() ? (
         <span key={i} className="text-[#c59b67] font-semibold underline decoration-[#c59b67]/40">
@@ -273,7 +281,7 @@ export function NavbarSearch({ isHero = false }) {
                       {highlightMatch(item.title, query)}
                     </p>
                     <p className="mt-0.5 text-xs text-soft truncate">
-                      {item.stones || item.metal_type || "Gold"}
+                      {item.stones || item.metal_type || "Specifications on request"}
                     </p>
                   </div>
                   <span className="text-earth text-sm shrink-0">→</span>
@@ -285,7 +293,7 @@ export function NavbarSearch({ isHero = false }) {
               </div>
             ) : (
               <div className="py-8 text-center text-xs text-soft/70 script">
-                Type above or select a category to discover archival masterpieces
+                Search by piece code, name or category.
               </div>
             )}
           </div>
@@ -410,7 +418,7 @@ export function NavbarSearch({ isHero = false }) {
                       {highlightMatch(item.title, query)}
                     </p>
                     <p className="mt-0.5 text-[0.7rem] text-soft truncate">
-                      {item.stones ? `${item.stones} · ` : ""}{item.gold_quality || ""} {item.metal_type || "Gold"}
+                      {item.stones ? `${item.stones} · ` : ""}{item.gold_quality || ""} {item.metal_type || "Specifications on request"}
                     </p>
                   </div>
                   <span className="text-earth text-xs font-mono transition-transform group-hover:translate-x-1">

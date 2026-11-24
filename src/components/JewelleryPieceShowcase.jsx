@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import Link from "next/link";
+import { RequestDetailsModal } from "@/components/RequestDetailsModal";
 import { JewelleryImageViewer } from "@/components/JewelleryImageViewer";
 
 /**
@@ -10,27 +11,13 @@ import { JewelleryImageViewer } from "@/components/JewelleryImageViewer";
  * display matching skeletons simultaneously until the high-resolution image
  * is fully downloaded and ready, ensuring zero layout shift and instantaneous feedback.
  */
-export function JewelleryPieceShowcase({ piece, whatsappMessage }) {
+export function JewelleryPieceShowcase({ piece, whatsappMessage, whatsappUrl }) {
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
 
   const handleImageReady = useCallback(() => {
     setImageLoaded(true);
   }, []);
-
-  // Pre-check if image is already cached in browser memory
-  useEffect(() => {
-    if (!piece?.full) return;
-    if (typeof window !== "undefined") {
-      const img = new window.Image();
-      img.src = piece.full;
-      if (img.complete && img.naturalWidth > 0) {
-        setImageLoaded(true);
-      } else {
-        img.onload = () => setImageLoaded(true);
-        img.onerror = () => setImageLoaded(true); // Don't block UI if image fails
-      }
-    }
-  }, [piece?.full]);
 
   return (
     <div className="relative min-h-[30rem]">
@@ -194,25 +181,29 @@ export function JewelleryPieceShowcase({ piece, whatsappMessage }) {
             </div>
 
             {/* CTAs */}
-            <div className="mt-8 flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="mt-8 flex flex-col gap-3 pt-2">
+              <button type="button" onClick={() => setRequestOpen(true)} className="border border-earth/60 px-6 py-3.5 text-center font-title text-xs uppercase tracking-widest text-earth hover:bg-earth hover:text-paper">
+                Request details
+              </button>
               <Link
-                href={`/private-viewing?piece=${encodeURIComponent(piece.title)}`}
+                href={`/private-viewing?piece=${encodeURIComponent(piece.title + " (" + (piece.code || piece.id) + ")")}`}
                 className="flex-1 bg-earth px-6 py-3.5 text-center font-title text-xs uppercase tracking-widest font-medium text-paper transition-all hover:bg-bark"
               >
-                Book Private Viewing
+                Book an appointment
               </Link>
 
               <a
-                href={`https://wa.me/917675898989?text=${whatsappMessage}`}
+                href={whatsappUrl || `https://wa.me/917675898989?text=${whatsappMessage}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 border border-earth/60 px-6 py-3.5 font-title text-xs uppercase tracking-widest font-medium text-earth transition-all hover:bg-earth hover:text-paper"
               >
-                <span>Inquire via WhatsApp</span>
+                <span>WhatsApp about this piece</span>
               </a>
             </div>
           </div>
         </div>
+      {requestOpen && <RequestDetailsModal plate={piece} onClose={() => setRequestOpen(false)} />}
     </div>
   );
 }

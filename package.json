@@ -18,7 +18,8 @@
     "seed:founders-news": "node --env-file=.env scripts/seed-founders-news.mjs",
     "seed:achievements": "node --env-file=.env scripts/seed-achievements.mjs",
     "seed": "npm run seed:jewellery && npm run seed:founders-news && npm run seed:achievements",
-    "films": "node scripts/build-video-derivatives.mjs"
+    "films": "node scripts/build-video-derivatives.mjs",
+    "local": "node scripts/start-local.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.115.0",

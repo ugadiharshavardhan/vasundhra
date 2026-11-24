@@ -17,13 +17,13 @@ import { useRouter } from "next/navigation";
    back to the house defaults, a blank social link is simply not shown. */
 
 const INPUT =
-  "mt-1.5 w-full rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-sm text-white placeholder-neutral-600 focus:border-[#9a6a3e] focus:outline-none";
-const LABEL = "block text-xs font-display font-medium tracking-wide text-neutral-300";
-const HINT = "mt-1 text-[0.68rem] text-neutral-500";
+  "mt-1.5 w-full rounded-lg border border-[#d7c7af] bg-[#fbf6ec] px-3.5 py-2 text-sm text-[#35291f] placeholder-[#978670] focus:border-[#9a6a3e] focus:outline-none";
+const LABEL = "block text-xs font-display font-medium tracking-wide text-[#35291f]";
+const HINT = "mt-1 text-[0.68rem] text-[#786955]";
 
 const CONTACT = [
   { key: "phone", label: "Phone number", type: "tel", hint: "Shown on the contact page and given out by the chat assistant." },
-  { key: "whatsapp", label: "WhatsApp number", type: "tel", hint: "With country code. Every WhatsApp button on the site opens this number." },
+  { key: "whatsapp", label: "WhatsApp number", type: "tel", hint: "With country code. Used for general collection enquiries; purchase plans use the brochure’s dedicated contact." },
   { key: "email", label: "Email address", type: "email", hint: "Shown on the contact and privacy pages." },
 ];
 
@@ -39,14 +39,9 @@ const PHOTOS = [
     key: "family_photo",
     altKey: "family_photo_alt",
     label: "Family photograph",
-    where: "Our Story page: The Family",
+    where: "Homepage and Our Story · Family photograph",
   },
-  {
-    key: "veena_photo",
-    altKey: "veena_photo_alt",
-    label: "Veena photograph",
-    where: "Home page: The House",
-  },
+
 ];
 
 export function SiteSettingsPanel({ onToast }) {
@@ -82,7 +77,8 @@ export function SiteSettingsPanel({ onToast }) {
   }, [router]);
 
   useEffect(() => {
-    load();
+    const frame = requestAnimationFrame(() => load());
+    return () => cancelAnimationFrame(frame);
   }, [load]);
 
   const dirty =
@@ -120,7 +116,7 @@ export function SiteSettingsPanel({ onToast }) {
 
   if (loading) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-3 text-neutral-400">
+      <div className="flex h-64 flex-col items-center justify-center gap-3 text-[#786955]">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#9a6a3e] border-t-transparent" />
         <p className="text-xs uppercase tracking-widest">Loading site settings…</p>
       </div>
@@ -149,6 +145,48 @@ export function SiteSettingsPanel({ onToast }) {
           {error}
         </div>
       )}
+
+      <Section title="Homepage background video" note="Upload an MP4 or WebM, or paste a direct HTTPS video link. Preview it here, then select Save settings to update the homepage.">
+        <div className="grid gap-5 md:grid-cols-2">
+          <MediaField label="Background video" kind="video" value={values.hero_video} fallback={defaults.hero_video} onChange={(src) => set("hero_video", src)} poster={values.hero_poster || defaults.hero_poster} allowReset />
+          <MediaField label="Poster image" kind="image" value={values.hero_poster} fallback={defaults.hero_poster} onChange={(src) => set("hero_poster", src)} allowReset />
+        </div>
+        <p className="mt-4 text-xs leading-relaxed text-[#645340]">The poster is visible while the film loads. For faster playback, use a compressed clip around 540p or 720p.</p>
+      </Section>
+
+      <Section title="Homepage headings" note="Blank fields use the house defaults.">
+        <div className="grid gap-5 md:grid-cols-2">
+          {[["hero_title", "Opening title"], ["hero_subtitle", "Opening subtitle"], ["collections_heading", "Collection films heading"]].map(([key, label]) => (
+            <label key={key} className={LABEL}>{label}
+              <input value={values[key] ?? ""} placeholder={defaults[key]} onChange={(event) => set(key, event.target.value)} className={INPUT} />
+            </label>
+          ))}
+        </div>
+      </Section>
+      <Section title="Collection films" note="The three films shown together on the homepage.">
+        <div className="grid gap-5 md:grid-cols-2">
+          {[["bridal", "Bridal"], ["pret", "Prêt"], ["occasion", "Occasion"]].map(([key, label]) => (
+            <div key={key} className="space-y-4 rounded-lg border border-[#d7c7af] p-4">
+              <MediaField label={label + " film"} kind="video" value={values[key + "_video"]} fallback={defaults[key + "_video"]} onChange={(src) => set(key + "_video", src)} />
+              <MediaField label={label + " poster"} kind="image" value={values[key + "_poster"]} fallback={defaults[key + "_poster"]} onChange={(src) => set(key + "_poster", src)} />
+            </div>
+          ))}
+        </div>
+      </Section>
+      <Section title="Our Story" note="The heritage introduction and craftsmanship film are shared with the public story page. Manage director names and designations in Our Story · Directors.">
+        <div className="grid gap-5 md:grid-cols-2">
+          {[["heritage_heading", "Heritage heading"], ["craftsmanship_heading", "Craftsmanship heading"]].map(([key, label]) => (
+            <label key={key} className={LABEL}>{label}
+              <input value={values[key] ?? ""} placeholder={defaults[key]} onChange={(event) => set(key, event.target.value)} className={INPUT} />
+            </label>
+          ))}
+          <label className={LABEL + " md:col-span-2"}>Heritage introduction
+            <textarea rows={3} value={values.heritage_description ?? ""} placeholder={defaults.heritage_description} onChange={(event) => set("heritage_description", event.target.value)} className={INPUT} />
+          </label>
+          <MediaField label="Craftsmanship film" kind="video" value={values.craftsmanship_video} fallback={defaults.craftsmanship_video} onChange={(src) => set("craftsmanship_video", src)} />
+          <MediaField label="Craftsmanship film poster" kind="image" value={values.craftsmanship_poster} fallback={defaults.craftsmanship_poster} onChange={(src) => set("craftsmanship_poster", src)} />
+        </div>
+      </Section>
 
       {/* ── contact ─────────────────────────────────────────────────────── */}
       <Section title="Contact details" note="How customers reach the house.">
@@ -230,8 +268,8 @@ export function SiteSettingsPanel({ onToast }) {
       </Section>
 
       {/* ── the save bar ────────────────────────────────────────────────── */}
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#1e232b] bg-[#0c0e12]/95 px-4 py-3.5 backdrop-blur-md sm:-mx-8 sm:px-8">
-        <p className="text-[0.7rem] text-neutral-500">
+      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#d7c7af] bg-[#f2e8d7]/95 px-4 py-3.5 backdrop-blur-md sm:-mx-8 sm:px-8">
+        <p className="text-[0.7rem] text-[#786955]">
           {dirty
             ? "You have unsaved changes."
             : updatedAt
@@ -243,14 +281,14 @@ export function SiteSettingsPanel({ onToast }) {
             type="button"
             disabled={!dirty || saving}
             onClick={() => setValues(saved)}
-            className="rounded-md px-3.5 py-2 text-xs text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white disabled:pointer-events-none disabled:opacity-40"
+            className="rounded-md px-3.5 py-2 text-xs text-[#786955] transition-colors hover:bg-[#e9dcc6] hover:text-[#35291f] disabled:pointer-events-none disabled:opacity-40"
           >
             Discard changes
           </button>
           <button
             type="submit"
             disabled={!dirty || saving}
-            className="rounded-md bg-[#9a6a3e] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#83572e] disabled:opacity-40"
+            className="rounded-md admin-primary bg-[#9a6a3e] px-4 py-2 text-xs font-medium text-[#35291f] shadow-xs transition-colors hover:bg-[#83572e] disabled:opacity-40"
           >
             {saving ? "Saving…" : "Save settings"}
           </button>
@@ -262,10 +300,10 @@ export function SiteSettingsPanel({ onToast }) {
 
 function Section({ title, note, children }) {
   return (
-    <section className="rounded-xl border border-[#222731] bg-[#14171d] p-5 shadow-xl sm:p-6">
-      <header className="mb-5 border-b border-[#212630] pb-3">
-        <h2 className="font-display text-sm font-medium tracking-wide text-[#e3bb93]">{title}</h2>
-        <p className="mt-0.5 text-xs text-neutral-500">{note}</p>
+    <section className="rounded-xl border border-[#d7c7af] bg-[#fbf6ec] p-5 shadow-xl sm:p-6">
+      <header className="mb-5 border-b border-[#fbf6ec] pb-3">
+        <h2 className="font-display text-sm font-medium tracking-wide text-[#795434]">{title}</h2>
+        <p className="mt-0.5 text-xs text-[#786955]">{note}</p>
       </header>
       {children}
     </section>
@@ -325,7 +363,7 @@ function PhotoField({
   };
 
   return (
-    <div className="rounded-lg border border-[#262c36] bg-[#161a22] p-4">
+    <div className="rounded-lg border border-[#d7c7af] bg-[#fbf6ec] p-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className={LABEL}>{label}</p>
         <p className="text-[0.65rem] text-[#9a6a3e]">{where}</p>
@@ -349,10 +387,10 @@ function PhotoField({
         {busy && (
           <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/70">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#9a6a3e] border-t-transparent" />
-            <p className="text-xs text-[#e3bb93]">{uploading ? "Uploading…" : "Loading photograph…"}</p>
+            <p className="text-xs text-[#795434]">{uploading ? "Uploading…" : "Loading photograph…"}</p>
           </div>
         )}
-        <span className="absolute left-2 top-2 rounded-full border border-white/10 bg-black/60 px-2 py-0.5 text-[0.62rem] text-neutral-200">
+        <span className="absolute left-2 top-2 rounded-full border border-[#d7c7af] bg-[#e9dcc6] px-2 py-0.5 text-[0.62rem] text-[#35291f]">
           {isOriginal ? "Original photograph" : "New photograph"}
         </span>
       </div>
@@ -362,7 +400,7 @@ function PhotoField({
           type="button"
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
-          className="rounded-md border border-[#333a47] bg-[#222733] px-3 py-1.5 text-xs text-neutral-200 transition-colors hover:border-[#9a6a3e] hover:text-white disabled:opacity-50"
+          className="rounded-md border border-[#d7c7af] bg-[#d7c7af] px-3 py-1.5 text-xs text-[#35291f] transition-colors hover:border-[#9a6a3e] hover:text-[#35291f] disabled:opacity-50"
         >
           {isOriginal ? "Upload new photograph" : "Replace photograph"}
         </button>
@@ -371,7 +409,7 @@ function PhotoField({
             type="button"
             disabled={uploading}
             onClick={() => onChange("")}
-            className="rounded-md px-3 py-1.5 text-xs text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white"
+            className="rounded-md px-3 py-1.5 text-xs text-[#786955] transition-colors hover:bg-[#e9dcc6] hover:text-[#35291f]"
           >
             Use original
           </button>
@@ -436,7 +474,7 @@ function MusicField({ value, fallback, onChange, onError }) {
   };
 
   return (
-    <div className="rounded-lg border border-[#262c36] bg-[#161a22] p-4 sm:p-5">
+    <div className="rounded-lg border border-[#d7c7af] bg-[#fbf6ec] p-4 sm:p-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <p className={LABEL}>Active Soundtrack File or URL</p>
@@ -444,13 +482,13 @@ function MusicField({ value, fallback, onChange, onError }) {
             Streams when visitors tap &quot;Music&quot; in the masthead. Supports external links or uploaded MP3s.
           </p>
         </div>
-        <span className="self-start rounded-full border border-white/10 bg-black/60 px-2.5 py-0.5 text-[0.68rem] text-[#e3bb93]">
+        <span className="self-start rounded-full border border-[#d7c7af] bg-[#e9dcc6] px-2.5 py-0.5 text-[0.68rem] text-[#795434]">
           {isDefault ? "Default Anthem" : "Custom Soundtrack"}
         </span>
       </div>
 
       <div className="mt-4">
-        <label className="block text-xs uppercase tracking-wider text-neutral-400">
+        <label className="block text-xs uppercase tracking-wider text-[#786955]">
           Paste MP3 Link or Local Path
         </label>
         <div className="mt-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -459,13 +497,13 @@ function MusicField({ value, fallback, onChange, onError }) {
             placeholder="/our-story/vasundharamusic.mp3 or https://..."
             value={value || ""}
             onChange={(e) => onChange(e.target.value)}
-            className="flex-1 rounded-lg border border-[#262c36] bg-[#181c24] px-3.5 py-2 text-xs sm:text-sm text-white placeholder-neutral-600 focus:border-[#9a6a3e] focus:outline-none"
+            className="flex-1 rounded-lg border border-[#d7c7af] bg-[#fbf6ec] px-3.5 py-2 text-xs sm:text-sm text-[#35291f] placeholder-[#978670] focus:border-[#9a6a3e] focus:outline-none"
           />
           <button
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center justify-center gap-2 rounded-lg border border-[#384252] bg-[#222834] px-4 py-2 text-xs font-medium text-white transition-colors hover:border-[#9a6a3e] hover:bg-[#2a3242] disabled:opacity-50 shrink-0"
+            className="flex items-center justify-center gap-2 rounded-lg border border-[#d7c7af] bg-[#d7c7af] px-4 py-2 text-xs font-medium text-[#35291f] transition-colors hover:border-[#9a6a3e] hover:bg-[#d7c7af] disabled:opacity-50 shrink-0"
           >
             {uploading ? (
               <>
@@ -482,7 +520,7 @@ function MusicField({ value, fallback, onChange, onError }) {
             <button
               type="button"
               onClick={() => onChange("")}
-              className="rounded-lg px-3 py-2 text-xs text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white shrink-0"
+              className="rounded-lg px-3 py-2 text-xs text-[#786955] transition-colors hover:bg-[#e9dcc6] hover:text-[#35291f] shrink-0"
             >
               Reset to Default
             </button>
@@ -501,12 +539,12 @@ function MusicField({ value, fallback, onChange, onError }) {
       </div>
 
       {shown && (
-        <div className="mt-4 rounded-lg border border-[#222731] bg-[#12151b] p-3.5 sm:p-4">
+        <div className="mt-4 rounded-lg border border-[#d7c7af] bg-[#fbf6ec] p-3.5 sm:p-4">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-[0.7rem] uppercase tracking-wider text-[#e3bb93] font-medium">
+            <p className="text-[0.7rem] uppercase tracking-wider text-[#795434] font-medium">
               Audio Preview Player:
             </p>
-            <span className="text-[0.68rem] text-neutral-500 truncate max-w-[18rem]">
+            <span className="text-[0.68rem] text-[#786955] truncate max-w-[18rem]">
               {shown}
             </span>
           </div>
@@ -517,6 +555,50 @@ function MusicField({ value, fallback, onChange, onError }) {
           />
         </div>
       )}
+    </div>
+  );
+}
+
+
+function MediaField({ label, kind, value, fallback, onChange, poster, allowReset = false }) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const shown = value?.trim() || fallback;
+  async function upload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      const form = new FormData();
+      form.set("file", file);
+      const response = await fetch("/api/admin/upload", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Upload failed");
+      onChange(result.url);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setUploading(false);
+      event.target.value = "";
+    }
+  }
+  return (
+    <div>
+      <label className={LABEL}>{label}
+        <input value={value ?? ""} placeholder={fallback} disabled={uploading} onChange={(event) => onChange(event.target.value)} className={INPUT} />
+      </label>
+      <label className="mt-2 block text-xs text-[#795434]">Upload {kind === "video" ? "MP4 or WebM" : "an image"}
+        <input type="file" accept={kind === "video" ? "video/mp4,video/webm" : "image/*"} disabled={uploading} onChange={upload} className="mt-2 block w-full text-xs" />
+      </label>
+      {uploading && <p role="status" className={HINT}>Uploading…</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
+      {allowReset && value?.trim() && (
+        <button type="button" disabled={uploading} onClick={() => { setError(""); onChange(""); }} className="mt-2 min-h-9 text-xs text-[#795434] underline underline-offset-4">
+          Use default {kind === "video" ? "video" : "poster"}
+        </button>
+      )}
+      {kind === "video" && <video key={shown} controls muted playsInline preload="none" src={shown} poster={poster} aria-label={`${label} preview`} className="mt-3 max-h-48 w-full rounded-lg bg-[#e9dcc6]" />}
     </div>
   );
 }

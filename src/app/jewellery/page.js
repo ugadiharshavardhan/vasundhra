@@ -1,3 +1,4 @@
+import { getSiteSettings } from "@/lib/siteSettings";
 import { JewelleryGallery } from "@/components/JewelleryGallery";
 import { getPlates } from "@/lib/jewellery";
 
@@ -13,11 +14,11 @@ export const metadata = {
 export default async function JewelleryPage({ searchParams }) {
   const sp = await searchParams;
   const initialCategory = sp?.category || "all";
-  const plates = await getPlates();
+  const [plates, settings] = await Promise.all([getPlates(), getSiteSettings()]);
 
   return (
     <main>
-      <JewelleryGallery plates={plates} initialCategory={initialCategory} />
+      <JewelleryGallery key={initialCategory} plates={plates} initialCategory={initialCategory} settings={settings} />
     </main>
   );
 }

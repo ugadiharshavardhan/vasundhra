@@ -1,6 +1,8 @@
+import { contentRoot } from "@/lib/contentRoot";
 import { createClient } from "@supabase/supabase-js";
 import { BRANCHES as STATIC_BRANCHES } from "@/data/branches";
-import branchesStore from "@/data/branches-store.json";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -37,17 +39,23 @@ function formatBranch(b) {
   };
 }
 
-function getStoreFallback() {
-  if (Array.isArray(branchesStore) && branchesStore.length > 0) {
-    return branchesStore
-      .filter((b) => b.is_active !== false)
-      .map(formatBranch);
+async function getStoreFallback() {
+  try {
+    const file = path.join(contentRoot(), "src", "data", "branches-store.json");
+    const records = JSON.parse(await readFile(file, "utf8"));
+    if (Array.isArray(records)) {
+      return records.filter((branch) => branch.is_active !== false)
+        .map(formatBranch)
+        .sort((a, b) => a.sort_order - b.sort_order);
+    }
+  } catch {
+    // Use the bundled branch addresses if the editable store cannot be read.
   }
   return STATIC_BRANCHES;
 }
 
 export async function getBranches() {
-  const fallback = getStoreFallback();
+  const fallback = await getStoreFallback();
   if (!url || !anonKey) return fallback;
 
   try {
@@ -64,7 +72,7 @@ export async function getBranches() {
       .eq("is_active", true)
       .order("sort_order", { ascending: true });
 
-    if (error || !data || data.length === 0) {
+    if (error || !data) {
       return fallback;
     }
 

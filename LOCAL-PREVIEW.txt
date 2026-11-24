@@ -1,0 +1,8 @@
+Local website: http://127.0.0.1:3000
+
+From the project folder, run: npm run local
+
+Prepared runtime: ~/.local/share/vasundhara-preview
+Admin content and uploads: ~/.local/share/vasundhara
+
+The runtime uses webpack and a local media cache to avoid iCloud file-read stalls. The original source and media files are preserved. The launcher checks whether this website is already running before starting another server.

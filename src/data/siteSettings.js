@@ -27,6 +27,22 @@ export const DEFAULT_SITE_SETTINGS = {
   veena_photo_alt:
     "A lady of the house seated with her veena, in Vasundhara heirloom jewellery",
   music_url: "/our-story/vasundharamusic.mp3",
+  hero_title: "Precious,",
+  hero_subtitle: "in every sense.",
+  hero_video: "/Intro/web/home-jewellery-540.mp4",
+  hero_poster: "/Intro/web/home-jewellery-poster.webp",
+  collections_heading: "The art of adornment",
+  bridal_video: "/our-story/video.mp4",
+  bridal_poster: "/our-story/web/video-still.webp",
+  pret_video: "/our-story/5th.mp4",
+  pret_poster: "/our-story/web/5th-still.webp",
+  occasion_video: "/our-story/6th.mp4",
+  occasion_poster: "/our-story/web/6th-still.webp",
+  heritage_heading: "Tradition, with room for your own expression.",
+  heritage_description: "A familiar form or a detail that reminds you of home can make a piece feel like yours. Our collections carry those connections forward.",
+  craftsmanship_heading: "The art of craftsmanship",
+  craftsmanship_video: "/our-story/web/video-720.mp4",
+  craftsmanship_poster: "/our-story/web/video-still.webp",
 };
 
 /* Every column the dashboard may write, and nothing else. */

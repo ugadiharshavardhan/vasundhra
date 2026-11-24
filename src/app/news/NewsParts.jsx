@@ -131,7 +131,7 @@ function Dot() {
 
 function Picture({ entry, sizes, priority = false, mark = true, className = "" }) {
   return (
-    <div className={`relative overflow-hidden bg-tan ${className}`}>
+    <div className={`jewel-light relative overflow-hidden bg-tan ${className}`}>
       <Image
         src={entry.image}
         alt=""
@@ -139,7 +139,7 @@ function Picture({ entry, sizes, priority = false, mark = true, className = "" }
         sizes={sizes}
         priority={priority}
         unoptimized={!canOptimize(entry.image)}
-        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        className={`${entry.category === "Exhibition" ? "exhibition-image" : ""} object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100`}
       />
       {mark && isUpcoming(entry) && <UpcomingMark className="absolute left-3 top-3" />}
     </div>
@@ -180,7 +180,7 @@ export function FeaturedStory({ entry }) {
           <StretchedLink entry={entry} />
         </h2>
         {entry.summary && (
-          <p className="line-clamp-2 prose-line mt-4 max-w-[52ch] text-body text-soft">
+          <p className="prose-line mt-4 max-w-[52ch] text-lg leading-[1.75] text-soft">
             {entry.summary}
           </p>
         )}
@@ -197,7 +197,7 @@ export function FeaturedStory({ entry }) {
             </a>
           </p>
         )}
-        <ReadMore className="mt-6">Read the article</ReadMore>
+        <ReadMore className="mt-6">{entry.category === "Exhibition" ? "View exhibition details" : "Read the story"}</ReadMore>
       </div>
     </article>
   );
@@ -209,7 +209,7 @@ export function StoryCard({ entry, headingLevel = "h3" }) {
   const mapQuery = [entry.location, entry.address].filter(Boolean).join(", ");
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
   return (
-    <article className={`group relative flex h-full flex-col ${CARD_FOCUS}`}>
+    <article data-house-reveal="exhibition" className={`group relative flex h-full flex-col ${CARD_FOCUS}`}>
       <Picture
         entry={entry}
         sizes="(min-width: 1024px) 26rem, (min-width: 768px) 46vw, 100vw"
@@ -221,7 +221,7 @@ export function StoryCard({ entry, headingLevel = "h3" }) {
           <StretchedLink entry={entry} />
         </Heading>
         {entry.summary && (
-          <p className="line-clamp-2 prose-line mt-2.5 text-body text-soft">{entry.summary}</p>
+          <p className="prose-line mt-2.5 text-lg leading-[1.75] text-soft">{entry.summary}</p>
         )}
         {entry.address && (
           <p className="mt-2 text-[0.75rem] text-faint line-clamp-1">

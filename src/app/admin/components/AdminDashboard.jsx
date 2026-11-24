@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lockup } from "@/components/Logo";
 import { formatBookingDate } from "@/data/privateViewing";
@@ -12,67 +13,69 @@ import { SiteSettingsPanel } from "./SiteSettingsPanel";
    the two photographs of the house, kept in the single row of
    public.site_settings and edited as one form. It sits in the sidebar with
    the tables but opens SiteSettingsPanel instead of the records view. */
+const PREVIEW_PATHS = { jewellery_items: "/jewellery", wedding_jewellery_items: "/jewellery?category=bridal", news: "/news", founders: "/our-story", branches: "/#our-store", achievements: "/our-story", schemes: "/schemes", private_viewings: "/private-viewing", item_enquiries: "/jewellery", site_settings: "/" };
+
 const SETTINGS = {
   id: "site_settings",
   label: "Site Settings",
-  icon: "⚙️",
-  description: "Contact details, social media links, and the family & veena photographs",
+  icon: "·",
+  description: "Homepage background video, Our Story and contact details",
 };
 
 const TABLES = [
   {
     id: "jewellery_items",
     label: "Jewellery",
-    icon: "💎",
-    description: "Occasion, Daily, Baby, and Cocktail collection",
+    icon: "·",
+    description: "Occasion and Prêt pieces shown in the public catalogue",
   },
   {
     id: "wedding_jewellery_items",
     label: "Wedding",
-    icon: "💍",
-    description: "Bridal, Groom, and Engagement collections",
+    icon: "·",
+    description: "Bridal pieces shown in the public catalogue",
   },
   {
     id: "news",
-    label: "News & Dispatches",
-    icon: "📰",
+    label: "Exhibitions & News",
+    icon: "·",
     description: "Atelier stories, exhibitions, and press notes",
   },
   {
     id: "founders",
-    label: "Executors",
-    icon: "🏛️",
-    description: "Executive leadership, directorship offices, and bios",
+    label: "Our Story · Directors",
+    icon: "·",
+    description: "Director profiles, roles, and display order",
   },
   {
     id: "branches",
     label: "Store Branches",
-    icon: "📍",
+    icon: "·",
     description: "Flagship salons, regional showrooms, and consultation offices",
   },
   {
     id: "achievements",
-    label: "Achievements",
-    icon: "🏆",
-    description: "House milestones, awards, and foundational distinctions",
+    label: "Milestones of the House",
+    icon: "·",
+    description: "Awards and milestones displayed in Our Story",
   },
   {
     id: "schemes",
-    label: "Schemes",
-    icon: "🪙",
-    description: "Gold savings plans, accumulation schemes & member benefits",
+    label: "Jewellery Savings",
+    icon: "·",
+    description: "Jewellery purchase plans, benefits and redemption terms",
   },
   {
     id: "item_enquiries",
     label: "Enquiries & Leads",
-    icon: "📩",
+    icon: "·",
     description: "Client viewing requests and bespoke inquiries",
     customerSubmitted: true,
   },
   {
     id: "private_viewings",
     label: "Private Viewings",
-    icon: "🗓️",
+    icon: "·",
     description: "Appointments booked from the private viewing page",
     customerSubmitted: true,
   },
@@ -94,13 +97,14 @@ const NEXT_STATUS = {
 };
 
 const TONES = {
-  done: { borderColor: "rgba(16,185,129,0.3)", backgroundColor: "rgba(16,185,129,0.1)", color: "#34d399" },
-  working: { borderColor: "rgba(59,130,246,0.3)", backgroundColor: "rgba(59,130,246,0.1)", color: "#60a5fa" },
-  waiting: { borderColor: "rgba(245,158,11,0.3)", backgroundColor: "rgba(245,158,11,0.1)", color: "#fbbf24" },
-  stopped: { borderColor: "rgba(239,68,68,0.3)", backgroundColor: "rgba(239,68,68,0.1)", color: "#f87171" },
+  done: { borderColor: "rgba(16,185,129,0.3)", backgroundColor: "rgba(16,185,129,0.1)", color: "#166534" },
+  working: { borderColor: "rgba(59,130,246,0.3)", backgroundColor: "rgba(59,130,246,0.1)", color: "#1d4ed8" },
+  waiting: { borderColor: "rgba(245,158,11,0.3)", backgroundColor: "rgba(245,158,11,0.1)", color: "#92400e" },
+  stopped: { borderColor: "rgba(239,68,68,0.3)", backgroundColor: "rgba(239,68,68,0.1)", color: "#b91c1c" },
 };
 
 const statusTone = (row, table) => {
+  if (row.is_active === false) return TONES.stopped;
   if (row.status === "cancelled") return TONES.stopped;
   if (table === "founders") {
     return row.is_active !== false ? TONES.done : TONES.stopped;
@@ -117,7 +121,7 @@ const resolveImageUrl = (img) => {
   if (img.startsWith("http://") || img.startsWith("https://") || img.startsWith("/")) {
     return img;
   }
-  return `https://caifxloihrcrqtwqpatw.supabase.co/storage/v1/object/public/jewellery-images/${img}.webp`;
+  return `/photos/web/full/${img}.webp`;
 };
 
 function SidebarLink({ tab, active, onSelect }) {
@@ -127,8 +131,8 @@ function SidebarLink({ tab, active, onSelect }) {
       onClick={() => onSelect(tab.id)}
       className={`group flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors text-left ${
         active
-          ? "bg-[#9a6a3e]/15 text-[#e3bb93] border border-[#9a6a3e]/40 shadow-xs"
-          : "text-neutral-400 hover:bg-[#181c24] hover:text-white border border-transparent"
+          ? "bg-[#9a6a3e]/15 text-[#795434] border border-[#9a6a3e]/40 shadow-xs"
+          : "text-[#786955] hover:bg-[#fbf6ec] hover:text-[#35291f] border border-transparent"
       }`}
     >
       <span className="flex items-center gap-2 min-w-0 truncate">
@@ -136,7 +140,7 @@ function SidebarLink({ tab, active, onSelect }) {
         <span className="truncate">{tab.label}</span>
       </span>
       {active && (
-        <span className="h-1.5 w-1.5 rounded-full bg-[#9a6a3e] shrink-0 shadow-[0_0_6px_#9a6a3e]" />
+        <span className="h-1.5 w-1.5 rounded-full admin-primary bg-[#9a6a3e] shrink-0 shadow-[0_0_6px_#9a6a3e]" />
       )}
     </button>
   );
@@ -149,7 +153,7 @@ function LogoutButton({ onClick, pending, compact = false, className = "" }) {
       onClick={onClick}
       disabled={pending}
       title="Sign out of Admin Console"
-      className={`inline-flex items-center gap-2 rounded-md border border-[#2a303c] bg-[#161a22] text-xs font-medium text-neutral-300 transition-colors hover:border-red-500/40 hover:bg-red-950/30 hover:text-red-300 disabled:opacity-50 ${
+      className={`inline-flex items-center gap-2 rounded-md border border-[#d7c7af] bg-[#fbf6ec] text-xs font-medium text-[#35291f] transition-colors hover:border-red-500/40 hover:bg-red-950/30 hover:text-red-300 disabled:opacity-50 ${
         compact ? "px-2.5 py-1.5" : "px-3.5 py-2"
       } ${className}`}
     >
@@ -176,8 +180,11 @@ export function AdminDashboard({ user }) {
   const router = useRouter();
   const [activeTable, setActiveTable] = useState("jewellery_items");
   const [data, setData] = useState([]);
+  const [page, setPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [dataSource, setDataSource] = useState(null);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -214,10 +221,12 @@ export function AdminDashboard({ user }) {
     // Site Settings loads its own row; it is not one of the crud tables.
     if (activeTable === SETTINGS.id) return;
     setLoading(true);
+    setLoadError(null);
     try {
       const params = new URLSearchParams({
         table: activeTable,
-        limit: "150",
+        limit: "50",
+        page: String(page),
       });
       if (search) params.set("search", search);
       if (categoryFilter !== "all") params.set("category", categoryFilter);
@@ -230,17 +239,18 @@ export function AdminDashboard({ user }) {
       }
       const json = await res.json();
       if (seq !== fetchSeq.current) return;
-      if (json.error) throw new Error(json.error);
+      if (!res.ok || json.error) throw new Error(json.error || "Could not load records");
 
       setData(json.data || []);
+      setDataSource(json.source || "database");
       setTotalCount(json.count || 0);
     } catch (err) {
       if (seq !== fetchSeq.current) return;
-      showToast(err.message || "Failed to load records", "error");
+      setLoadError(err.message || "Could not load records");
     } finally {
       if (seq === fetchSeq.current) setLoading(false);
     }
-  }, [activeTable, search, categoryFilter, statusFilter, router]);
+  }, [activeTable, search, categoryFilter, statusFilter, router, page]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -312,6 +322,7 @@ export function AdminDashboard({ user }) {
       fetchData();
     } catch (err) {
       showToast(err.message, "error");
+      fetchData();
     }
   };
 
@@ -363,6 +374,7 @@ export function AdminDashboard({ user }) {
       setTotalCount(0);
       setLoading(true);
     }
+    setPage(1);
     setActiveTable(id);
     setSearch("");
     setCategoryFilter("all");
@@ -405,14 +417,14 @@ export function AdminDashboard({ user }) {
     : TABLES.find((t) => t.id === activeTable);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#0c0e12] text-neutral-200">
+    <div className="flex h-screen overflow-hidden bg-[#f2e8d7] text-[#35291f]">
       {/* ── Toast Notification ── */}
       {toast && (
         <div
           className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border px-5 py-3.5 shadow-2xl text-sm transition-all duration-300 ${
             toast.type === "error"
               ? "border-red-500/50 bg-red-950/90 text-red-200"
-              : "border-[#9a6a3e]/60 bg-[#1e1913] text-[#e3bb93]"
+              : "border-[#9a6a3e]/60 bg-[#1e1913] text-[#795434]"
           }`}
         >
           <span>{toast.type === "error" ? "⚠️" : "✓"}</span>
@@ -421,22 +433,22 @@ export function AdminDashboard({ user }) {
       )}
 
       {/* ── Fixed Sidebar with Compact Height & Scrollable Nav ── */}
-      <aside className="hidden lg:flex w-64 xl:w-72 shrink-0 h-screen sticky top-0 flex-col border-r border-[#1e232b] bg-[#101318] p-3.5 xl:p-4 overflow-hidden select-none">
+      <aside className="hidden lg:flex w-64 xl:w-72 shrink-0 h-screen sticky top-0 flex-col border-r border-[#d7c7af] bg-[#f2e8d7] p-3.5 xl:p-4 overflow-hidden select-none">
         {/* Brand Header */}
-        <div className="shrink-0 border-b border-[#1e232b] pb-3">
+        <div className="shrink-0 border-b border-[#d7c7af] pb-3">
           <Lockup className="h-6 w-auto text-[#9a6a3e]" title="Vasundhara" />
           <div className="mt-2 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
-            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-neutral-400">
-              Database Console
+            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-[#786955]">
+              Website administration
             </p>
           </div>
         </div>
 
         {/* Scrollable Table Switchers Area */}
         <nav className="flex-1 overflow-y-auto min-h-0 py-2.5 space-y-1 pr-1 overscroll-contain">
-          <p className="px-2 pb-1.5 text-[0.62rem] font-medium uppercase tracking-[0.22em] text-neutral-500">
-            Tables & Catalogues
+          <p className="px-2 pb-1.5 text-[0.62rem] font-medium uppercase tracking-[0.22em] text-[#786955]">
+            Content & collections
           </p>
           {TABLES.map((tab) => (
             <SidebarLink
@@ -447,27 +459,27 @@ export function AdminDashboard({ user }) {
             />
           ))}
 
-          <p className="px-2 pb-1.5 pt-3.5 text-[0.62rem] font-medium uppercase tracking-[0.22em] text-neutral-500">
+          <p className="px-2 pb-1.5 pt-3.5 text-[0.62rem] font-medium uppercase tracking-[0.22em] text-[#786955]">
             Website
           </p>
           <SidebarLink tab={SETTINGS} active={isSettings} onSelect={selectSection} />
         </nav>
 
         {/* User Info & Actions - Pinned at bottom */}
-        <div className="shrink-0 border-t border-[#1e232b] pt-3 mt-auto">
+        <div className="shrink-0 border-t border-[#d7c7af] pt-3 mt-auto">
           <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#9a6a3e]/40 bg-[#9a6a3e]/15 text-xs font-medium uppercase text-[#e3bb93]"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#9a6a3e]/40 bg-[#9a6a3e]/15 text-xs font-medium uppercase text-[#795434]"
             >
               {(user?.email || "A").charAt(0)}
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-medium text-white truncate">
+              <p className="text-xs font-medium text-[#35291f] truncate">
                 {user?.email || "Super Admin"}
               </p>
               <p className="text-[0.62rem] text-[#9a6a3e] uppercase tracking-wider">
-                Full Database Access
+                Website administrator
               </p>
             </div>
           </div>
@@ -482,16 +494,16 @@ export function AdminDashboard({ user }) {
       {/* ── Main Panel Content ── */}
       <main className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
         {/* Top bar for mobile & quick stats */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#1e232b] bg-[#101318]/90 backdrop-blur-md px-4 py-3.5 sm:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#d7c7af] bg-[#f2e8d7]/90 backdrop-blur-md px-4 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
             <div className="lg:hidden">
               <select
                 value={activeTable}
                 onChange={(e) => selectSection(e.target.value)}
                 aria-label="Section"
-                className="rounded-md border border-[#2a303c] bg-[#161a22] px-3 py-1.5 text-xs text-white"
+                className="rounded-md border border-[#d7c7af] bg-[#fbf6ec] px-3 py-1.5 text-xs text-[#35291f]"
               >
-                <optgroup label="Tables & Catalogues">
+                <optgroup label="Content & collections">
                   {TABLES.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.icon} {t.label}
@@ -506,42 +518,43 @@ export function AdminDashboard({ user }) {
               </select>
             </div>
             <div>
-              <h1 className="text-base sm:text-lg font-medium text-white flex items-center gap-2">
+              <h1 className="text-base sm:text-lg font-medium text-[#35291f] flex items-center gap-2">
                 <span>{currentTableMeta?.icon}</span>
                 <span>{currentTableMeta?.label}</span>
                 {!isSettings && (
-                  <span className="rounded-full border border-neutral-700 bg-neutral-800/80 px-2.5 py-0.5 text-[0.65rem] text-[#9a6a3e]">
+                  <span className="rounded-full border border-[#d7c7af] bg-[#e9dcc6]/80 px-2.5 py-0.5 text-[0.65rem] text-[#9a6a3e]">
                     {totalCount} rows
                   </span>
                 )}
               </h1>
-              <p className="hidden sm:block text-xs text-neutral-400">
+              <p className="hidden sm:block text-xs text-[#786955]">
                 {currentTableMeta?.description}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+            <Link href={PREVIEW_PATHS[activeTable] || "/"} target="_blank" className="rounded-md border border-[#d7c7af] px-3 py-2 text-xs text-[#795434] hover:bg-[#e9dcc6]">View website ↗</Link>
             {!isSettings && (
               <>
                 <button
                   type="button"
                   onClick={fetchData}
                   title="Refresh table"
-                  className="rounded-md border border-[#2a303c] bg-[#161a22] px-3 py-1.5 text-xs text-neutral-300 hover:text-white hover:border-neutral-500 transition-colors"
+                  className="rounded-md border border-[#d7c7af] bg-[#fbf6ec] px-3 py-1.5 text-xs text-[#35291f] hover:text-[#35291f] hover:border-neutral-500 transition-colors"
                 >
                   ↻ Refresh
                 </button>
-                <button
+                {!LEAD_TABLES.includes(activeTable) && <button
                   type="button"
                   onClick={() => {
                     setEditingRecord(null);
                     setModalOpen(true);
                   }}
-                  className="rounded-md bg-[#9a6a3e] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#83572e] transition-colors shadow-xs"
+                  className="rounded-md admin-primary bg-[#9a6a3e] px-3.5 py-1.5 text-xs font-medium text-[#35291f] hover:bg-[#83572e] transition-colors shadow-xs"
                 >
-                  {activeTable === "founders" ? "+ Add Executor" : activeTable === "schemes" ? "+ Add Scheme" : "+ Add Record"}
-                </button>
+                  {activeTable === "founders" ? "+ Add director" : activeTable === "schemes" ? "+ Add Scheme" : "+ Add Record"}
+                </button>}
               </>
             )}
             {/* The sidebar, and the log out in it, is desktop only — so
@@ -562,22 +575,22 @@ export function AdminDashboard({ user }) {
         ) : (
         <>
         {/* ── Filters & Search Control Bar ── */}
-        <div className="border-b border-[#1e232b] bg-[#13161c] px-4 py-3 sm:px-8">
+        <div className="border-b border-[#d7c7af] bg-[#fbf6ec] px-4 py-3 sm:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             {/* Search Input */}
             <div className="relative flex-1 max-w-md">
               <input
                 type="text"
-                placeholder="Search across columns..."
+                placeholder="Search records…"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-md border border-[#252b36] bg-[#1a1e27] px-3.5 py-1.5 text-xs text-white placeholder-neutral-500 focus:border-[#9a6a3e] focus:outline-none"
+                onChange={(e) => { setPage(1); setSearch(e.target.value); }}
+                className="w-full rounded-md border border-[#d7c7af] bg-[#fbf6ec] px-3.5 py-1.5 text-xs text-[#35291f] placeholder-[#978670] focus:border-[#9a6a3e] focus:outline-none"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-neutral-400 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#786955] hover:text-[#35291f]"
                 >
                   ✕
                 </button>
@@ -586,18 +599,18 @@ export function AdminDashboard({ user }) {
 
             {/* Actions & Export */}
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-neutral-500 hidden md:inline">Export:</span>
+              <span className="text-[#786955] hidden md:inline">Export:</span>
               <button
                 type="button"
                 onClick={() => handleExport("csv")}
-                className="rounded border border-[#2a303c] bg-[#161a22] px-2.5 py-1 text-neutral-400 hover:text-white hover:border-neutral-500"
+                className="rounded border border-[#d7c7af] bg-[#fbf6ec] px-2.5 py-1 text-[#786955] hover:text-[#35291f] hover:border-neutral-500"
               >
                 CSV
               </button>
               <button
                 type="button"
                 onClick={() => handleExport("json")}
-                className="rounded border border-[#2a303c] bg-[#161a22] px-2.5 py-1 text-neutral-400 hover:text-white hover:border-neutral-500"
+                className="rounded border border-[#d7c7af] bg-[#fbf6ec] px-2.5 py-1 text-[#786955] hover:text-[#35291f] hover:border-neutral-500"
               >
                 JSON
               </button>
@@ -605,38 +618,57 @@ export function AdminDashboard({ user }) {
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-3 border-b border-[#d7c7af] px-4 py-3 sm:px-8">
+          {["jewellery_items", "wedding_jewellery_items", "news"].includes(activeTable) && (
+            <select aria-label="Filter category" value={categoryFilter} onChange={(event) => { setPage(1); setCategoryFilter(event.target.value); }} className="rounded-md border border-[#d7c7af] bg-[#fbf6ec] px-3 py-2 text-sm text-[#35291f]">
+              <option value="all">All categories</option>
+              {(activeTable === "news" ? ["Exhibition", "Bridal Atelier", "Atelier Journal", "Heritage", "Announcement"] : ["bridal", "occasion", "pret"]).map((category) => <option key={category} value={category}>{category === "Exhibition" ? "Exhibitions" : category}</option>)}
+            </select>
+          )}
+          <select aria-label="Filter status" value={statusFilter} onChange={(event) => { setPage(1); setStatusFilter(event.target.value); }} className="rounded-md border border-[#d7c7af] bg-[#fbf6ec] px-3 py-2 text-sm text-[#35291f]">
+            <option value="all">All statuses</option>
+            {(LEAD_TABLES.includes(activeTable) ? Object.keys(NEXT_STATUS[activeTable]) : activeTable === "news" ? ["published", "draft"] : ["active", "inactive"]).map((status) => <option key={status} value={status}>{status}</option>)}
+          </select>
+          <span className="ml-auto text-xs text-[#786955]">{dataSource === "local" ? "Saved on this computer" : dataSource === "database" ? "Connected database" : ""}</span>
+        </div>
+
         {/* ── Dynamic Data Table View ── */}
         <div className="flex-1 overflow-auto p-4 sm:p-8">
-          {loading ? (
-            <div className="flex h-64 flex-col items-center justify-center gap-3 text-neutral-400">
+          {loadError ? (
+            <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-6 text-sm text-red-800">
+              <p>{loadError}</p>
+              <button type="button" onClick={fetchData} className="mt-3 underline underline-offset-4">Try again</button>
+            </div>
+          ) : loading ? (
+            <div className="flex h-64 flex-col items-center justify-center gap-3 text-[#786955]">
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#9a6a3e] border-t-transparent" />
               <p className="text-xs uppercase tracking-widest">
-                Querying Supabase Database...
+                Loading records…
               </p>
             </div>
           ) : data.length === 0 ? (
-            <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-[#252a33] bg-[#12151b] p-8 text-center">
-              <p className="text-sm font-medium text-neutral-300">
+            <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-[#d7c7af] bg-[#fbf6ec] p-8 text-center">
+              <p className="text-sm font-medium text-[#35291f]">
                 No records found in {currentTableMeta?.label ?? "this table"}
               </p>
-              <p className="mt-1 text-xs text-neutral-500">
-                Try clearing your search query or add a new record to get started.
+              <p className="mt-1 text-xs text-[#786955]">
+                {LEAD_TABLES.includes(activeTable) ? "Requests submitted through the website will appear here." : "Clear your filters or add a record to get started."}
               </p>
-              <button
+              {!LEAD_TABLES.includes(activeTable) && <button
                 type="button"
                 onClick={() => {
                   setEditingRecord(null);
                   setModalOpen(true);
                 }}
-                className="mt-4 rounded-md bg-[#9a6a3e] px-4 py-2 text-xs font-medium text-white hover:bg-[#83572e]"
+                className="mt-4 rounded-md admin-primary bg-[#9a6a3e] px-4 py-2 text-xs font-medium text-[#35291f] hover:bg-[#83572e]"
               >
-                {activeTable === "founders" ? "+ Add Executor Now" : activeTable === "schemes" ? "+ Add Scheme Now" : "+ Add Record Now"}
-              </button>
+                {activeTable === "founders" ? "+ Add director Now" : activeTable === "schemes" ? "+ Add Scheme Now" : "+ Add Record Now"}
+              </button>}
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-[#222731] bg-[#14171d] shadow-xl">
-              <table className="w-full text-left text-xs text-neutral-300 border-collapse">
-                <thead className="border-b border-[#222731] bg-[#181d24] uppercase tracking-wider text-[0.65rem] text-neutral-400">
+            <div className="overflow-x-auto rounded-xl border border-[#d7c7af] bg-[#fbf6ec] shadow-xl">
+              <table className="w-full text-left text-xs text-[#35291f] border-collapse">
+                <thead className="border-b border-[#d7c7af] bg-[#fbf6ec] uppercase tracking-wider text-[0.65rem] text-[#786955]">
                   <tr>
                     <th className="px-4 py-3.5">Record</th>
                     {(activeTable === "jewellery_items" ||
@@ -704,17 +736,17 @@ export function AdminDashboard({ user }) {
                     <th className="px-4 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1e232b]">
+                <tbody className="divide-y divide-[#d7c7af]">
                   {data.map((row) => (
                     <tr
                       key={row.id}
-                      className="hover:bg-[#181d26] transition-colors"
+                      className="hover:bg-[#fbf6ec] transition-colors"
                     >
                       {/* Column 1: Record Thumbnail & Primary Title */}
                       <td className="px-4 py-4 align-middle">
                         <div className="flex items-center gap-3.5 sm:gap-4">
                           {row.image ? (
-                            <div className="relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-xl border border-[#2d3442] bg-[#161a22] shadow-md group">
+                            <div className="relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-xl border border-[#2d3442] bg-[#fbf6ec] shadow-md group">
                               <Image
                                 src={resolveImageUrl(row.image)}
                                 alt={row.title || row.name || "item"}
@@ -725,34 +757,34 @@ export function AdminDashboard({ user }) {
                             </div>
                           ) : (
                             (!["item_enquiries", "private_viewings"].includes(activeTable)) && (
-                              <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-xl border border-[#252b37] bg-[#161a22] text-2xl text-neutral-500 shadow-sm select-none">
+                              <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-xl border border-[#252b37] bg-[#fbf6ec] text-2xl text-[#786955] shadow-sm select-none">
                                 {activeTable === "wedding_jewellery_items" ? "💍" : activeTable === "jewellery_items" ? "💎" : activeTable === "news" ? "📰" : activeTable === "branches" ? "📍" : activeTable === "achievements" ? "🏆" : activeTable === "schemes" ? "🪙" : "🏛️"}
                               </div>
                             )
                           )}
                           <div className="min-w-0 max-w-[20rem] sm:max-w-[28rem]">
-                            <p
+                            <button type="button" onClick={() => { setEditingRecord(row); setModalOpen(true); }}
                               title={row.title || row.name || row.item_title || "Untitled"}
-                              className="text-base sm:text-[1.08rem] font-medium text-white leading-snug tracking-tight line-clamp-2"
+                              className="text-base sm:text-[1.08rem] font-medium text-[#35291f] leading-snug tracking-tight line-clamp-2"
                             >
                               {row.title || row.name || row.item_title || "Untitled"}
-                            </p>
-                            <p className="mt-1 text-xs text-neutral-400 truncate">
+                            </button>
+                            <p className="mt-1 text-xs text-[#786955] truncate">
                               {activeTable === "private_viewings" ? (
                                 <>
-                                  <span className="font-medium text-[#e3bb93]">{row.reference}</span>
-                                  <span className="mx-1 text-neutral-600">·</span>
+                                  <span className="font-medium text-[#795434]">{row.reference}</span>
+                                  <span className="mx-1 text-[#786955]">·</span>
                                   <span>{row.phone}</span>
                                 </>
                               ) : (
                                 <>
                                   {row.code ? (
                                     <>
-                                      <span className="font-medium text-[#e3bb93]">{row.code}</span>
-                                      <span className="mx-1.5 text-neutral-600">·</span>
+                                      <span className="font-medium text-[#795434]">{row.code}</span>
+                                      <span className="mx-1.5 text-[#786955]">·</span>
                                     </>
                                   ) : null}
-                                  <span className="text-neutral-500">ID: {row.id}</span>
+                                  <span className="text-[#786955]">ID: {row.id}</span>
                                 </>
                               )}
                             </p>
@@ -765,20 +797,20 @@ export function AdminDashboard({ user }) {
                         activeTable === "wedding_jewellery_items") && (
                         <>
                           <td className="px-4 py-4 whitespace-nowrap align-middle">
-                            <span className="rounded border border-neutral-700 bg-neutral-800/60 px-2.5 py-1 text-xs font-medium uppercase tracking-wider text-[#e3bb93]">
+                            <span className="rounded border border-[#d7c7af] bg-[#e9dcc6]/60 px-2.5 py-1 text-xs font-medium uppercase tracking-wider text-[#795434]">
                               {row.category}
                             </span>
                           </td>
-                          <td className="px-4 py-4 text-neutral-400 whitespace-nowrap align-middle">
-                            <p className="text-sm font-medium text-white">
-                              {row.metal_type || "Gold"} {row.gold_quality || ""}
+                          <td className="px-4 py-4 text-[#786955] whitespace-nowrap align-middle">
+                            <p className="text-sm font-medium text-[#35291f]">
+                              {row.metal_type || "Not specified"} {row.gold_quality || ""}
                             </p>
-                            <p className="mt-0.5 text-xs text-neutral-400">
+                            <p className="mt-0.5 text-xs text-[#786955]">
                               {row.gross_weight_g ? `${row.gross_weight_g}g` : "N/A"} /{" "}
                               {row.net_weight_g ? `${row.net_weight_g}g` : "N/A"}
                             </p>
                           </td>
-                          <td className="px-4 py-4 text-sm text-neutral-300 max-w-[15rem] align-middle">
+                          <td className="px-4 py-4 text-sm text-[#35291f] max-w-[15rem] align-middle">
                             <p className="line-clamp-2 leading-relaxed">{row.stones || "N/A"}</p>
                           </td>
                         </>
@@ -788,20 +820,20 @@ export function AdminDashboard({ user }) {
                       {activeTable === "branches" && (
                         <>
                           <td className="px-4 py-4 whitespace-nowrap align-middle">
-                            <p className="text-base font-medium text-white">{row.name || row.city}</p>
-                            <p className="mt-0.5 text-xs text-[#e3bb93]">{row.city}</p>
+                            <p className="text-base font-medium text-[#35291f]">{row.name || row.city}</p>
+                            <p className="mt-0.5 text-xs text-[#795434]">{row.city}</p>
                           </td>
                           <td className="px-4 py-4 whitespace-nowrap align-middle">
-                            <span className="rounded border border-neutral-700 bg-neutral-800/60 px-2.5 py-1 text-xs uppercase tracking-wider text-neutral-300">
+                            <span className="rounded border border-[#d7c7af] bg-[#e9dcc6]/60 px-2.5 py-1 text-xs uppercase tracking-wider text-[#35291f]">
                               {row.kind || "Store"}
                             </span>
                           </td>
-                          <td className="px-4 py-4 text-xs text-neutral-300 max-w-[18rem] truncate align-middle">
+                          <td className="px-4 py-4 text-xs text-[#35291f] max-w-[18rem] truncate align-middle">
                             {row.address}
                           </td>
-                          <td className="px-4 py-4 text-neutral-300 whitespace-nowrap align-middle">
-                            <p className="text-sm text-white">{row.phone || "N/A"}</p>
-                            <p className="mt-0.5 text-xs text-neutral-400">{row.timings || "N/A"}</p>
+                          <td className="px-4 py-4 text-[#35291f] whitespace-nowrap align-middle">
+                            <p className="text-sm text-[#35291f]">{row.phone || "N/A"}</p>
+                            <p className="mt-0.5 text-xs text-[#786955]">{row.timings || "N/A"}</p>
                           </td>
                         </>
                       )}
@@ -810,27 +842,27 @@ export function AdminDashboard({ user }) {
                       {activeTable === "news" && (
                         <>
                           <td className="px-4 py-4 whitespace-nowrap align-middle">
-                            <span className="rounded border border-neutral-700 bg-neutral-800/60 px-2.5 py-1 text-xs uppercase tracking-wider text-[#e3bb93]">
+                            <span className="rounded border border-[#d7c7af] bg-[#e9dcc6]/60 px-2.5 py-1 text-xs uppercase tracking-wider text-[#795434]">
                               {row.category}
                             </span>
                           </td>
-                          <td className="px-4 py-4 text-xs text-neutral-300 whitespace-nowrap align-middle">
-                            <p className="font-medium text-white">{row.date}</p>
+                          <td className="px-4 py-4 text-xs text-[#35291f] whitespace-nowrap align-middle">
+                            <p className="font-medium text-[#35291f]">{row.date}</p>
                             {row.start_date && row.end_date && (
-                              <p className="mt-0.5 text-[0.7rem] text-[#e3bb93]">
+                              <p className="mt-0.5 text-[0.7rem] text-[#795434]">
                                 {row.start_date} – {row.end_date}
                               </p>
                             )}
                           </td>
-                          <td className="px-4 py-4 text-xs text-neutral-300 max-w-[16rem] align-middle">
-                            <p className="font-medium text-white truncate">{row.location || "N/A"}</p>
+                          <td className="px-4 py-4 text-xs text-[#35291f] max-w-[16rem] align-middle">
+                            <p className="font-medium text-[#35291f] truncate">{row.location || "N/A"}</p>
                             {row.address && (
-                              <p className="mt-0.5 text-[0.7rem] text-neutral-400 line-clamp-1">
+                              <p className="mt-0.5 text-[0.7rem] text-[#786955] line-clamp-1">
                                 {row.address}
                               </p>
                             )}
                           </td>
-                          <td className="px-4 py-4 text-xs sm:text-sm text-neutral-300 max-w-[18rem] truncate align-middle">
+                          <td className="px-4 py-4 text-xs sm:text-sm text-[#35291f] max-w-[18rem] truncate align-middle">
                             {row.summary}
                           </td>
                         </>
@@ -840,10 +872,10 @@ export function AdminDashboard({ user }) {
                       {activeTable === "founders" && (
                         <>
                           <td className="px-4 py-4 whitespace-nowrap align-middle">
-                            <p className="text-base font-medium text-white">{row.role}</p>
-                            <p className="mt-0.5 text-xs text-neutral-400">{row.rank}</p>
+                            <p className="text-base font-medium text-[#35291f]">{row.role}</p>
+                            <p className="mt-0.5 text-xs text-[#786955]">{row.rank}</p>
                           </td>
-                          <td className="px-4 py-4 text-xs sm:text-sm text-neutral-300 max-w-[22rem] truncate align-middle">
+                          <td className="px-4 py-4 text-xs sm:text-sm text-[#35291f] max-w-[22rem] truncate align-middle">
                             {row.body}
                           </td>
                         </>
@@ -853,14 +885,14 @@ export function AdminDashboard({ user }) {
                       {activeTable === "achievements" && (
                         <>
                           <td className="px-4 py-4 whitespace-nowrap align-middle">
-                            <span className="rounded border border-[#9a6a3e]/40 bg-[#9a6a3e]/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#e3bb93]">
+                            <span className="rounded border border-[#9a6a3e]/40 bg-[#9a6a3e]/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#795434]">
                               {row.highlight}
                             </span>
                           </td>
-                          <td className="px-4 py-4 text-xs text-neutral-400 whitespace-nowrap align-middle">
+                          <td className="px-4 py-4 text-xs text-[#786955] whitespace-nowrap align-middle">
                             {row.subtitle}
                           </td>
-                          <td className="px-4 py-4 text-xs sm:text-sm text-neutral-300 max-w-[22rem] truncate align-middle">
+                          <td className="px-4 py-4 text-xs sm:text-sm text-[#35291f] max-w-[22rem] truncate align-middle">
                             {row.description}
                           </td>
                         </>
@@ -870,10 +902,10 @@ export function AdminDashboard({ user }) {
                       {activeTable === "schemes" && (
                         <>
                           <td className="px-4 py-4 whitespace-nowrap align-middle">
-                            <span className="rounded border border-[#9a6a3e]/40 bg-[#9a6a3e]/15 px-2.5 py-1 text-xs font-semibold text-[#e3bb93]">
+                            <span className="rounded border border-[#9a6a3e]/40 bg-[#9a6a3e]/15 px-2.5 py-1 text-xs font-semibold text-[#795434]">
                               {row.badge || "Scheme"}
                             </span>
-                            <p className="mt-1 text-[0.72rem] text-neutral-400 max-w-[14rem] truncate">
+                            <p className="mt-1 text-[0.72rem] text-[#786955] max-w-[14rem] truncate">
                               {row.tagline || ""}
                             </p>
                           </td>
@@ -882,10 +914,10 @@ export function AdminDashboard({ user }) {
                               {row.duration_months ? `${row.duration_months} Months` : "11 Months"}
                             </span>
                           </td>
-                          <td className="px-4 py-4 whitespace-nowrap align-middle text-xs text-neutral-300">
-                            <p className="font-medium text-white">{row.monthly_amount || "Flexible"}</p>
+                          <td className="px-4 py-4 whitespace-nowrap align-middle text-xs text-[#35291f]">
+                            <p className="font-medium text-[#35291f]">{row.monthly_amount || "Flexible"}</p>
                           </td>
-                          <td className="px-4 py-4 text-xs text-[#e3bb93] max-w-[18rem] truncate align-middle">
+                          <td className="px-4 py-4 text-xs text-[#795434] max-w-[18rem] truncate align-middle">
                             {row.bonus_benefit || "Standard Benefits"}
                           </td>
                         </>
@@ -895,21 +927,21 @@ export function AdminDashboard({ user }) {
                       {activeTable === "item_enquiries" && (
                         <>
                           <td className="px-4 py-4 whitespace-nowrap align-middle">
-                            <p className="text-base font-medium text-white">{row.item_title}</p>
-                            <p className="mt-0.5 text-xs text-neutral-400">
+                            <p className="text-base font-medium text-[#35291f]">{row.item_title}</p>
+                            <p className="mt-0.5 text-xs text-[#786955]">
                               Code: {row.item_code} · {row.enquiry_type}
                             </p>
                           </td>
                           <td className="px-4 py-4 whitespace-nowrap align-middle">
-                            <p className="text-sm font-medium uppercase text-[#e3bb93]">
+                            <p className="text-sm font-medium uppercase text-[#795434]">
                               {row.contact_via}
                             </p>
-                            <p className="text-xs text-neutral-400">{row.phone || row.email || "N/A"}</p>
+                            <p className="text-xs text-[#786955]">{row.phone || row.email || "N/A"}</p>
                           </td>
-                          <td className="px-4 py-4 text-xs sm:text-sm text-neutral-400 max-w-[16rem] truncate align-middle">
+                          <td className="px-4 py-4 text-xs sm:text-sm text-[#786955] max-w-[16rem] truncate align-middle">
                             {row.message || "N/A"}
                           </td>
-                          <td className="px-4 py-4 text-xs text-neutral-400 whitespace-nowrap align-middle">
+                          <td className="px-4 py-4 text-xs text-[#786955] whitespace-nowrap align-middle">
                             {row.created_at ? new Date(row.created_at).toLocaleDateString() : "N/A"}
                           </td>
                         </>
@@ -919,20 +951,22 @@ export function AdminDashboard({ user }) {
                       {activeTable === "private_viewings" && (
                         <>
                           <td className="px-4 py-4 whitespace-nowrap align-middle">
-                            <p className="text-base font-medium text-white">{row.branch_city}</p>
-                            <p className="mt-0.5 text-xs text-neutral-400">{row.branch_id}</p>
+                            <p className="text-base font-medium text-[#35291f]">{row.branch_city}</p>
+                            <p className="mt-0.5 text-xs text-[#786955]">{row.branch_id}</p>
                           </td>
                           <td className="px-4 py-4 whitespace-nowrap align-middle">
-                            <p className="text-sm font-medium text-white">{formatBookingDate(row.preferred_date)}</p>
-                            <p className="mt-0.5 text-xs text-[#e3bb93]">{row.preferred_time}</p>
+                            <p className="text-sm font-medium text-[#35291f]">{formatBookingDate(row.preferred_date)}</p>
+                            <p className="mt-0.5 text-xs text-[#795434]">{row.preferred_time}</p>
                           </td>
-                          <td className="px-4 py-4 text-xs sm:text-sm text-neutral-300 max-w-[14rem] align-middle">
+                          <td className="px-4 py-4 text-xs sm:text-sm text-[#35291f] max-w-[14rem] align-middle">
                             <p className="truncate font-medium">{row.viewing_type}</p>
+                            {row.guest_email && <p className="mt-1 break-all text-xs text-[#35291f]">{row.guest_email}</p>}
+                            {row.guest_message && <p className="mt-1 whitespace-pre-wrap break-words text-xs text-[#35291f]">{row.guest_message}</p>}
                             {row.piece && (
-                              <p className="truncate text-xs text-neutral-400">Piece: {row.piece}</p>
+                              <p className="truncate text-xs text-[#786955]">Piece: {row.piece}</p>
                             )}
                           </td>
-                          <td className="px-4 py-4 text-xs text-neutral-400 whitespace-nowrap align-middle">
+                          <td className="px-4 py-4 text-xs text-[#786955] whitespace-nowrap align-middle">
                             {row.created_at
                               ? new Date(row.created_at).toLocaleString("en-IN", {
                                   dateStyle: "medium",
@@ -986,7 +1020,7 @@ export function AdminDashboard({ user }) {
                               setEditingRecord(row);
                               setModalOpen(true);
                             }}
-                            className="rounded-lg border border-[#2a303c] bg-[#1a1e27] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#9a6a3e] hover:text-white hover:bg-[#222733] transition-colors shadow-xs"
+                            className="rounded-lg border border-[#d7c7af] bg-[#fbf6ec] px-3 py-1.5 text-xs font-medium text-[#35291f] hover:border-[#9a6a3e] hover:text-[#35291f] hover:bg-[#d7c7af] transition-colors shadow-xs"
                           >
                             {currentTableMeta?.customerSubmitted ? "View" : "Edit"}
                           </button>
@@ -1003,6 +1037,13 @@ export function AdminDashboard({ user }) {
                   ))}
                 </tbody>
               </table>
+              <div className="flex items-center justify-between gap-4 border-t border-[#d7c7af] px-4 py-4 text-xs text-[#786955]">
+                <span>Showing {(page - 1) * 50 + 1}–{Math.min(page * 50, totalCount)} of {totalCount}</span>
+                <div className="flex gap-3">
+                  <button type="button" disabled={page === 1} onClick={() => setPage((value) => value - 1)} className="disabled:opacity-40">Previous</button>
+                  <button type="button" disabled={page * 50 >= totalCount} onClick={() => setPage((value) => value + 1)} className="disabled:opacity-40">Next</button>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -1027,13 +1068,13 @@ export function AdminDashboard({ user }) {
       {/* ── Delete Confirmation Dialog ── */}
       {deletingRecord && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fadeIn">
-          <div className="w-full max-w-md rounded-xl border border-red-900/50 bg-[#161414] p-6 shadow-2xl text-neutral-200">
+          <div className="w-full max-w-md rounded-xl border border-red-900/50 bg-[#161414] p-6 shadow-2xl text-[#35291f]">
             <h3 className="text-lg font-medium text-red-400 flex items-center gap-2">
               <span>⚠️</span> Delete Record Permanently?
             </h3>
-            <p className="mt-3 text-xs leading-relaxed text-neutral-300">
+            <p className="mt-3 text-xs leading-relaxed text-[#35291f]">
               Are you sure you want to delete{" "}
-              <strong className="text-white">
+              <strong className="text-[#35291f]">
                 {deletingRecord.title || deletingRecord.name || deletingRecord.code || "this row"}
               </strong>{" "}
               from <span className="text-[#9a6a3e]">{currentTableMeta?.label ?? "this table"}</span>?
@@ -1044,7 +1085,7 @@ export function AdminDashboard({ user }) {
               <button
                 type="button"
                 onClick={() => setDeletingRecord(null)}
-                className="rounded-md px-4 py-2 text-xs text-neutral-400 hover:bg-neutral-800 transition-colors"
+                className="rounded-md px-4 py-2 text-xs text-[#786955] hover:bg-[#e9dcc6] transition-colors"
               >
                 Cancel
               </button>
@@ -1052,7 +1093,7 @@ export function AdminDashboard({ user }) {
                 type="button"
                 disabled={isDeleting}
                 onClick={handleDeleteConfirm}
-                className="rounded-md bg-red-700 px-4 py-2 text-xs font-medium text-white hover:bg-red-600 disabled:opacity-50 transition-colors"
+                className="rounded-md bg-red-700 px-4 py-2 text-xs font-medium text-[#35291f] hover:bg-red-600 disabled:opacity-50 transition-colors"
               >
                 {isDeleting ? "Deleting..." : "Yes, Delete Record"}
               </button>

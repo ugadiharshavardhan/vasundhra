@@ -1,127 +1,46 @@
+import { RevealWords } from "./RevealWords";
 import Link from "next/link";
-
-import { GalleryWall } from "./GalleryWall";
+import { SalonArchiveCarousel } from "./SalonArchiveCarousel";
 import { Ground, Motif, TONE } from "./Folio";
 
-/* The way in to the salon archive, on the landing page.
-   ══════════════════════════════════════════════════════════════════════
-
-   The archive is the one part of the house that cannot be summarised in
-   type: there are hundreds of photographs and the point being made is
-   that there are hundreds of them. So the section does not describe the
-   Gallery, it runs it — the same drifting wall that heads the Gallery
-   route (GalleryWall), with the photographs sliding past each other in
-   perspective. A visitor who presses a tile here arrives at the page the
-   wall came from and finds the wall already there, still turning.
-
-   It replaces three still photographs in a row, which said "there are
-   more of these" in the one way a grid of three cannot show.
-
-   The intro keeps to the page's left margin and the wall takes the rest
-   of the width, running on past the right edge of the screen: the same
-   division as the Gallery's own head, so the two read as one thing seen
-   twice. On a phone they stack, the words first.
-
-   It stands above the exhibitions: the archive is what the house has
-   made, and the exhibitions are where to go and see it, which is the
-   order those two want to be read in. */
 export function GalleryIntro({ plates = [] }) {
-  /* The wall wants its tiles shuffled. Straight from the catalogue the
-     photographs arrive grouped — every bridal piece, then every groom
-     piece — and the columns then drift past each other showing three
-     variations on the same necklace at once. A fixed stride through the
-     list breaks the grouping up without any randomness, so the server and
-     the client lay the wall out identically and the section does not
-     change every time the page is built. */
-  const shuffled = spread(plates);
+  const groups = Map.groupBy(plates.filter((plate) => plate.thumb), (plate) => plate.category);
+  const items = [];
+  // Interleave collections so each column shows a mix of the house's work.
+  for (let index = 0; items.length < 24; index++) {
+    const row = [...groups.values()].map((group) => group[index]).filter(Boolean);
+    if (!row.length) break;
+    for (const plate of row) {
+      items.push({ image: plate.thumb, alt: plate.alt || plate.title, code: plate.code || plate.id });
+    }
+  }
 
-  if (shuffled.length < MIN_TILES) return null;
-
-  const items = shuffled.map((plate) => ({
-    image: plate.thumb,
-    title: plate.title,
-  }));
+  if (!items.length) return null;
 
   return (
-    <section
-      id="gallery"
-      aria-labelledby="gallery-intro-heading"
-      className="relative scroll-mt-[var(--header-h)] overflow-x-clip py-12 sm:py-16 md:py-20"
-    >
+    <section id="gallery" aria-labelledby="gallery-intro-heading" className="relative overflow-x-clip py-12 sm:py-20">
       <Ground tone={TONE.gallery} />
       <Motif
-        name="lotus-ledge"
-        opacity={0.45}
-        sizes="10rem"
-        className="bottom-0 left-0 hidden w-[8rem] lg:block xl:w-[10rem]"
+        name="rider"
+        sketch
+        flip
+        opacity={0.48}
+        sizes="12rem"
+        className="bottom-0 -left-4 hidden w-[9rem] md:block xl:w-[12rem]"
       />
-
-      <div className="relative flex flex-col lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center lg:gap-x-8 lg:pl-[max(2.5rem,calc((100vw-84rem)/2+2.5rem))]">
-        {/* On mobile, animation comes first */}
-        <div className="order-1 lg:order-2 relative h-[18rem] sm:h-[24rem] lg:h-[min(68vh,36rem)]">
-          <GalleryWall
-            items={items}
-            href="/jewellery"
-            label="The salon archive, drifting. Press a photograph to open the jewellery archive."
-          />
-        </div>
-
-        {/* On mobile, content and button come AFTER the animation */}
-        <div className="order-2 lg:order-1 relative z-10 px-4 pt-6 sm:px-8 sm:pt-8 lg:px-0 lg:pt-0">
-          <p className="stamp text-faint">The salon archive</p>
-          <h2
-            id="gallery-intro-heading"
-            className="mt-2.5 max-w-[18ch] text-section leading-[1.1]"
-          >
-            A closer look at our world
+      <div className="relative mx-auto grid max-w-[84rem] items-center gap-8 px-4 sm:px-8 lg:grid-cols-[1fr_1.5fr] lg:gap-16 lg:px-10">
+        <div data-house-reveal="heading">
+          <p className="stamp text-bark">Discover Vasundhara</p>
+          <h2 id="gallery-intro-heading" className="mt-3 text-[clamp(2.35rem,4vw,4rem)] leading-none">
+            <RevealWords text="Find what feels like you." />
           </h2>
-          {/* The way in is a button rather than the underlined link it was. */}
-          <Link
-            href="/jewellery"
-            className="script mt-6 inline-flex items-center gap-3 border border-earth/50 px-6 py-3 text-earth transition-colors hover:border-earth hover:bg-earth hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-earth sm:mt-8"
-          >
-            Explore jewellery
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              viewBox="0 0 18 10"
-              className="h-2.5 w-[1.1rem] transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
-            >
-              <path
-                d="M0 5h16M12.5 1.5 16 5l-3.5 3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.1"
-              />
-            </svg>
+          <p className="mt-4 max-w-[35ch] text-lg leading-relaxed text-ink/80">Explore the forms, settings and details that draw you in. A familiar favourite, perhaps, or something you hadn’t imagined wearing.</p>
+          <Link href="/jewellery" className="salon-text-link mt-4 text-earth">
+            Explore all jewellery <span aria-hidden="true">↗</span>
           </Link>
         </div>
+        <SalonArchiveCarousel items={items} />
       </div>
     </section>
   );
 }
-
-/* Below this the wall has too few tiles to fill its columns and repeats
-   itself visibly; the section is better not shown at all. */
-const MIN_TILES = 8;
-
-/* Walk the list in a stride that shares no factor with its length, so it
-   comes back round having touched every item exactly once, in an order
-   that no longer follows the grouping it arrived in. */
-function spread(plates) {
-  const usable = plates.filter((plate) => plate?.thumb);
-  const n = usable.length;
-  if (n < 3) return usable;
-
-  let stride = Math.max(3, Math.round(n / 7));
-  while (stride > 1 && gcd(stride, n) !== 1) stride -= 1;
-  if (stride < 2) return usable;
-
-  const out = [];
-  for (let i = 0, at = 0; i < n; i += 1, at = (at + stride) % n) {
-    out.push(usable[at]);
-  }
-  return out;
-}
-
-const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));

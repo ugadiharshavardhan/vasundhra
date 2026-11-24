@@ -8,6 +8,7 @@ const SESSION_SECRET =
   "vasundhara-diamond-roof-admin-secret-key-2026";
 
 export function signToken(payload) {
+  if (process.env.NODE_ENV === "production" && !process.env.SUPABASE_SERVICE_ROLE_KEY && !process.env.ADMIN_SESSION_SECRET) throw new Error("Administrator session signing is not configured.");
   const data = JSON.stringify({ ...payload, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
   const hmac = crypto.createHmac("sha256", SESSION_SECRET);
   hmac.update(data);
@@ -17,13 +18,14 @@ export function signToken(payload) {
 
 export function verifyToken(token) {
   try {
+    if (process.env.NODE_ENV === "production" && !process.env.SUPABASE_SERVICE_ROLE_KEY && !process.env.ADMIN_SESSION_SECRET) return null;
     if (!token) return null;
     const raw = Buffer.from(token, "base64url").toString("utf-8");
     const { data, signature } = JSON.parse(raw);
     const hmac = crypto.createHmac("sha256", SESSION_SECRET);
     hmac.update(data);
     const expected = hmac.digest("hex");
-    if (signature !== expected) return null;
+    if (typeof signature !== "string" || signature.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return null;
 
     const parsed = JSON.parse(data);
     if (parsed.exp && parsed.exp < Date.now()) return null;
@@ -41,8 +43,8 @@ export async function getAdminSession() {
 }
 
 export function getExpectedCredentials() {
-  const email = (process.env.ADMIN_EMAIL || "admin@vasundharadiamondroof.com").toLowerCase().trim();
-  const password = process.env.ADMIN_PASSWORD || "vasundhara2026";
+  const email = (process.env.ADMIN_EMAIL || (process.env.NODE_ENV === "production" ? "" : "admin@vasundharadiamondroof.com")).toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === "production" ? "" : "vasundhara2026");
   return { email, password };
 }
 

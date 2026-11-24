@@ -1,163 +1,90 @@
+import { RevealWords } from "./RevealWords";
 import Image from "next/image";
-
-import { Ground, Motif, TONE } from "./Folio";
-import { getFounders } from "@/lib/founders";
+import Link from "next/link";
+import { Ground, TONE } from "./Folio";
 import { canOptimize } from "@/lib/imageUrl";
 import { getSiteSettings } from "@/lib/siteSettings";
 
-/* A family legacy.
-   ══════════════════════════════════════════════════════════════════════
+const FAMILY_PHOTO = "/our-story/family.jpeg";
 
-   The family photograph in a thin gold frame on the left, the title and a
-   single line of copy beside it, and under them the founders, one small
-   card each. Names and offices come from the dashboard's founders, so the
-   cards follow whatever the roster is.
-
-   On a phone the order is title, photograph, line; from lg the title and
-   the line stand in the right column and the photograph spans both rows.
-   The frame is drawn, not an image: a hairline box with a square set at
-   each corner, and the photograph a few pixels inside it. */
-
-const FALLBACK_PHOTO = "/our-story/family.jpeg";
-
-export async function FamilyLegacy() {
-  const [settings, founders] = await Promise.all([getSiteSettings(), getFounders()]);
-  const rawPhoto = settings?.family_photo;
-  const photo =
-    !rawPhoto || rawPhoto.includes("Vasundhara4977")
-      ? FALLBACK_PHOTO
-      : rawPhoto;
-  const photoAlt =
-    settings?.family_photo_alt ||
-    "The Kasaraneni family, founders of Vasundhara Diamond Roof";
+export function HeritageChapter({ settings, fullStory = false, founders = [], achievements = [] }) {
+  const photo = settings?.family_photo || FAMILY_PHOTO;
+  const alt = settings?.family_photo_alt || "The Kasaraneni family in a group portrait";
 
   return (
-    <section
-      id="family"
-      aria-labelledby="family-heading"
-      className="relative overflow-x-clip"
-    >
-      <Ground tone={TONE.family} />
-      <Motif
-        name="bough-dome"
-        opacity={0.5}
-        sizes="16rem"
-        className="-top-6 left-0 hidden w-[11rem] md:block xl:w-[14rem]"
-      />
-      <Motif
-        name="fort-deer"
-        opacity={0.55}
-        sizes="30rem"
-        className="-bottom-2 left-0 hidden w-[20rem] md:block xl:w-[27rem]"
-      />
-      <Motif
-        name="rider"
-        opacity={0.5}
-        sizes="13rem"
-        className="right-0 top-[8%] hidden w-[10rem] lg:block xl:w-[13rem]"
-      />
-      <Motif
-        name="lotus-ledge"
-        flip
-        opacity={0.5}
-        sizes="9rem"
-        className="-bottom-2 right-0 w-[6rem] sm:w-[7.5rem] lg:w-[9rem]"
-      />
+    <section id="family" aria-labelledby="family-heading" className="relative scroll-mt-[var(--header-h)]">
+      <Ground tone={TONE.heritage} />
+      <div className={fullStory ? "relative mx-auto max-w-[76rem] px-5 py-10 sm:px-10 sm:py-14 lg:px-14" : "relative mx-auto max-w-[84rem] px-5 py-14 sm:px-10 sm:py-20 lg:px-14 lg:py-24"}>
+        <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16">
+          <div data-house-reveal="heading" className="lg:order-2">
+            <p className="stamp text-bark">{fullStory ? "Hyderabad · Since 1997" : "Our story"}</p>
+            <h2 id="family-heading" className={fullStory ? "mt-3 max-w-[23ch] text-[clamp(1.6rem,2.45vw,2.15rem)] leading-[1.15] tracking-[-0.02em]" : "mt-3 text-[clamp(2.25rem,4.3vw,3.85rem)] leading-[1.02] tracking-[-0.025em]"}>
+              <RevealWords text={fullStory ? settings?.heritage_heading || "Tradition, with room for your own expression." : "Jewellery is personal. So is our approach."} />
+            </h2>
+            <p className={fullStory ? "mt-5 max-w-[42ch] text-lg leading-[1.75] text-ink/80" : "mt-5 max-w-[42ch] border-t border-gold/55 pt-5 text-[clamp(1.05rem,1.6vw,1.28rem)] leading-relaxed text-ink/80"}>
+              {fullStory
+                ? settings?.heritage_description || "A familiar form or a detail that reminds you of home can make a piece feel like yours. Our collections carry those connections forward."
+                : "Founded in Hyderabad in 1997, Vasundhara makes jewellery for the traditions, celebrations and small details that make it personal."}
+            </p>
+            {!fullStory && (
+              <Link href="/our-story#family" className="salon-text-link mt-3 text-bark">
+                Discover our story <span aria-hidden="true">↗</span>
+              </Link>
+            )}
 
-      <div className="relative mx-auto max-w-[84rem] px-5 py-14 sm:px-10 sm:py-20 lg:px-14 lg:py-24 xl:px-20">
-        {/* The title stands over the photograph, centred on it, and the
-            photograph is centred in the section under it.
-
-            The two used to sit side by side, the photograph filling a wide
-            left column and the words stacked in a narrow right one. The
-            family photograph is the subject of this section, and a subject
-            reads as the subject when it is in the middle with its name
-            above it — off to one side with a column of type beside it, it
-            read as an illustration to the words. */}
-        <div className="text-center">
-          <p className="stamp text-soft">A family legacy</p>
-          <h2
-            id="family-heading"
-            className="font-title mt-4 text-[clamp(1.9rem,1.3rem+2.4vw,3.2rem)] font-medium leading-[1.12] tracking-[-0.015em] text-earth"
-          >
-            Bound by More Than Gold
-          </h2>
-          <span
-            aria-hidden="true"
-            className="mx-auto mt-6 block h-px w-14 bg-earth/60"
-          />
-        </div>
-
-        {/* Held to a measure of its own rather than the section's full
-            width: at 84rem the photograph became the whole page, and the
-            margins the miniatures stand in closed up. */}
-        <div className="mx-auto mt-10 max-w-[58rem] sm:mt-12 lg:mt-14">
-          <div className="relative border border-gold/50 p-[6px]">
-            <Corner className="-left-[3px] -top-[3px]" />
-            <Corner className="-right-[3px] -top-[3px]" />
-            <Corner className="-bottom-[3px] -left-[3px]" />
-            <Corner className="-bottom-[3px] -right-[3px]" />
-            <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full overflow-hidden bg-tan">
+          </div>
+          <figure data-house-reveal="portrait" className="lg:order-1">
+            <div className="house-heritage-frame relative aspect-[1339/1174] border border-gold/35 bg-leaf/35">
               <Image
                 src={photo}
-                alt={photoAlt}
+                alt={alt}
                 fill
-                sizes="(min-width: 1024px) 58rem, 100vw"
-                className="object-cover object-[50%_8%]"
+                sizes="(min-width: 1024px) 38rem, 92vw"
                 unoptimized={!canOptimize(photo)}
+                className="object-contain"
               />
             </div>
-          </div>
-
-          <p className="font-description mx-auto mt-7 max-w-[34ch] text-center text-[1.05rem] leading-[1.55] text-soft sm:text-[1.15rem]">
-            Jewellery that carries our story, your tomorrow.
-          </p>
+            <figcaption className="mt-3 text-sm text-ink/75">The Kasaraneni family</figcaption>
+          </figure>
         </div>
 
         {founders.length > 0 && (
-          <div className="mt-12 sm:mt-16 lg:mt-20">
-            <div className="flex items-center justify-center gap-5">
-              <span aria-hidden="true" className="h-px w-10 bg-earth/25 sm:w-16" />
-              <h3 className="stamp text-soft">The Founders</h3>
-              <span aria-hidden="true" className="h-px w-10 bg-earth/25 sm:w-16" />
-            </div>
-
-            <ul className="mx-auto mt-7 grid max-w-[66rem] grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-3 lg:gap-4">
+          <div className="mt-9 border-t border-gold/45 pt-7 sm:mt-12">
+            <h3 className="text-2xl text-earth">The people behind Vasundhara</h3>
+            <ul className="mt-4 grid grid-cols-1 gap-x-7 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
               {founders.map((person) => (
-                <li
-                  key={person.id ?? person.name}
-                  className="relative flex flex-col items-center border border-gold/35 bg-[#fbf3e3]/60 px-3 py-4 sm:px-5 sm:py-6 text-center shadow-xs"
-                >
-                  {/* the inner rule */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-[3px] border border-gold/20"
-                  />
-                  <h4 className="font-title text-[0.88rem] sm:text-[1.05rem] font-medium leading-snug tracking-normal text-earth">
-                    {person.name}
-                  </h4>
-                  {person.role && (
-                    <p className="stamp mt-1.5 sm:mt-2.5 max-w-[24ch] !text-[0.52rem] sm:!text-[0.56rem] !leading-[1.4] text-faint">
-                      {person.role}
-                    </p>
-                  )}
-                  <span aria-hidden="true" className="mt-2.5 sm:mt-3.5 block h-px w-6 sm:w-8 bg-earth/30" />
+                <li key={person.id ?? person.name} className="border-b border-gold/35 py-3">
+                  <h4 className="text-lg leading-snug text-ink">{person.name}</h4>
+                  {person.role && <p className="mt-2 text-base leading-relaxed text-ink/80">{person.role}</p>}
                 </li>
               ))}
             </ul>
           </div>
         )}
+
+        {fullStory && achievements.length > 0 && (
+          <div id="milestones" className="mt-10 scroll-mt-[var(--header-h)] border-t border-gold/45 pt-7 sm:mt-14">
+            <p className="stamp text-bark">A journey of distinction</p>
+            <h3 className="mt-3 text-[clamp(1.6rem,2.6vw,2.2rem)] text-earth">Milestones of the House</h3>
+            <ol className="mt-7 grid gap-x-9 gap-y-7 sm:grid-cols-2">
+              {achievements.map((milestone) => (
+                <li data-house-milestone key={milestone.id || milestone.title} className="border-t border-gold/40 pt-5">
+                  <p className="text-3xl text-earth/85">{milestone.highlight}</p>
+                  <h4 className="mt-3 max-w-[34ch] text-lg leading-snug text-earth">{milestone.title}</h4>
+                  <p className="mt-3 max-w-[52ch] text-base leading-[1.75] text-ink/80">{milestone.description}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+
       </div>
     </section>
   );
 }
 
-/* A small square standing on a corner of the frame. */
-function Corner({ className }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`absolute h-[6px] w-[6px] border border-gold/60 bg-[#f6ead3] ${className}`}
-    />
-  );
+export async function FamilyLegacy() {
+  const settings = await getSiteSettings();
+  return <HeritageChapter settings={settings} />;
 }

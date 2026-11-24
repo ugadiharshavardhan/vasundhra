@@ -1,3 +1,4 @@
+import { contentRoot } from "@/lib/contentRoot";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getAdminSession } from "@/lib/adminAuth";
@@ -7,6 +8,8 @@ import path from "node:path";
 const BUCKET_NAME = "jewellery-images";
 const MAX_FILE_SIZE = 35 * 1024 * 1024; // 35MB for audio / high-res photos
 const ALLOWED_MIME_TYPES = [
+  "video/mp4",
+  "video/webm",
   "image/jpeg",
   "image/png",
   "image/webp",
@@ -59,15 +62,15 @@ export async function POST(request) {
     if (!ALLOWED_MIME_TYPES.includes(fileType)) {
       return NextResponse.json(
         {
-          error: `Unsupported file format (${file.type}). Allowed formats: Images (JPEG, PNG, WebP, AVIF, GIF) or Audio (MP3, WAV, OGG, M4A).`,
+          error: `Unsupported file format (${file.type}). Allowed formats: Images (JPEG, PNG, WebP, AVIF, GIF) Audio (MP3, WAV, OGG, M4A), or Video (MP4, WebM).`,
         },
         { status: 400 }
       );
     }
 
-    if (file.size > MAX_FILE_SIZE) {
+    if (file.size > (fileType.startsWith("video/") ? 120 * 1024 * 1024 : MAX_FILE_SIZE)) {
       return NextResponse.json(
-        { error: "File exceeds the 35MB upload limit." },
+        { error: "File exceeds the upload limit of 35MB for images and audio or 120MB for films." },
         { status: 400 }
       );
     }
@@ -96,8 +99,8 @@ export async function POST(request) {
         if (bucketError || !bucket) {
           await supabase.storage.createBucket(BUCKET_NAME, {
             public: true,
-            allowedMimeTypes: ["image/*"],
-            fileSizeLimit: MAX_FILE_SIZE,
+            allowedMimeTypes: ALLOWED_MIME_TYPES,
+            fileSizeLimit: 120 * 1024 * 1024,
           });
         }
       } catch {
@@ -109,7 +112,7 @@ export async function POST(request) {
         .upload(fileName, buffer, {
           contentType: file.type,
           cacheControl: "3600",
-          upsert: true,
+          upsert: false,
         });
 
       if (uploadError) throw uploadError;
@@ -123,7 +126,7 @@ export async function POST(request) {
     } catch (storageErr) {
       console.warn("[upload] Supabase storage upload failed, saving to local public/uploads:", storageErr.message);
       // Fallback: save to local /public/uploads directory
-      const localDir = path.join(process.cwd(), "public", "uploads");
+      const localDir = path.join(contentRoot(), "public", "uploads");
       await fs.mkdir(localDir, { recursive: true });
       await fs.writeFile(path.join(localDir, fileName), buffer);
       publicUrl = `/uploads/${fileName}`;
